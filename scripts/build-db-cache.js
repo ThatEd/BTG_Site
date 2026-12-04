@@ -45,7 +45,7 @@ const TABLES = [
   ['lineup_seasons_public', 'lineup_seasons'],
   ['team_season_names', 'team_season_names'],
   ['Team Identity', 'team_identity'],
-  ['Drivers', 'drivers'],
+  ['public_drivers', 'drivers'],
   ['race_seasons', 'race_seasons'],
   ['races', 'races'],
   ['app_state', 'app_state'],

@@ -27,13 +27,19 @@ function prepare(data,actor,request){
  const target=roster(data,actor).find(x=>String(x.driverId)===String(request.driverId)&&String(x.teamId||'')===String(request.teamId||''));
  if(!target)return {ok:false,error:'forbidden_driver'};
  if(!target.series)return {ok:false,error:'no_active_series'};
+ const raceId=Number(request.raceId),race=raceOptions(data).find(r=>Number(r.raceId)===raceId);
+ if(!Number.isSafeInteger(raceId)||!race||race.series!==target.series||race.year!==target.year)return {ok:false,error:'invalid_race'};
+ const session=String(request.session||'').trim();
+ if(!['Practice','Qualifying','Sprint','Race','Feature Race'].includes(session))return {ok:false,error:'invalid_session'};
+ const lapRaw=request.lap==null||String(request.lap).trim()===''?null:Number(request.lap),lap=lapRaw==null?null:lapRaw;
+ if(lap!==null&&(!Number.isInteger(lap)||lap<0||lap>1000))return {ok:false,error:'invalid_lap'};
  const from=actor.role==='driver'?'driver':actor.role==='tp'?'engineer':request.from==='driver'?'driver':'engineer';
  const sender=actor.role==='admin'?(from==='driver'?target.fullName:'ENGINEER'):actor.role==='driver'?actor.driverName:actor.identity;
  if(!Array.isArray(request.lines))return {ok:false,error:'bad_payload'};
  const lines=request.lines.map(l=>({from,label:from==='engineer'?sender.slice(0,24).toUpperCase():'',text:String(l.text||'').replace(/[\u0000-\u001f\u007f]/g,' ').trim()}));
  if(!lines.length||lines.length>4||lines.some(l=>!l.text||l.text.length>140))return {ok:false,error:'bad_payload'};
  const payload={name:target.fullName.split(/\s+/).pop().toUpperCase(),number:String(target.number||''),team:target.team.toUpperCase(),colour:target.colour,textColour:'#ffffff',logo:target.logo,lines};
- return {ok:true,series:target.series,driverId:target.driverId,teamId:target.teamId,raceId:null,session:null,lap:null,senderName:sender,payload};
+ return {ok:true,series:target.series,driverId:target.driverId,teamId:target.teamId,raceId,session,lap,senderName:sender,payload};
 }
 const policy={roster,prepare,raceOptions};if(typeof module!=='undefined')module.exports=policy;root.BTGRadioPolicy=policy;
 })(typeof globalThis!=='undefined'?globalThis:this);

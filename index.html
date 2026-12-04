@@ -93,6 +93,9 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
 .home-row__pos--gold { background: rgba(250,204,21,0.15); color: #fde047; border-color: rgba(250,204,21,0.35); }
 .home-row__pos--silver { background: rgba(255,255,255,0.07); color: #e4e4e7; border-color: rgba(255,255,255,0.2); }
 .home-row__pos--bronze { background: rgba(253,186,116,0.12); color: #fdba74; border-color: rgba(253,186,116,0.3); }
+.home-row__movement { flex: none; font: 800 10px/1 ui-monospace, Menlo, monospace; white-space: nowrap; }
+.home-row__movement--up { color: #34d399; }
+.home-row__movement--down { color: #fb7185; }
 .home-row__flag { width: 18px; height: 12px; object-fit: cover; border-radius: 1px; flex-shrink: 0; }
 .dp-picker__face { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1); }
 .dp-picker__face img { width: 100%; height: 100%; object-fit: cover; }
@@ -317,7 +320,7 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
 <script src="teams/f1.js?v=20261117-lineups-photos"></script>
 <script src="js/circuits.js"></script>
 <script src="js/roster.js"></script>
-<script src="js/db-cache.js?v=20261117-profile-team-16"></script>
+<script src="js/db-cache.js?v=20261121-position-movement"></script>
 <script src="js/data-loader.js?v=20261117-profile-team-16"></script>
 <script>
 (function() {
@@ -337,6 +340,24 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
     return hexToRgb(hex || '');
   }
   function teamColorCss(name) { return 'rgb(' + teamRgb(name).split(' ').join(',') + ')'; }
+  function movementHtml(current, previous) {
+    current = Number(current); previous = Number(previous);
+    if (!(current > 0) || !(previous > 0) || current === previous) return '';
+    var delta = previous - current;
+    var direction = delta > 0 ? 'up' : 'down';
+    var places = Math.abs(delta);
+    var label = (delta > 0 ? 'Up ' : 'Down ') + places + ' ' + (places === 1 ? 'place' : 'places') + ' since the previous race';
+    return '<span class="home-row__movement home-row__movement--' + direction + '" title="' + label + '" aria-label="' + label + '">' + (delta > 0 ? '↑' : '↓') + places + '</span>';
+  }
+  function movementTeamKey(value) { return String(value == null ? '' : value).toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  function previousTeamPosition(previous, team) {
+    var keys = [team.teamId, team.entryKey, team.team];
+    for (var i = 0; i < keys.length; i++) {
+      var key = movementTeamKey(keys[i]);
+      if (key && previous.teams[key] != null) return previous.teams[key];
+    }
+    return null;
+  }
 
   function buildSeriesBar() {
     var bar = document.getElementById('series-bar');
@@ -442,6 +463,7 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
 
   function renderDrivers(topDrivers) {
     var el = document.getElementById('home-drivers');
+    var previous = BTG.DBCache.getPreviousRacePositions(activeSeries, activeSeason);
     drivers = topDrivers;
     if (!topDrivers.length) { el.innerHTML = '<div style="padding:20px;color:var(--text-muted);font-size:12px;">No data.</div>'; return; }
     el.innerHTML = topDrivers.slice(0, 12).map(function (d, i) {
@@ -450,8 +472,10 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
       var rgb = teamRgb(d.team);
       var full = d.fullName || d.name;
       var num = d.carNumber != null ? d.carNumber : '';
+      var priorPos = previous.drivers[String(full || '').trim().toLowerCase()];
       return '<div class="home-row" style="--team-rgb:' + rgb + '" data-name="' + esc(full) + '">'
         + '<span class="home-row__pos home-row__pos--' + posMod + '">' + (pos > 99 ? '—' : pos) + '</span>'
+        + movementHtml(pos, priorPos)
         + (d.nation ? BTG.flagImg(d.nation, 18, 12, 'home-row__flag') : '')
         + '<span class="dp-picker__face">' + BTG.driverPhotoImg(full, 30, '', activeSeason) + '</span>'
         + BTG.numberSlot(num, d.team, 20, 'home-row__num', undefined, undefined, activeSeason)
@@ -467,13 +491,16 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
   function renderTeams() {
     var el = document.getElementById('home-teams');
     var list = BTG.DBCache.getTeamStandings(activeSeries, activeSeason);
+    var previous = BTG.DBCache.getPreviousRacePositions(activeSeries, activeSeason);
     if (!list.length) { el.innerHTML = '<div style="padding:20px;color:var(--text-muted);font-size:12px;">No data.</div>'; return; }
     el.innerHTML = list.slice(0, 10).map(function (t, i) {
       var pos = Number(t.position) || i + 1;
       var posMod = pos === 1 ? 'gold' : pos === 2 ? 'silver' : pos === 3 ? 'bronze' : 'normal';
       var rgb = teamRgb(t.team);
+      var priorPos = previousTeamPosition(previous, t);
       return '<div class="home-row" style="--team-rgb:' + rgb + '">'
         + '<span class="home-row__pos home-row__pos--' + posMod + '">' + pos + '</span>'
+        + movementHtml(pos, priorPos)
         + (BTG.teamLogoImg ? '<span class="home-row__logo">' + BTG.teamLogoImg(t.team, activeSeries, 18) + '</span>' : '')
         + '<span class="home-row__name" style="color:' + teamColorCss(t.team) + '">' + esc(t.team) + '</span>'
         + '<span class="home-row__pts">' + t.points + ' pts</span>'

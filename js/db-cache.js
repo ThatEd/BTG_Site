@@ -688,6 +688,76 @@
       .map(function(r,i){return {team:teamName(r.entry_key),entryKey:r.entry_key,teamId:r.team_id,position:i+1,points:num(r.points)};});
   }
 
+  // Positions before the latest completed race, used by standings pages to
+  // show movement in the championship table after that race.
+  function getPreviousRacePositions(series, year) {
+    var sid = seasonIdFor(series, year);
+    if (sid == null) return { drivers: {}, teams: {} };
+    var races = getRaces(series, year);
+    if (!races.length) return { drivers: {}, teams: {} };
+    var raceById = Object.create(null), lastRound = 0;
+    races.forEach(function (race) { raceById[String(race.race_id)] = race; });
+    var seasonRaceResults = (D && D.race_results || []).filter(function (r) { return !!raceById[String(r.race_id)]; });
+    var seasonSprints = (D && D.race_sprints || []).filter(function (r) { return !!raceById[String(r.race_id)]; });
+    seasonRaceResults.concat(seasonSprints).forEach(function (r) {
+      lastRound = Math.max(lastRound, num(raceById[String(r.race_id)].round_number));
+    });
+    if (!lastRound) return { drivers: {}, teams: {} };
+
+    var previousRaceIds = Object.keys(raceById).filter(function (id) {
+      return num(raceById[id].round_number) < lastRound;
+    });
+    if (!previousRaceIds.length) return { drivers: {}, teams: {} };
+    var previousIdSet = Object.create(null);
+    previousRaceIds.forEach(function (id) { previousIdSet[id] = true; });
+    var results = seasonRaceResults.filter(function (r) { return !!previousIdSet[String(r.race_id)]; });
+    var sprints = seasonSprints.filter(function (r) { return !!previousIdSet[String(r.race_id)]; });
+    var driverStats = Object.create(null), teamStats = Object.create(null), teamAliases = Object.create(null);
+
+    function ensureStats(map, key, name) {
+      if (!key) return null;
+      return map[key] || (map[key] = { key: key, name: name || '', points: 0, results: [] });
+    }
+    results.concat(sprints).forEach(function (r) {
+      var driverName = str(r.driver_name).trim();
+      var driverKey = driverName.toLowerCase();
+      var d = ensureStats(driverStats, driverKey, driverName);
+      if (d) d.points += num(r.points) + num(r.bonus_points);
+      var entry = teamMatchKey(r.entry_key || r.team_id);
+      if (entry) {
+        var t = ensureStats(teamStats, entry, str(r.entry_key || r.team_id));
+        if (t) {
+          t.points += num(r.points) + num(r.bonus_points);
+          if (r.team_id != null) teamAliases[teamMatchKey(r.team_id)] = entry;
+          if (r.entry_key) teamAliases[teamMatchKey(r.entry_key)] = entry;
+          teamAliases[teamMatchKey(teamName(r.entry_key || r.team_id))] = entry;
+        }
+      }
+    });
+    results.forEach(function (r) {
+      var driverKey = str(r.driver_name).trim().toLowerCase();
+      if (driverStats[driverKey]) driverStats[driverKey].results.push(r);
+      var entry = teamMatchKey(r.entry_key || r.team_id);
+      if (entry && teamStats[entry]) teamStats[entry].results.push(r);
+    });
+
+    function rankStats(stats) {
+      return Object.keys(stats).map(function (key) { return stats[key]; })
+        .sort(function (a, b) {
+          return num(b.points) - num(a.points) || finishCountback(a.results, b.results)
+            || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+        });
+    }
+    var drivers = Object.create(null), teams = Object.create(null);
+    rankStats(driverStats).forEach(function (row, i) { drivers[row.key] = i + 1; });
+    rankStats(teamStats).forEach(function (row, i) {
+      var pos = i + 1;
+      teams[row.key] = pos;
+      Object.keys(teamAliases).forEach(function (alias) { if (teamAliases[alias] === row.key) teams[alias] = pos; });
+    });
+    return { drivers: drivers, teams: teams, lastRaceRound: lastRound };
+  }
+
   function rosterNation(name) {
     try {
       var rd = window.BTG && BTG.Roster && BTG.Roster.driverByName ? BTG.Roster.driverByName(name) : null;
@@ -1095,6 +1165,7 @@
     getRaces: getRaces,
     getCarPerformance: getCarPerformance,
     getTeamStandings: getTeamStandings,
+    getPreviousRacePositions: getPreviousRacePositions,
     finishCountback: finishCountback,
     profileTeam: profileTeam,
     buildDriverList: buildDriverList,

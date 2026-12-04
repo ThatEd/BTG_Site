@@ -373,7 +373,8 @@ begin
  insert into radio_messages(series,sender_username,sender_role,sender_name,driver_id,team_id,race_id,session_type,lap,lap_source,payload)
  values(v_series,v_authorised->>'username',v_authorised->>'role',v_authorised->>'senderName',
  (v_authorised->>'driverId')::bigint,(v_authorised->>'teamId')::bigint,(v_authorised->>'raceId')::bigint,
- null,null,'unknown',v_clean)
+ v_authorised->>'session',(v_authorised->>'lap')::integer,
+ case when v_authorised->>'lap' is null then 'unknown' else 'sender' end,v_clean)
  returning id,created_at into v_id,v_created;
  -- Do not delete race radio after 24 hours: these rows are the race archive.
  return jsonb_build_object('ok',true,'id',v_id,'createdAt',v_created,'raceId',v_authorised->'raceId','lap',v_authorised->'lap');

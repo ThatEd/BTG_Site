@@ -627,6 +627,16 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
   </section>
 
   <!-- 02 · ADMIN TOOLS (admin role only) -->
+  <section id="admin-features-section" class="hidden">
+    <div class="section-head"><div class="section-head-mark"></div><div class="section-head-body"><span class="section-head-num">Admin controls</span><h2>Feature controls</h2></div></div>
+    <p class="muted" style="margin-bottom:16px;">Enable staged driver and development features for the site. Changes are saved to the database immediately.</p>
+    <div class="tool-grid">
+      <div class="tool-card"><h3>Driver perks</h3><p class="muted">Allow drivers to choose one perk from the Attributes tab. Admins can still view and assign perks while this is off.</p><button type="button" class="action action-compact feature-flag-toggle" data-feature="driver_perks" disabled>Loading…</button></div>
+      <div class="tool-card"><h3>Car optimization</h3><p class="muted">Show per-part driver development focus and include it in the performance estimate and saved development.</p><button type="button" class="action action-compact feature-flag-toggle" data-feature="car_optimization" disabled>Loading…</button></div>
+    </div>
+    <div class="result-line" id="feature-flags-result" role="status" aria-live="polite"></div>
+  </section>
+
   <section id="admin-roster-section" class="hidden">
     <div class="section-head">
       <div class="section-head-mark"></div>
@@ -1337,6 +1347,14 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
   </section>
 
   <!-- 04 · ATTRIBUTES -->
+  <section id="perk-section" class="hidden">
+    <div class="section-head"><div class="section-head-mark"></div><div class="section-head-body"><span class="section-head-num">Driver identity</span><h2>Choose your perk</h2></div></div>
+    <p class="muted">Choose one perk for your driver. Effects are staged for future use.</p>
+    <div class="field"><label for="driver-perk-select">Driver perk</label><select id="driver-perk-select"><option value="" disabled>Select one perk</option>
+      <option value="street_expertise">Street Expertise — 2% attributes on street circuits</option><option value="unbreakable">Unbreakable — 40% lower injury chance</option><option value="pay_driver">Pay Driver — additional team income</option><option value="engineers_brain">Engineer's Brain — 10% faster Formula development / 10% lower non-Formula replacement part costs</option><option value="one_with_the_car">One With the Car — better Formula part quality / non-Formula car preparation</option><option value="early_bird">Early Bird — +6% attributes for first three races</option><option value="strong_finisher">Strong Finisher — +6% attributes for final three races</option><option value="fast_starter">Fast Starter — +5% first half, −5% second half</option><option value="slow_burner">Slow Burner — −5% first half, +5% second half</option><option value="level_headed">Level-Headed — 30% smaller seasonal rating changes</option><option value="momentum_driver">Momentum Driver — 30% greater seasonal rating changes</option><option value="versatile">Versatile — 30% less car incompatibility penalty</option><option value="quick_learner">Quick Learner — 25% faster adaptation to unfamiliar cars</option>
+    </select></div><button class="action action-compact" id="driver-perk-save"><span>Save perk</span></button><div class="result-line" id="driver-perk-result"></div>
+  </section>
+
   <section id="attr-section" class="hidden">
     <div class="section-head">
       <div class="section-head-mark"></div>
@@ -1642,7 +1660,7 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
    the service_role key server-side. No DB secret ever reaches the
    browser, and RLS is re-enabled so the publishable key is inert.
    ============================================================ */
-const EDGE_URL = 'https://jocmjietuviegelluiev.supabase.co/functions/v1/api';
+const EDGE_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port === '8788' ? '/api/gateway' : 'https://jocmjietuviegelluiev.supabase.co/functions/v1/api';
 const ATTR_MAX = 99;
 
 /* ---------- nations (IOC codes) ---------- */
@@ -1891,6 +1909,7 @@ let TEAMS = [];
 let SELECTED = null;
 let PENDING = {};
 let DASH = null;        // dashboard payload: {month, salary, offers, mail, sponsors, tp, teamDrivers}
+let FEATURE_FLAGS = { driver_perks: false, car_optimization: false };
 let CURRENT_YEAR = null;
 let MAIL_FILTER = null; // admin: which driver/TP's mail to view
 let TP_TEAM_SEL = null; // TP: which of their teams is currently shown
@@ -1985,6 +2004,52 @@ function setStatus(state, label) {
 
 /* ---------- login ---------- */
 
+function renderFeatureFlagControls() {
+  document.querySelectorAll('.feature-flag-toggle').forEach(function (button) {
+    var key = button.getAttribute('data-feature');
+    var enabled = FEATURE_FLAGS[key] === true;
+    button.textContent = enabled ? 'Disable feature' : 'Enable feature';
+    button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    button.disabled = !(CURRENT_USER && CURRENT_USER.role === 'admin');
+  });
+}
+document.addEventListener('click', async function (event) {
+  var button = event.target.closest('.feature-flag-toggle');
+  if (!button || !CURRENT_USER || CURRENT_USER.role !== 'admin') return;
+  var key = button.getAttribute('data-feature'), result = document.getElementById('feature-flags-result');
+  button.disabled = true;
+  try {
+    var response = await callGateway('adminSetSiteFeatureFlag', { featureKey: key, enabled: FEATURE_FLAGS[key] !== true });
+    if (!response.ok) throw new Error(response.error || 'save_failed');
+    FEATURE_FLAGS = Object.assign({ driver_perks: false, car_optimization: false }, response.flags || {});
+    renderFeatureFlagControls();
+    renderDriver();
+    if (key === 'car_optimization') {
+      var partsWrap = document.getElementById('partorders-console');
+      if (partsWrap) { delete partsWrap.dataset.mountedTeam; await renderPartOrders(); }
+    }
+    showResult(result, true, (key === 'driver_perks' ? 'Driver perks' : 'Car optimization') + (FEATURE_FLAGS[key] ? ' enabled.' : ' disabled.'));
+  } catch (error) {
+    showResult(result, false, 'Could not save feature setting: ' + error.message);
+    button.disabled = false;
+  }
+});
+
+document.addEventListener('click', async function (event) {
+  if (!event.target.closest('#driver-perk-save')) return;
+  var select = document.getElementById('driver-perk-select'), result = document.getElementById('driver-perk-result');
+  if (!select || !select.value) { showResult(result, false, 'Choose one perk before saving.'); return; }
+  try {
+    var admin = CURRENT_USER && CURRENT_USER.role === 'admin';
+    var response = await callGateway(admin ? 'adminSetDriverPerk' : 'setDriverPerk', { perk: select.value, driverId: admin && SELECTED ? SELECTED.driverId : null });
+    showResult(result, !!response.ok, response.ok ? 'Perk saved.' : 'Could not save perk: ' + (response.error || 'unknown error'));
+    if (response.ok) {
+      if (admin && SELECTED) SELECTED.driverPerk = response.perk;
+      else if (DASH) DASH.driverPerk = response.perk;
+    }
+  } catch (error) { showResult(result, false, 'Could not save perk: ' + error.message); }
+});
+
 document.getElementById('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const username = document.getElementById('gate-username').value.trim();
@@ -2041,7 +2106,7 @@ async function tryAutoLogin() {
 }
 
 /* ---------- dashboard sidebar / tabs ---------- */
-const ALL_DASH_SECTIONS = ['radio-section','overview-section','mailbox-section','chat-section','salary-section','transactions-section','driver-section','attr-section','aggr-section','submit-section','admin-roster-section','admin-team-section','admin-results-section','admin-override-section','tp-section','contracts-section','scouting-section','partorders-section','partsallocation-section','carorders-section','manufacturercontracts-section','sponsors-section','season-section','account-section'];
+const ALL_DASH_SECTIONS = ['radio-section','overview-section','mailbox-section','chat-section','salary-section','transactions-section','driver-section','perk-section','attr-section','aggr-section','submit-section','admin-features-section','admin-roster-section','admin-team-section','admin-results-section','admin-override-section','tp-section','contracts-section','scouting-section','partorders-section','partsallocation-section','carorders-section','manufacturercontracts-section','sponsors-section','season-section','account-section'];
 
 const DASH_TABS = {
   driver: [
@@ -2049,7 +2114,7 @@ const DASH_TABS = {
     { id: 'mail', label: 'Mail', sections: ['mailbox-section'] },
     { id: 'chat', label: 'Chat', sections: ['chat-section'] },
     { id: 'contracts', label: 'Contracts', sections: ['contracts-section'] },
-    { id: 'attributes', label: 'Attributes', sections: ['driver-section','attr-section','aggr-section','submit-section'] },
+    { id: 'attributes', label: 'Attributes', sections: ['driver-section','perk-section','attr-section','aggr-section','submit-section'] },
     { id: 'account', label: 'Account', sections: ['account-section'] }
   ],
   tp: [
@@ -2065,10 +2130,11 @@ const DASH_TABS = {
     { id: 'account', label: 'Account', sections: ['account-section'] }
   ],
   admin: [
+    { id: 'features', label: 'Feature controls', sections: ['admin-features-section'] },
     { id: 'roster', label: 'Roster', sections: ['admin-roster-section'] },
     { id: 'teams', label: 'Teams', sections: ['admin-team-section'] },
     { id: 'drivers', label: 'Drivers', sections: ['scouting-section'] },
-    { id: 'ratings', label: 'Ratings', sections: ['driver-section','attr-section','aggr-section','submit-section','admin-override-section'] },
+    { id: 'ratings', label: 'Ratings', sections: ['driver-section','perk-section','attr-section','aggr-section','submit-section','admin-override-section'] },
     { id: 'season', label: 'Season', sections: ['season-section'] },
     { id: 'results', label: 'Race Results', sections: ['admin-results-section'] },
     { id: 'mail', label: 'Mail', sections: ['mailbox-section'] },
@@ -2090,6 +2156,7 @@ const DASH_TABS = {
 ['driver','tp','admin'].forEach(function(role){DASH_TABS[role].splice(3,0,{id:'radio',label:'Radio creator',sections:['radio-section']});});
 
 const TAB_ICONS = {
+  features: '<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/>',
   radio:'<path d="M12 2v12M8 6v8a4 4 0 0 0 8 0V6M5 12v2a7 7 0 0 0 14 0v-2M12 21v-3"/>',
   overview: '<path d="M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6v-9h-6v9zm0-16v5h6V4h-6z"/>',
   roster: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -3164,6 +3231,8 @@ function applySeriesRunnerMode() {
 }
 
 function onLoginSuccess(data) {
+  FEATURE_FLAGS = Object.assign({ driver_perks: false, car_optimization: false }, data.featureFlags || {});
+  renderFeatureFlagControls();
   persistSession();
   document.getElementById('gate-section').classList.add('hidden');
   document.getElementById('logout-btn').classList.remove('hidden');
@@ -4988,6 +5057,12 @@ function selectDriverByIndex(idx) {
 }
 
 function renderDriver() {
+  var isPerkAdmin=CURRENT_USER&&CURRENT_USER.role==='admin';
+  var isPerkOwner=CURRENT_USER&&CURRENT_USER.role==='driver'&&FEATURE_FLAGS.driver_perks;
+  var perkSection=document.getElementById('perk-section'); if(perkSection) perkSection.classList.toggle('hidden',!(isPerkOwner||isPerkAdmin));
+  var perkTitle=document.querySelector('#perk-section h2'); if(perkTitle) perkTitle.textContent=isPerkAdmin?'Assigned driver perk':'Choose your perk';
+  var perkSelect=document.getElementById('driver-perk-select'); if(perkSelect) perkSelect.value=(isPerkAdmin?(SELECTED&&SELECTED.driverPerk):(DASH&&DASH.driverPerk))||'';
+  var perkSave=document.getElementById('driver-perk-save'); if(perkSave) perkSave.classList.toggle('hidden',!(isPerkAdmin||isPerkOwner));
   // Driver hero – show name + OVR, flag image, nation code
   document.getElementById('driver-hero-name').textContent = SELECTED.driver;
   document.getElementById('driver-hero-ovr').textContent = SELECTED.ovr.toFixed(1);
@@ -7241,21 +7316,37 @@ document.getElementById('season-set-date-btn').addEventListener('click', async f
   if (!SEASON_CAL.selected || !CURRENT_USER) return;
   const resultEl = document.getElementById('season-result');
   resultEl.style.display = 'none';
-  const data = await callGateway('adminSetDate', { username: CURRENT_USER.username, password: CURRENT_USER.password, series: SEASON_CAL.series, date: SEASON_CAL.selected });
-  if (data.ok) {
-    await loadSeasonClock();
+  try {
+    const data = await callGateway('adminSetDate', { username: CURRENT_USER.username, password: CURRENT_USER.password, series: SEASON_CAL.series, date: SEASON_CAL.selected });
+    if (!data.ok) {
+      const detail = data.detail ? ': ' + data.detail : '';
+      showResult(resultEl, false, '✗ ' + (data.error || 'date_save_failed') + detail);
+      return;
+    }
     showResult(resultEl, true, '✓ ' + SEASON_CAL.series + ' set to ' + data.date);
-  } else showResult(resultEl, false, '✗ ' + data.error);
+    try { await loadSeasonClock(); }
+    catch (e) { console.error('Season date saved but calendar refresh failed', e); }
+  } catch (e) {
+    showResult(resultEl, false, '✗ Could not save date: ' + (e && e.message ? e.message : 'gateway_error'));
+  }
 });
 document.getElementById('season-next-race-btn').addEventListener('click', async function () {
   if (!CURRENT_USER) return;
   const resultEl = document.getElementById('season-result');
   resultEl.style.display = 'none';
-  const data = await callGateway('adminNextRace', { username: CURRENT_USER.username, password: CURRENT_USER.password, series: SEASON_CAL.series });
-  if (data.ok) {
-    await loadSeasonClock();
+  try {
+    const data = await callGateway('adminNextRace', { username: CURRENT_USER.username, password: CURRENT_USER.password, series: SEASON_CAL.series });
+    if (!data.ok) {
+      const detail = data.detail ? ': ' + data.detail : '';
+      showResult(resultEl, false, '✗ ' + (data.error || 'date_save_failed') + detail);
+      return;
+    }
     showResult(resultEl, true, '✓ ' + SEASON_CAL.series + ' → ' + data.date + ' (4 days before ' + data.race + ')');
-  } else showResult(resultEl, false, '✗ ' + data.error);
+    try { await loadSeasonClock(); }
+    catch (e) { console.error('Season date saved but calendar refresh failed', e); }
+  } catch (e) {
+    showResult(resultEl, false, '✗ Could not save date: ' + (e && e.message ? e.message : 'gateway_error'));
+  }
 });
 document.getElementById('season-next-day-btn').addEventListener('click', function () { shiftSeason(1); });
 document.getElementById('season-next-week-btn').addEventListener('click', function () { shiftSeason(7); });
@@ -7263,9 +7354,19 @@ async function shiftSeason(days) {
   if (!CURRENT_USER) return;
   const resultEl = document.getElementById('season-result');
   resultEl.style.display = 'none';
-  const data = await callGateway('adminShiftDate', { username: CURRENT_USER.username, password: CURRENT_USER.password, series: SEASON_CAL.series, days: days });
-  if (data.ok) { await loadSeasonClock(); showResult(resultEl, true, '✓ ' + SEASON_CAL.series + ' → ' + data.date); }
-  else showResult(resultEl, false, '✗ ' + data.error);
+  try {
+    const data = await callGateway('adminShiftDate', { username: CURRENT_USER.username, password: CURRENT_USER.password, series: SEASON_CAL.series, days: days });
+    if (!data.ok) {
+      const detail = data.detail ? ': ' + data.detail : '';
+      showResult(resultEl, false, '✗ ' + (data.error || 'date_save_failed') + detail);
+      return;
+    }
+    showResult(resultEl, true, '✓ ' + SEASON_CAL.series + ' → ' + data.date);
+    try { await loadSeasonClock(); }
+    catch (e) { console.error('Season date saved but calendar refresh failed', e); }
+  } catch (e) {
+    showResult(resultEl, false, '✗ Could not save date: ' + (e && e.message ? e.message : 'gateway_error'));
+  }
 }
 document.getElementById('season-edit-btn').addEventListener('click', function () {
   SEASON_CAL.editing = !SEASON_CAL.editing;

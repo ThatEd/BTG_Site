@@ -18,3 +18,4 @@ node_modules/
 # ── Game mod build output ───────────────────────────────────────────────
 game-mod/dist/
 docs/
+supabase/.temp/
