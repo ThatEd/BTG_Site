@@ -18,6 +18,10 @@ function roster(data,actor){
  if(actor.role==='admin')for(const d of people){if(!out.some(x=>x.driverId===d.driver_id))out.push({driverId:d.driver_id,fullName:d.full_name,number:d.driver_number,teamId:null,team:'',teamKey:'',series:'',colour:'#777777',logo:''});}
  return out;
 }
+function raceOptions(data){
+ const seasons=data.raceSeasons||data.race_seasons||[],races=data.races||[];
+ return races.map(r=>{const season=seasons.find(s=>String(s.season_id)===String(r.season_id));if(!season)return null;return {raceId:r.race_id,series:season.series_id,year:Number(season.year),round:Number(r.round_number)||0,name:r.name||r.circuit||('Race '+r.race_id),date:r.race_date||null};}).filter(Boolean);
+}
 function prepare(data,actor,request){
  if(!actor||!['driver','tp','admin'].includes(actor.role))return {ok:false,error:'forbidden'};
  const target=roster(data,actor).find(x=>String(x.driverId)===String(request.driverId)&&String(x.teamId||'')===String(request.teamId||''));
@@ -31,5 +35,5 @@ function prepare(data,actor,request){
  const payload={name:target.fullName.split(/\s+/).pop().toUpperCase(),number:String(target.number||''),team:target.team.toUpperCase(),colour:target.colour,textColour:'#ffffff',logo:target.logo,lines};
  return {ok:true,series:target.series,driverId:target.driverId,teamId:target.teamId,raceId:null,session:null,lap:null,senderName:sender,payload};
 }
-const policy={roster,prepare};if(typeof module!=='undefined')module.exports=policy;root.BTGRadioPolicy=policy;
+const policy={roster,prepare,raceOptions};if(typeof module!=='undefined')module.exports=policy;root.BTGRadioPolicy=policy;
 })(typeof globalThis!=='undefined'?globalThis:this);

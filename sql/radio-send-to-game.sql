@@ -9,6 +9,7 @@
 --   * extension  http                  (lets the database call the BTG API)
 --   * table      radio_messages        (durable race radio archive)
 --   * table      radio_series_state    (the on/off switch per series)
+--   * table      radio_event_log       (append-only send/toggle audit log)
 --   * functions  radio_send, radio_poll, radio_status, radio_set_enabled
 --                (callable with the public anon key at /rest/v1/rpc/<name>)
 --
@@ -16,7 +17,7 @@
 -- session token to the existing Edge Function ("session" action) and trust its
 -- answer (username, role, series). No password or secret is stored here.
 --
--- Both tables have row level security on with no policies, so the anon key
+-- All tables have row level security on with no policies, so the anon key
 -- cannot read or write them directly; only the four functions can.
 --
 -- TO REMOVE EVERYTHING: see the block at the bottom of this file.
@@ -58,10 +59,77 @@ create table if not exists public.radio_series_state (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.radio_event_log (
+  id           bigint generated always as identity primary key,
+  occurred_at  timestamptz not null default now(),
+  event_type   text not null check (event_type in ('message_sent','radio_enabled','radio_disabled')),
+  series       text not null,
+  actor        text not null default '',
+  actor_role   text not null default '',
+  message_id   bigint references public.radio_messages(id) on delete set null,
+  driver_id    bigint,
+  team_id      bigint,
+  race_id      bigint references public.races(race_id),
+  session_type text,
+  lap          integer check (lap between 0 and 1000),
+  lap_source   text not null default 'unknown',
+  details      jsonb not null default '{}'::jsonb
+);
+create index if not exists radio_event_log_series_time_idx
+  on public.radio_event_log(series, occurred_at desc);
+create index if not exists radio_event_log_race_lap_idx
+  on public.radio_event_log(race_id, session_type, lap, occurred_at);
+
 alter table public.radio_messages     enable row level security;
 alter table public.radio_series_state enable row level security;
+alter table public.radio_event_log    enable row level security;
 revoke all on public.radio_messages     from anon, authenticated;
 revoke all on public.radio_series_state from anon, authenticated;
+revoke all on public.radio_event_log    from anon, authenticated;
+
+create or replace function public.radio_log_message_insert()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  insert into public.radio_event_log
+    (event_type, series, actor, actor_role, message_id, driver_id, team_id,
+     race_id, session_type, lap, lap_source, details)
+  values
+    ('message_sent', new.series, new.sender_username, new.sender_role, new.id,
+     new.driver_id, new.team_id, new.race_id, new.session_type, new.lap, new.lap_source,
+     jsonb_build_object('sender_name', new.sender_name, 'created_at', new.created_at));
+  return new;
+end;
+$$;
+
+create or replace function public.radio_log_series_state_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if tg_op = 'INSERT' or new.enabled is distinct from old.enabled then
+    insert into public.radio_event_log(event_type, series, actor, details)
+    values (case when new.enabled then 'radio_enabled' else 'radio_disabled' end,
+            new.series, new.updated_by,
+            jsonb_build_object('enabled', new.enabled, 'updated_at', new.updated_at));
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists radio_messages_log_insert on public.radio_messages;
+create trigger radio_messages_log_insert
+  after insert on public.radio_messages
+  for each row execute function public.radio_log_message_insert();
+drop trigger if exists radio_series_state_log_change on public.radio_series_state;
+create trigger radio_series_state_log_change
+  after insert or update on public.radio_series_state
+  for each row execute function public.radio_log_series_state_change();
 
 -- ------------------------------------------------------ internal helpers ----
 
@@ -305,7 +373,7 @@ begin
  insert into radio_messages(series,sender_username,sender_role,sender_name,driver_id,team_id,race_id,session_type,lap,lap_source,payload)
  values(v_series,v_authorised->>'username',v_authorised->>'role',v_authorised->>'senderName',
  (v_authorised->>'driverId')::bigint,(v_authorised->>'teamId')::bigint,(v_authorised->>'raceId')::bigint,
- v_authorised->>'session',(v_authorised->>'lap')::integer,case when v_authorised->>'lap' is null then 'unknown' else 'sender' end,v_clean)
+ null,null,'unknown',v_clean)
  returning id,created_at into v_id,v_created;
  -- Do not delete race radio after 24 hours: these rows are the race archive.
  return jsonb_build_object('ok',true,'id',v_id,'createdAt',v_created,'raceId',v_authorised->'raceId','lap',v_authorised->'lap');
@@ -350,17 +418,39 @@ begin
 end;
 $$;
 
+-- Recent sent messages for administrators. The payload is the canonical text shown in game.
+create or replace function public.radio_history(p_token text, p_series text)
+returns jsonb language plpgsql security definer
+set search_path = public, pg_temp
+as $$
+declare v_user jsonb; v_series text := public.radio_norm_series(p_series); v_messages jsonb;
+begin
+  v_user := public.radio_check_session(p_token);
+  if v_user->>'ok' is distinct from 'true' then return v_user; end if;
+  if v_user->>'role' <> 'admin' then return jsonb_build_object('ok',false,'error','forbidden'); end if;
+  if v_series = '' or length(v_series)>16 then return jsonb_build_object('ok',false,'error','bad_series'); end if;
+  select coalesce(jsonb_agg(x.entry order by x.id desc),'[]'::jsonb) into v_messages
+  from (select id, jsonb_build_object('id',id,'createdAt',created_at,'sender',sender_username,'payload',payload) as entry
+        from public.radio_messages where series=v_series order by id desc limit 50) x;
+  return jsonb_build_object('ok',true,'messages',v_messages);
+end;
+$$;
+
 -- ------------------------------------------------------------ permissions ---
 
 revoke all on function public.radio_norm_series(text)                from public, anon, authenticated;
 revoke all on function public.radio_clean_text(text)                 from public, anon, authenticated;
 revoke all on function public.radio_check_session(text)              from public, anon, authenticated;
 revoke all on function public.radio_clean_payload(jsonb)             from public, anon, authenticated;
+revoke all on function public.radio_log_message_insert()              from public, anon, authenticated;
+revoke all on function public.radio_log_series_state_change()         from public, anon, authenticated;
+revoke all on function public.radio_history(text, text)               from public;
 revoke all on function public.radio_status(text)                     from public;
 revoke all on function public.radio_poll(text, bigint)               from public;
 revoke all on function public.radio_send(text, text, jsonb)          from public;
 revoke all on function public.radio_set_enabled(text, text, boolean) from public;
 
+grant execute on function public.radio_history(text, text)               to anon, authenticated;
 grant execute on function public.radio_status(text)                     to anon, authenticated;
 grant execute on function public.radio_poll(text, bigint)               to anon, authenticated;
 grant execute on function public.radio_send(text, text, jsonb)          to anon, authenticated;
@@ -380,6 +470,11 @@ select public.radio_status('F1') as radio_install_check;
 -- drop function if exists public.radio_poll(text, bigint);
 -- drop function if exists public.radio_status(text);
 -- drop function if exists public.radio_clean_payload(jsonb);
+-- drop trigger if exists radio_messages_log_insert on public.radio_messages;
+-- drop trigger if exists radio_series_state_log_change on public.radio_series_state;
+-- drop function if exists public.radio_log_message_insert();
+-- drop function if exists public.radio_log_series_state_change();
+-- drop table if exists public.radio_event_log;
 -- drop function if exists public.radio_check_session(text);
 -- drop function if exists public.radio_clean_text(text);
 -- drop function if exists public.radio_norm_series(text);

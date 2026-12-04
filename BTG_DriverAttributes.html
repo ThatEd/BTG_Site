@@ -638,7 +638,7 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
 
     <div class="tool-card">
       <h3>Create driver</h3>
-      <p class="muted" style="margin-bottom:12px;">New drivers start at 70 in every rating, with 0 upgrade points. Add their account later with the Create login tool.</p>
+      <p class="muted" style="margin-bottom:12px;">Choose a starting rating preset. New drivers have 0 upgrade points; add their account later with the Create login tool.</p>
       <div class="field-row">
         <div class="field">
           <label for="new-driver-name">Driver name</label>
@@ -652,9 +652,10 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
         <div id="nation-preview" style="display:flex; align-items:center; gap:8px; min-width:60px; padding-top:6px;"></div>
       </div>
       <div class="field-row">
+        <div class="field"><label for="new-driver-preset">Starting ratings</label><select id="new-driver-preset"><option value="standard">Standard — 70 ratings, 85 target</option><option value="junior">Junior — 60 ratings, 80 target</option><option value="experienced">Experienced — 80 ratings, 90 target</option></select></div>
         <button class="action action-compact" id="create-driver-btn"><span>Create Driver</span></button>
       </div>
-      <div class="result-line" id="create-driver-result"></div>
+      <div class="result-line" id="create-driver-result" role="status" aria-live="polite"></div>
     </div>
 
     <div class="tool-card">
@@ -4712,14 +4713,22 @@ document.getElementById('create-driver-btn').addEventListener('click', async () 
 
   btn.disabled = true;
   try {
+    const preset = document.getElementById('new-driver-preset').value;
+    if (preset !== 'standard') {
+      const support = await callGateway('adminDriverPresetSupport', {});
+      if (!support.ok || !Array.isArray(support.presets) || !support.presets.includes(preset)) {
+        showResult(resultEl, false, 'This server does not support the selected preset yet. No driver was created.');
+        return;
+      }
+    }
     const data = await callGateway('adminCreateDriver', {
       username: CURRENT_USER.username, password: CURRENT_USER.password,
-      driverName: name, nation: nation
+      driverName: name, nation: nation, preset: preset
     });
     if (data.ok) {
       if (data.driver) { data.driver.hasAccount = false; DRIVERS.push(data.driver); }
       populateAdminDropdowns();
-      showResult(resultEl, true, '✓ ' + name + ' created.');
+      showResult(resultEl, true, '✓ ' + name + ' created.' + (preset !== 'standard' && data.presetApplied !== preset ? ' The server did not confirm the selected preset; check the driver ratings.' : ''));
       ['new-driver-name','new-driver-nation'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('nation-preview').innerHTML = '';
     } else {
@@ -7730,6 +7739,6 @@ tryAutoLogin();
 <script src="js/lineup-data.js"></script>
 <script src="js/lineup-admin.js?v=20261117-studio"></script>
 <script src="js/radio-card.js?v=shared-radio-1"></script>
-<script src="js/dashboard-radio.js?v=mod-fields-only-2"></script>
+<script src="js/dashboard-radio.js?v=race-presets-3"></script>
 </body>
 </html>
