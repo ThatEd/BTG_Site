@@ -19,8 +19,8 @@ function choose(){
  selected=model.targets[Number($('radio-target').value)];shownAt=null;
  refreshStatus();draw();
 }
-async function refreshStatus(){const rev=++sequence;$('radio-send').disabled=true;if(!selected?.series){status('This driver has no active game series. You can still save an image.');return;}
- try{const result=await rpc('radio_status',{p_series:selected.series});if(rev!==sequence)return;if(!result.ok)throw Error(result.error||'status unavailable');$('radio-send').disabled=!result.enabled;status(result.enabled?'Live radio is on.':'Live radio is off for this series.');}catch(e){if(rev===sequence)status('Could not check game connection: '+e.message);}}
+async function refreshStatus(preserveMessage=false){const rev=++sequence;$('radio-send').disabled=true;if(!selected?.series){status('This driver has no active game series. You can still save an image.');return;}
+ try{const result=await rpc('radio_status',{p_series:selected.series});if(rev!==sequence)return;if(!result.ok)throw Error(result.error||'status unavailable');$('radio-send').disabled=!result.enabled;if(!preserveMessage)status(result.enabled?'Live radio is on.':'Live radio is off for this series.');}catch(e){if(rev===sequence)status('Could not check radio status: '+e.message);}}
 let drawRevision=0;
 const logoCache=new Map();
 async function draw(){
@@ -42,7 +42,17 @@ async function draw(){
 async function send(){
  if(!selected?.series)return;
  if(!request().lines.length){status('Enter a message before sending.');return;}
- $('radio-send').disabled=true;status('Sending…');try{const result=await rpc('radio_send',{p_series:selected.series,p_payload:request()});if(!result.ok){status('Not sent: '+result.error);return;}shownAt=result.createdAt;draw();if($('radio-control-series')?.value===selected.series)loadHistory();status((result.preview?'Saved in local preview':'Saved to Supabase')+' · '+new Date(result.createdAt).toLocaleString()+' · Message '+result.id);}catch(e){status('Not sent: '+(e.message||'The radio service did not respond.'));}finally{setTimeout(()=>{if(root?.isConnected)refreshStatus();},10000);}}
+ const sentSeries=selected.series;let cooldown=0;
+ $('radio-send').disabled=true;status('Sending…');
+ try{
+  const result=await rpc('radio_send',{p_series:sentSeries,p_payload:request()});
+  if(!result.ok){if(result.error==='too_fast')cooldown=10000;status('Not sent: '+result.error);return;}
+  cooldown=10000;shownAt=result.createdAt;draw();
+  if($('radio-control-series')?.value===sentSeries)loadHistory();
+  status((result.preview?'Saved in local preview':'Queued for game')+' · '+new Date(result.createdAt).toLocaleString()+' · Message '+result.id);
+ }catch(e){status('Not sent: '+(e.message||'The radio service did not respond.'));}
+ finally{setTimeout(()=>{if(root?.isConnected)refreshStatus(true);},cooldown);}
+}
 
 let controlSequence=0,historySequence=0;
 async function loadHistory(){
@@ -60,7 +70,8 @@ async function refreshControls(){
 async function mount(host){
  root=host;const captured=token();root.innerHTML='<p class="muted">Loading your radio permissions…</p>';
  try{model=await rpc('radio_roster',{});if(captured!==token())return;if(!model.ok)throw Error(model.error);
- root.innerHTML='<div class="dashboard-radio"><div class="dashboard-radio-controls"><p>Send team radio to the game or save it as an image.</p><div class="field"><label for="radio-target">Driver</label><select id="radio-target">'+model.targets.map((t,i)=>'<option value="'+i+'">'+esc(t.fullName+(t.team?' · '+t.team:'')+(t.series?' · '+t.series:''))+'</option>').join('')+'</select></div>'+(model.role==='admin'?'<div class="field"><label for="radio-from">Send as</label><select id="radio-from"><option value="engineer">Team principal / engineer</option><option value="driver">Selected driver</option></select></div>':'<p>Sending as <strong>'+esc(model.senderName)+'</strong></p>')+'<div id="radio-lines"><div class="field"><label>Message <textarea class="dashboard-radio-text" maxlength="140" rows="3" placeholder="Your radio message"></textarea></label></div></div><button type="button" id="radio-add" class="action action-quiet">Add message</button><div class="btn-row"><button type="button" id="radio-send" class="action action-lead" disabled>Send to game</button><button type="button" id="radio-image" class="action action-quiet">Save image</button></div>'+(model.role==='admin'?'<div class="field"><label for="radio-control-series">Manage live radio for series</label><select id="radio-control-series"><option>F1</option><option>F2</option><option>XGT</option></select></div><button type="button" id="radio-toggle" class="action action-quiet" disabled>Checking live radio…</button><section aria-labelledby="radio-history-heading"><h3 id="radio-history-heading">Recent sent messages</h3><button type="button" id="radio-history-refresh" class="action action-quiet">Refresh history</button><div id="radio-history" aria-live="polite">Loading history…</div></section>':'')+'<p id="radio-result" role="status" aria-live="polite"></p></div><div class="dashboard-radio-preview"><canvas id="radio-preview" aria-label="Radio image preview"></canvas></div></div>';
+ root.innerHTML='<div class="dashboard-radio"><div class="dashboard-radio-controls"><p>Send team radio to the game or save it as an image.</p><div class="field"><label for="radio-target">Driver</label><select id="radio-target">'+model.targets.map((t,i)=>'<option value="'+i+'">'+esc(t.fullName+(t.team?' · '+t.team:'')+(t.series?' · '+t.series:''))+'</option>').join('')+'</select></div>'+(model.role==='admin'?'<div class="field"><label for="radio-from">Send as</label><select id="radio-from"><option value="engineer">Team principal / engineer</option><option value="driver">Selected driver</option></select></div>':'<p>Sending as <strong>'+esc(model.senderName)+'</strong></p>')+'<div id="radio-lines"><div class="field"><label>Message <textarea class="dashboard-radio-text" maxlength="140" rows="3" placeholder="Your radio message"></textarea></label></div></div><button type="button" id="radio-add" class="action action-quiet">Add message</button><div class="btn-row"><button type="button" id="radio-send" class="action action-lead" disabled>Send to game</button><button type="button" id="radio-image" class="action action-quiet">Save image</button><button type="button" id="radio-status-refresh" class="action action-quiet">Refresh radio status</button></div>'+(model.role==='admin'?'<div class="field"><label for="radio-control-series">Manage live radio for series</label><select id="radio-control-series"><option>F1</option><option>F2</option><option>XGT</option></select></div><button type="button" id="radio-toggle" class="action action-quiet" disabled>Checking live radio…</button><section aria-labelledby="radio-history-heading"><h3 id="radio-history-heading">Recent sent messages</h3><button type="button" id="radio-history-refresh" class="action action-quiet">Refresh history</button><div id="radio-history" aria-live="polite">Loading history…</div></section>':'')+'<p id="radio-result" role="status" aria-live="polite"></p></div><div class="dashboard-radio-preview"><canvas id="radio-preview" aria-label="Radio image preview"></canvas></div></div>';
+ $('radio-status-refresh').onclick=()=>{if($('radio-toggle'))refreshControls();if(selected)refreshStatus();};
  if($('radio-toggle')){
   $('radio-control-series').onchange=refreshControls;
   $('radio-history-refresh').onclick=loadHistory;
