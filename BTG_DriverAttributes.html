@@ -2742,6 +2742,61 @@ function contractOfferDetails(o) {
     + (o.signingError ? ' Awaiting signature: ' + BTG.esc(contractActionError(o.signingError)) : '') + '</div>';
 }
 
+var ADMIN_CONTRACT_OFFER_FILTER = 'all';
+var ADMIN_CONTRACT_OFFER_SEARCH = '';
+
+function renderAdminContractOffers() {
+  var list = document.getElementById('admin-contract-offers-list');
+  if (!list) return;
+  var all = (DASH && DASH.offers) || [];
+  var filter = ADMIN_CONTRACT_OFFER_FILTER;
+  var query = String(ADMIN_CONTRACT_OFFER_SEARCH || '').trim().toLowerCase();
+  var visible = all.filter(function (o) {
+    var status = offerStatus(o) || 'Open';
+    if (filter !== 'all' && status.toLowerCase() !== filter) return false;
+    if (!query) return true;
+    return [o.row, o.team, o.target, status, o.role, o.from, o.till, o.offerKind, o.closeReason]
+      .join(' ').toLowerCase().indexOf(query) !== -1;
+  });
+  if (!visible.length) {
+    list.innerHTML = '<div class="mail-empty">No contract offers match this filter.</div>';
+    return;
+  }
+  list.innerHTML = visible.map(function (o) {
+    var status = offerStatus(o) || 'Open';
+    var offerClass = status === 'Rejected' ? 'denied' : (status === 'On Hold' || status === 'Agreed' || status === 'Parent Approval' ? 'warn' : '');
+    var dates = [
+      ['Talks began', o.talksStartedOn],
+      ['Role proposed', o.roleProposedOn],
+      ['Agreed', o.agreedOn],
+      ['Earliest signature', o.signableOn],
+      ['Signed', o.signedOn],
+      ['Closed', o.closedOn || (status === 'Accepted' ? o.signedOn : '')]
+    ].filter(function (entry) { return !!entry[1]; });
+    var closeSummary = ['Accepted', 'Rejected', 'Expired'].indexOf(status) !== -1
+      ? (o.closedOn || (status === 'Accepted' ? o.signedOn : '')
+          ? 'Closed on ' + (o.closedOn || o.signedOn) + ' (game date)'
+          : 'Closed; historical close date was not recorded')
+      : 'Still open';
+    return '<div class="offer ' + offerClass + '">'
+      + '<div class="offer-top"><span class="strong">' + BTG.esc(o.team) + ' → ' + BTG.esc(o.target) + '</span>'
+      + '<span class="tag-pill ' + (offerClass === 'denied' ? 'denied' : offerClass === 'warn' ? 'warn' : '') + '">' + BTG.esc(status) + '</span>'
+      + (o.modify ? '<span class="tag-pill warn">Contract change</span>' : '')
+      + (o.offerKind === 'loan' ? '<span class="tag-pill">Loan · ' + BTG.esc(o.loanTeam) + '</span>' : '')
+      + '<span class="stamp">Offer #' + BTG.esc(o.row) + ' · ' + fmtMoney(o.salary) + ' · ' + BTG.esc(o.from || '—') + '–' + BTG.esc(o.till || '—') + (o.role ? ' · ' + BTG.esc(o.role) : '') + '</span></div>'
+      + '<div class="offer-body"><b>' + BTG.esc(closeSummary) + '</b>'
+      + (dates.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;">' + dates.map(function (entry) { return '<span>' + BTG.esc(entry[0]) + ': ' + BTG.esc(entry[1]) + '</span>'; }).join('') + '</div>' : '')
+      + (o.closeReason ? '<div style="margin-top:6px;">Close/signing note: ' + BTG.esc(contractActionError(o.closeReason)) + '</div>' : '')
+      + '</div>'
+      + (o.message ? '<div class="offer-body">' + BTG.esc(o.message) + '</div>' : '')
+      + (o.promise ? '<div class="offer-body">Promise: seat in <b>' + BTG.esc(o.promise.series) + '</b>' + (o.promise.by ? ' by <b>' + BTG.esc(o.promise.by) + '</b>' : '') + '</div>' : '')
+      + (o.bonus > 0 ? '<div class="offer-body">Signing bonus: <b>' + fmtMoney(o.bonus) + '</b></div>' : '')
+      + contractOfferDetails(o)
+      + offerActionsHtml(o, 'admin')
+      + '</div>';
+  }).join('');
+}
+
 function renderContracts() {
   const el = document.getElementById('contracts-content');
   const role = CURRENT_USER && CURRENT_USER.role;
@@ -2767,10 +2822,10 @@ function renderContracts() {
 
   var offers = (DASH.offers || []);
   if (role === 'tp') { var stk2 = selectedTpTeam(); offers = offers.filter(function (o) { return o.team === stk2 || o.target === stk2 || o.loanTeam === stk2; }); }
-  else if (role === 'admin') offers = offers.filter(function (o) { return offerStatus(o) === 'On Hold'; });
   else if (role === 'driver') offers = offers.filter(function (o) { return o.target === (SELECTED && SELECTED.driver); });
   var offerHtml = '';
   offers.forEach(function (o, i) {
+    if (role === 'admin') return;
     const st = offerStatus(o);
     const offerClass = st === 'Rejected' ? 'denied' : (st === 'On Hold' ? 'warn' : '');
     offerHtml += '<div class="offer ' + offerClass + '">'
@@ -2785,11 +2840,19 @@ function renderContracts() {
   });
 
   var actionsHead = (role === 'tp' || role === 'driver') ? '<th>Actions</th>' : '';
+  var pendingOffersHtml = role === 'admin'
+    ? '<div class="field-row" style="margin:0 0 12px;align-items:end;">'
+      + '<div class="field" style="max-width:220px;"><label for="admin-contract-offer-status">Status</label><select id="admin-contract-offer-status">'
+      + '<option value="all">All statuses</option><option value="open">Open</option><option value="agreed">Agreed</option><option value="on hold">On hold</option><option value="parent approval">Parent approval</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option><option value="expired">Expired</option>'
+      + '</select></div><div class="field"><label for="admin-contract-offer-search">Search offers</label><input type="search" id="admin-contract-offer-search" placeholder="Driver, team, status or offer #"></div></div>'
+      + '<div class="muted" style="margin-bottom:10px;">All offers across every team and status. Dates are in-game dates.</div>'
+      + '<div id="admin-contract-offers-list"></div>'
+    : (offerHtml || '<div class="muted">No pending offers.</div>');
   var html = '<div class="ov-card" style="margin-bottom:18px;"><div class="ov-card-title">Signed contracts</div>'
     + (rows ? '<div class="contract-table-scroll"><table class="contract-table"><thead><tr><th>Driver</th><th>Team</th><th>Salary</th><th>Period</th><th>Seat</th><th>Role</th><th>Promise</th><th>Bonus</th><th>Buyout</th>' + actionsHead + '</tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="muted">No contracts.</div>')
     + '</div>'
-    + '<div class="ov-card" style="margin-bottom:18px;"><div class="ov-card-title">Pending offers</div>'
-    + (offerHtml || '<div class="muted">No pending offers.</div>')
+    + '<div class="ov-card" style="margin-bottom:18px;"><div class="ov-card-title">' + (role === 'admin' ? 'All contract offers' : 'Pending offers') + '</div>'
+    + pendingOffersHtml
     + '</div>';
 
   html += contractExitRequestsHtml(role);
@@ -2863,6 +2926,26 @@ function renderContracts() {
   }
 
   el.innerHTML = html;
+
+  if (role === 'admin') {
+    var adminOfferStatus = document.getElementById('admin-contract-offer-status');
+    var adminOfferSearch = document.getElementById('admin-contract-offer-search');
+    if (adminOfferStatus) {
+      adminOfferStatus.value = ADMIN_CONTRACT_OFFER_FILTER;
+      adminOfferStatus.onchange = function () { ADMIN_CONTRACT_OFFER_FILTER = this.value; renderAdminContractOffers(); };
+    }
+    if (adminOfferSearch) {
+      adminOfferSearch.value = ADMIN_CONTRACT_OFFER_SEARCH;
+      adminOfferSearch.oninput = function () {
+        ADMIN_CONTRACT_OFFER_SEARCH = this.value;
+        var value = this.value, start = this.selectionStart;
+        renderAdminContractOffers();
+        var current = document.getElementById('admin-contract-offer-search');
+        if (current) { current.focus(); try { current.setSelectionRange(start, start); } catch (e) {} }
+      };
+    }
+    renderAdminContractOffers();
+  }
 
   var tpTeamEl = document.getElementById('c-team-tp');
   if (tpTeamEl) {
