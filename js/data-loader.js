@@ -60,15 +60,22 @@ function ensureRoster() {
   });
 }
 
-/** Newest season year seen in a store (defaults to current year). */
+/** Use the latest league season, falling back to the calendar year only when unknown. */
 function latestYear(store) {
-  var y = FALLBACK_YEAR;
+  var y = 0;
+  function consider(value) {
+    var v = Number(value);
+    if (Number.isInteger(v) && v >= 1900 && v <= 2200 && v > y) y = v;
+  }
   Object.keys((store && store.series) || {}).forEach(function(sid) {
-    Object.keys((store.series[sid] && store.series[sid].years) || {}).forEach(function(k) {
-      var v = Number(k); if (v > y) y = v;
-    });
+    Object.keys((store.series[sid] && store.series[sid].years) || {}).forEach(consider);
   });
-  return y;
+  // The simulation may have advanced to a season before results exist.
+  try {
+    var cached = BTG.DBCache && BTG.DBCache.data && BTG.DBCache.data();
+    (cached && cached.app_state || []).forEach(function(state) { consider(state.year); });
+  } catch (e) {}
+  return y || FALLBACK_YEAR;
 }
 
 /** Nation fallback from the roster helper (matched by first name + surname). */
@@ -108,10 +115,9 @@ BTG.Data.init = async function() {
   // 2. Auto-discovery — rebuild everything from the Data folder, in the
   //    background. Results are applied atomically only when complete.
   autoDiscover().then(function() {
-    // Cache-first: pages paint from the cached DB immediately, and the fresh
-    // (auto-discovered) live data is swapped in once — 10s after the live
-    // calls finish — so tabs don't flash as they re-fill from multiple sources.
-    setTimeout(function() { BTG.Data.notifyUpdate(); }, 10000);
+    // Discovery swaps the completed store before resolving. Notify at once so
+    // the visible page and subsequent interactions use the same data.
+    BTG.Data.notifyUpdate();
   }).catch(function(e) {
     console.warn('BTG auto-discovery failed — keeping cached data.', e);
   });
@@ -258,6 +264,12 @@ async function autoDiscover() {
 
   // Compute season positions for all drivers (on the fresh store)
   computeAllStandings(fresh);
+
+  // A temporarily unavailable manifest, roster and server can produce an
+  // empty store without throwing. Do not replace useful cached data with it.
+  if (!Object.keys(fresh.drivers).length && Object.keys(BTG.Data.drivers || {}).length) {
+    throw new Error('Data discovery returned no drivers; retaining cached data');
+  }
 
   // Swap the finished store in atomically — readers keep the old (cached)
   // data until this single assignment.

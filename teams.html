@@ -232,7 +232,7 @@ body::before {
   <div class="dp-controls">
     <div class="series-bar" id="series-bar" style="border:none;background:none;padding:0;"></div>
     <span class="dp-spacer"></span>
-    <span class="label">Season</span>
+    <label class="label" for="season-select">Season</label>
     <select id="season-select"></select>
   </div>
 
@@ -241,13 +241,13 @@ body::before {
     <div class="dp-picker" id="sidebar">
       <div class="dp-picker__title" id="sb-head">
         <span>Teams</span>
-        <button class="dp-picker__toggle" id="sb-collapse" title="Hide sidebar" type="button">‹</button>
+        <button class="dp-picker__toggle" id="sb-collapse" title="Hide sidebar" aria-label="Hide teams list" aria-controls="sidebar" type="button">‹</button>
       </div>
       <div id="sb-list"></div>
     </div>
     <div id="detail-panel" class="dp-empty">Select a team from the list.</div>
   </div>
-  <button class="dp-sidebar-toggle" id="sb-toggle" type="button">☰ Teams</button>
+  <button class="dp-sidebar-toggle" id="sb-toggle" aria-controls="sidebar" aria-expanded="true" type="button">☰ Teams</button>
 </div>
 
 <div class="tfg-attrib">UI by <a href="https://www.patreon.com/c/TFGTools" target="_blank" rel="noopener">TFGTools</a></div>
@@ -508,17 +508,23 @@ body::before {
     var bar = document.getElementById('series-bar');
     bar.innerHTML = '';
     seriesList.forEach(function (s) {
-      var t = document.createElement('div');
+      var t = document.createElement('button');
+      t.type = 'button';
       t.className = 'series-tab' + (s.id === activeSeries ? ' active' : '');
       t.style.setProperty('--series-color', (window.BTG && BTG.seriesAccent) ? BTG.seriesAccent(s.id) : '#dc2626');
       t.setAttribute('data-series', s.id);
+      t.setAttribute('aria-label', 'Show ' + s.name + ' series');
+      t.setAttribute('aria-pressed', String(s.id === activeSeries));
       t.innerHTML = (window.BTG && BTG.seriesLogoImg) ? BTG.seriesLogoImg(s.id, 26) : esc(s.name);
       t.title = s.name;
       t.onclick = function () {
         activeSeries = s.id;
         selectedTeamId = null;
         load();
-        bar.querySelectorAll('.series-tab').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-series') === s.id); });
+        // load() rebuilds the controls, so return focus to the new button.
+        bar.querySelectorAll('.series-tab').forEach(function (x) {
+          if (x.getAttribute('data-series') === s.id) x.focus();
+        });
       };
       bar.appendChild(t);
     });
@@ -531,6 +537,7 @@ body::before {
       activeSeason = Number(this.value);
       selectedTeamId = null;
       load();
+      document.getElementById('season-select').focus();
     };
   }
 
@@ -573,9 +580,15 @@ body::before {
   }
 
   function selectTeam(tid) {
+    var sidebar = document.getElementById('sb-list');
+    var restoreFocus = sidebar.contains(document.activeElement);
     selectedTeamId = tid;
     renderSidebar();
     renderDetail();
+    if (restoreFocus) {
+      var selected = sidebar.querySelector('.dp-picker__chip--active');
+      if (selected) selected.focus();
+    }
   }
 
   /* ── Detail ──────────────────────────────────────────────────────────── */
@@ -1220,13 +1233,21 @@ body::before {
     return (parts[0].charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '')).toUpperCase();
   }
 
-  /* ── Sidebar collapse ─────────────────────────────────────────────────── */
-  document.getElementById('sb-collapse').onclick = function () {
-    document.getElementById('dp-layout').classList.toggle('sb-collapsed');
-  };
-  document.getElementById('sb-toggle').onclick = function () {
-    document.getElementById('dp-layout').classList.toggle('sb-collapsed');
-  };
+  // Keep the visual state, keyboard focus and accessibility state in sync.
+  var layoutEl = document.getElementById('dp-layout');
+  var sidebarEl = document.getElementById('sidebar');
+  var sbCollapse = document.getElementById('sb-collapse');
+  var sbToggle = document.getElementById('sb-toggle');
+  function setSidebarOpen(open) {
+    if (!open && sidebarEl.contains(document.activeElement)) sbToggle.focus();
+    layoutEl.classList.toggle('sb-collapsed', !open);
+    sidebarEl.inert = !open;
+    sidebarEl.setAttribute('aria-hidden', String(!open));
+    sbToggle.setAttribute('aria-expanded', String(open));
+  }
+  sbCollapse.onclick = function () { setSidebarOpen(false); };
+  sbToggle.onclick = function () { setSidebarOpen(layoutEl.classList.contains('sb-collapsed')); };
+
 })();
 </script>
 </body>

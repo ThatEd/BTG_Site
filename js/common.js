@@ -50,9 +50,9 @@ BTG.ensureDonateModal = function() {
   overlay.className = 'modal-overlay';
   overlay.id = 'donate-modal';
   overlay.innerHTML =
-    '<div class="modal donate-modal">'
-    + '<div class="modal-header"><div class="modal-title">Support this site\'s development</div>'
-    + '<button class="modal-close" type="button" onclick="BTG.closeDonate()">✕</button></div>'
+    '<div class="modal donate-modal" role="dialog" aria-modal="true" aria-labelledby="donate-title">'
+    + '<div class="modal-header"><div class="modal-title" id="donate-title">Support this site\'s development</div>'
+    + '<button class="modal-close" type="button" aria-label="Close support dialog" onclick="BTG.closeDonate()">✕</button></div>'
     + '<div class="modal-body">'
     + '<a class="donate-btn" href="https://paypal.me/ThatOneEd" target="_blank" rel="noopener">'
     + '<span class="donate-btn-icon">♥</span>Donate via PayPal'
@@ -64,11 +64,11 @@ BTG.ensureDonateModal = function() {
 };
 BTG.openDonate = function() {
   BTG.ensureDonateModal();
-  document.getElementById('donate-modal').classList.add('open');
+  BTG.activateModal(document.getElementById('donate-modal'));
 };
 BTG.closeDonate = function() {
   var m = document.getElementById('donate-modal');
-  if (m) m.classList.remove('open');
+  if (m) BTG.deactivateModal(m);
 };
 
 // Auto-render the nav on every page that includes this script.
@@ -375,25 +375,37 @@ BTG.groupBySeries = function(drivers) {
 
 /* ── Modal ────────────────────────────────────────────────────────────────── */
 
-BTG.openModal = function(id) {
-  var el = document.getElementById(id);
-  if (el) { el.classList.add('open'); document.body.style.overflow = 'hidden'; }
+BTG.activateModal = function(el) {
+  if (!el || el.classList.contains('open')) return;
+  el._btgReturnFocus = document.activeElement;
+  el.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  var first = el.querySelector('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+  if (first) first.focus();
 };
-BTG.closeModal = function(id) {
-  var el = document.getElementById(id);
-  if (el) { el.classList.remove('open'); document.body.style.overflow = ''; }
-  BTG.resetTeamColors();
+BTG.deactivateModal = function(el) {
+  if (!el || !el.classList.contains('open')) return;
+  el.classList.remove('open');
+  if (!document.querySelector('.modal-overlay.open')) document.body.style.overflow = '';
+  var previous = el._btgReturnFocus;
+  el._btgReturnFocus = null;
+  if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
 };
-BTG.bgClose = function(e, id) {
-  if (e.target === document.getElementById(id)) BTG.closeModal(id);
-};
-
+BTG.openModal = function(id) { BTG.activateModal(document.getElementById(id)); };
+BTG.closeModal = function(id) { BTG.deactivateModal(document.getElementById(id)); BTG.resetTeamColors(); };
+BTG.bgClose = function(e, id) { if (e.target === document.getElementById(id)) BTG.closeModal(id); };
 document.addEventListener('keydown', function(e) {
+  var open = document.querySelectorAll('.modal-overlay.open');
+  if (!open.length) return;
+  var el = open[open.length - 1];
   if (e.key === 'Escape') {
-    document.querySelectorAll('.modal-overlay.open').forEach(function(el) {
-      el.classList.remove('open');
-      document.body.style.overflow = '';
-    });
-    BTG.resetTeamColors();
+    e.preventDefault();
+    if (el.id === 'donate-modal') BTG.closeDonate(); else BTG.closeModal(el.id);
+  } else if (e.key === 'Tab') {
+    var focusable = Array.prototype.filter.call(el.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'), function(node) { return node.getClientRects().length > 0; });
+    if (!focusable.length) { e.preventDefault(); return; }
+    var first = focusable[0], last = focusable[focusable.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !el.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !el.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
   }
 });

@@ -209,6 +209,10 @@ window.BTG = window.BTG || {};
   }
 
   /* ── State ──────────────────────────────────────────────────────────────── */
+  var linkParams = new URLSearchParams(window.location.search);
+  var linkedRound = Number(linkParams.get('round'));
+  if (!Number.isInteger(linkedRound) || linkedRound < 1) linkedRound = null;
+
   var state = {
     seriesList: [], activeSeries: 'F1',
     seasons: [], activeSeason: null,
@@ -227,6 +231,9 @@ window.BTG = window.BTG || {};
     racePoint: null,      // {seasonId, round, year} of the currently-viewed race
     loading: false
   };
+
+  // Ignore responses for a previous series, season or race selection.
+  var raceListRevision = 0, raceDataRevision = 0;
 
   /* Team color registry: teamName → {id, color}.
      Color source of truth = the DB public cache (same as teams.html/drivers);
@@ -263,6 +270,16 @@ window.BTG = window.BTG || {};
     appEl = document.getElementById('rw-app');
     if (!appEl) return;
 
+    appEl.addEventListener('click', function(e) {
+      var button = e.target.closest('[data-rw-action]');
+      if (!button || !appEl.contains(button)) return;
+      var action = button.getAttribute('data-rw-action');
+      var value = button.getAttribute('data-rw-value');
+      if (action === 'series') BTG.RW.setSeries(value);
+      else if (action === 'race') BTG.RW.selectRace(value);
+      else if (action === 'tab') BTG.RW.setTab(value);
+    });
+
     window.addEventListener('resize', function() {
       viewportWidth = window.innerWidth;
       if (state.selectedRaceId) render();
@@ -280,9 +297,11 @@ window.BTG = window.BTG || {};
         BTG.Data.getSeasons = BTG.DBCache.getSeasons;
       }
       state.seriesList = BTG.Data.getSeriesList();
-      state.activeSeries = state.seriesList[0] ? state.seriesList[0].id : 'F1';
+      var linkedSeries = linkParams.get('series');
+      state.activeSeries = state.seriesList.some(function(s) { return s.id === linkedSeries; }) ? linkedSeries : (state.seriesList[0] ? state.seriesList[0].id : 'F1');
       state.seasons = BTG.Data.getSeasons(state.activeSeries);
-      state.activeSeason = state.seasons[0] || 2024;
+      var linkedSeason = Number(linkParams.get('season'));
+      state.activeSeason = state.seasons.indexOf(linkedSeason) >= 0 ? linkedSeason : (state.seasons[0] || 2024);
       render(); // render shell + selector immediately (keeps selector visible)
       loadRaces();
     }).catch(function() {
@@ -304,13 +323,18 @@ window.BTG = window.BTG || {};
 
   /** Enumerate the races for the active series+season from every available source. */
   async function loadRaces() {
+    var revision = ++raceListRevision;
+    ++raceDataRevision;
     var seriesId = state.activeSeries;
     var year = state.activeSeason;
     state.races = [];
+    state.loading = true;
+    render();
 
     try {
       // 1. Root manifest (F1-style race files), when present
       var manifest = BTG.dataManifest ? await BTG.dataManifest() : {};
+      if (revision !== raceListRevision) return;
       var data = manifest[seriesId] && manifest[seriesId][String(year)];
       if (data && (data.races || data.sprints)) {
         var sprintFiles = (data.sprints || []).map(fileSlug);
@@ -324,7 +348,8 @@ window.BTG = window.BTG || {};
       // 2. No root manifest — discover "<year>/results_*_race.json" from the
       //    file list (per-season race results stored on disk).
       if (!state.races.length) {
-        var files = await seriesFiles();
+        var files = await seriesFiles(seriesId);
+        if (revision !== raceListRevision) return;
         var byYear = {};
         (files || []).forEach(function(f) {
           var parts = String(f).split('/');
@@ -342,19 +367,24 @@ window.BTG = window.BTG || {};
       // 3. SeasonStatistics schedule — circuits.json lists the season's rounds
       if (!state.races.length) {
         var cRes = await fetch('Data/' + encodeURIComponent(seriesId) + '/circuits.json');
+        if (revision !== raceListRevision) return;
         if (cRes.ok) {
           var seasonStats = await cRes.json();
+          if (revision !== raceListRevision) return;
           if (seasonStats && seasonStats.season) buildScheduleFromSeason(seasonStats);
         }
       }
 
       // 4. AMS / Second Monitor files can also provide track names for the strip
       if (!state.races.length) {
-        var smFiles = (await seriesFiles()).filter(function(f) { return /\.xlsx\.json$/i.test(f); });
+        var smFiles = (await seriesFiles(seriesId)).filter(function(f) { return /\.xlsx\.json$/i.test(f); });
+        if (revision !== raceListRevision) return;
         if (smFiles.length) {
           var amsRes = await fetch('Data/' + encodeURIComponent(seriesId) + '/' + smFiles[0]);
+          if (revision !== raceListRevision) return;
           if (amsRes.ok) {
             var ams = await amsRes.json();
+            if (revision !== raceListRevision) return;
             if (ams && ams.TrackInfo && ams.TrackInfo.TrackName) {
               var slug = String(ams.TrackInfo.TrackName).toLowerCase().replace(/[^a-z0-9]+/g, '_');
               var meta = trackMeta(slug);
@@ -365,14 +395,18 @@ window.BTG = window.BTG || {};
         }
       }
 
-      // 5. DB cache (Supabase) — series whose race data lives in the DB, not in
-      //    the Data/ folder (F2 results/sprints imported by the admin tool).
-      if (!state.races.length && window.BTG.DBCache) {
-        state.races = await cacheRacesFor(seriesId, year);
-      }
     } catch(e) {}
 
-    finalizeRaceLoad();
+    // A failed optional file fetch must not skip the available DB cache.
+    if (revision !== raceListRevision) return;
+    if (!state.races.length && window.BTG.DBCache) {
+      try {
+        var cachedRaces = await cacheRacesFor(seriesId, year);
+        if (revision !== raceListRevision) return;
+        state.races = cachedRaces;
+      } catch (e) {}
+    }
+    if (revision === raceListRevision) finalizeRaceLoad();
   }
 
   /** Build the strip from a year's file list (files like "<year>/results_*_race.json"). */
@@ -414,14 +448,19 @@ window.BTG = window.BTG || {};
 
   /** Get the active series' file list from the Node server, falling back to
    *  the cache (which exists on static hosting like GitHub Pages). */
-  function seriesFiles() {
-    return (BTG.apiSeriesFiles ? BTG.apiSeriesFiles(state.activeSeries) : Promise.resolve(null))
+  function seriesFiles(seriesId) {
+    seriesId = seriesId || state.activeSeries;
+    return (BTG.apiSeriesFiles ? BTG.apiSeriesFiles(seriesId) : Promise.resolve(null))
       .then(function(files) {
-        return (files === null) ? (BTG.Data.getSeriesFiles(state.activeSeries) || []) : files;
+        return (files === null) ? (BTG.Data.getSeriesFiles(seriesId) || []) : files;
       });
   }
 
   function finalizeRaceLoad() {
+    if (linkedRound && state.races.length) {
+      if (state.races[linkedRound - 1]) state.selectedRaceId = state.races[linkedRound - 1].id;
+      linkedRound = null;
+    }
     var completed = state.races;
     if (!state.selectedRaceId || !state.races.some(function(r) { return r.id === state.selectedRaceId; })) {
       // Default to the most recent race that actually has data; otherwise the
@@ -434,7 +473,7 @@ window.BTG = window.BTG || {};
       state.selectedRace = state.races.filter(function(r) { return r.id === state.selectedRaceId; })[0] || null;
     }
     if (state.selectedRace) loadSelectedRaceData();
-    else render();
+    else { state.loading = false; render(); }
   }
 
   /* ── DB cache race data (Supabase) — F2 results/sprints → TFG-style rows ── */
@@ -570,7 +609,7 @@ window.BTG = window.BTG || {};
       points: Number(s.points || 0) + Number(s.bonus_points || 0),
       finishPoints: Number(s.points || 0),
       bonusPoints: Number(s.bonus_points || 0),
-      dnf: !dsq && !!s.dnf,
+      dnf: !dsq && (!!s.dnf || /dnf|dns|retired/i.test(String(s.status || ''))),
       dsq: dsq,
       finishTime: 0,
       positionsGained: grid > 0 && pos > 0 && pos < 99 ? grid - pos : null
@@ -582,7 +621,6 @@ window.BTG = window.BTG || {};
     var seasonRows = (cache.race_seasons || []).filter(function (s) { return String(s.series_id) === String(seriesId); });
     var sid = null;
     seasonRows.forEach(function (s) { if (Number(s.year) === Number(year)) sid = String(s.season_id); });
-    if (sid == null && seasonRows.length) sid = String(seasonRows[seasonRows.length - 1].season_id);
     if (sid == null) return [];
     var out = [];
     (cache.races || []).filter(function (r) { return String(r.season_id) === sid; })
@@ -610,8 +648,9 @@ window.BTG = window.BTG || {};
       });
     return out;
   }
-  async function loadCacheRaceData(raceId) {
+  async function loadCacheRaceData(raceId, revision) {
     var cache = await BTG.DBCache.init();
+    if (revision !== raceDataRevision) return;
     state.racePoint = cacheRacePoint(cache, raceId);
     state.prestigeMap = buildPrestigeMap(cache, state.racePoint);
     state.formMap = buildFormMap(cache, state.racePoint);
@@ -700,6 +739,7 @@ window.BTG = window.BTG || {};
 
   /** Load race data from every source available (RLT race/event + AMS). */
   function loadSelectedRaceData() {
+    var revision = ++raceDataRevision;
     if (!state.selectedRace) { render(); return; }
     var slug = state.selectedRace.slug;
     state.loading = true;
@@ -708,7 +748,8 @@ window.BTG = window.BTG || {};
     // DB-cache race (F2 and friends): read results/sprints straight from the
     // Supabase public cache instead of the Data/ folder.
     if (state.selectedRace.cacheRace) {
-      loadCacheRaceData(state.selectedRace.id).then(function () {
+      loadCacheRaceData(state.selectedRace.id, revision).then(function () {
+        if (revision !== raceDataRevision) return;
         state.loading = false;
         render();
       });
@@ -727,6 +768,7 @@ window.BTG = window.BTG || {};
     var amsPromise = loadAmsForRace(slug);
 
     Promise.all([racePromise, sprintPromise, rltPromise, amsPromise]).then(function(results) {
+      if (revision !== raceDataRevision) return;
       var race = results[0];
       var sprint = results[1];
       var rlt = results[2];   // {raceRows, qualiRows} from RLT exports
@@ -1110,6 +1152,7 @@ window.BTG = window.BTG || {};
   /* ── Render ─────────────────────────────────────────────────────────────── */
   function render() {
     if (!appEl) return;
+    var focused = appEl.contains(document.activeElement) ? document.activeElement.getAttribute('data-focus-key') : null;
     var html = '';
 
     // PageHeader (TFG PageHeader)
@@ -1122,7 +1165,7 @@ window.BTG = window.BTG || {};
     html += '    <div class="flex items-center gap-3">';
     html += '      <label class="flex items-center gap-3">';
     html += '        <span class="text-sm font-medium text-secondary-text">Season</span>';
-    html += '        <select onchange="BTG.RW.setSeason(this.value)" class="border border-white/10 bg-black/10 px-3 py-2 text-sm text-white outline-none transition focus:border-sky-300/50">';
+    html += '        <select data-focus-key="season" onchange="BTG.RW.setSeason(this.value)" class="border border-white/10 bg-black/10 px-3 py-2 text-sm text-white outline-none transition focus:border-sky-300/50">';
     state.seasons.forEach(function(y) {
       html += '          <option value="' + y + '" class="bg-[#182026] text-white"' + (y === state.activeSeason ? ' selected' : '') + '>' + y + '</option>';
     });
@@ -1142,7 +1185,7 @@ window.BTG = window.BTG || {};
     html += '  <div style="display:flex;gap:8px;flex-shrink:0;">';
     state.seriesList.forEach(function(f) {
       if (f.id === state.activeSeries) return;
-      html += '<button onclick="BTG.RW.setSeries(\'' + escAttr(f.id) + '\')" class="rw-switcher-btn">';
+      html += '<button type="button" data-rw-action="series" data-rw-value="' + escAttr(f.id) + '" data-focus-key="series:' + escAttr(f.id) + '" aria-label="Show ' + escAttr(f.name || f.id) + ' series" class="rw-switcher-btn">';
       html += BTG.seriesLogoImg(f.id).replace('class="dp-series-logo"', 'class="rw-series-logo"');
       html += '</button>';
     });
@@ -1166,6 +1209,10 @@ window.BTG = window.BTG || {};
     html += '</div>';
 
     appEl.innerHTML = html;
+    if (focused) {
+      var target = Array.prototype.find.call(appEl.querySelectorAll('[data-focus-key]'), function(el) { return el.getAttribute('data-focus-key') === focused; });
+      (target || appEl.querySelector('[data-focus-key=season]'))?.focus({preventScroll:true});
+    }
 
     // Re-bind hover row effects (event delegation via data-row)
     appEl.querySelectorAll('[data-row]').forEach(function(el) {
@@ -1198,7 +1245,7 @@ window.BTG = window.BTG || {};
       var cls = isSelected
         ? 'rw-strip__btn rw-strip__btn--active'
         : isCompleted ? 'rw-strip__btn' : 'rw-strip__btn rw-strip__btn--future';
-      html += '<button class="' + cls + '" onclick="BTG.RW.selectRace(\'' + escAttr(r.id) + '\')" title="' + esc(r.name) + '">';
+      html += '<button type="button" class="' + cls + '" data-rw-action="race" data-rw-value="' + escAttr(r.id) + '" data-focus-key="race:' + escAttr(r.id) + '" aria-label="' + escAttr(r.name) + '" aria-pressed="' + isSelected + '" title="' + escAttr(r.name) + '">';
       if (r.flag) {
         html += '<img src="Flags/' + r.flag + '.svg" alt="" class="h-3.5 border border-white/10 rounded-sm" style="height:14px;width:auto;" onerror="this.style.display=\'none\';">';
       }
@@ -1230,7 +1277,7 @@ window.BTG = window.BTG || {};
     if (!tabs.some(function(t) { return t.id === state.activeTab; })) state.activeTab = 'race';
 
     return tabs.map(function(t) {
-      return '<button class="rw-tab' + (t.id === state.activeTab ? ' rw-tab--active' : '') + '" onclick="BTG.RW.setTab(\'' + t.id + '\')">' + t.label + '</button>';
+      return '<button type="button" class="rw-tab' + (t.id === state.activeTab ? ' rw-tab--active' : '') + '" data-rw-action="tab" data-rw-value="' + escAttr(t.id) + '" data-focus-key="tab:' + escAttr(t.id) + '" aria-pressed="' + (t.id === state.activeTab) + '">' + t.label + '</button>';
     }).join('');
   }
 
@@ -1259,23 +1306,26 @@ window.BTG = window.BTG || {};
     }
     var html = '';
     cars.forEach(function(car) {
-      var group = byCar[car].sort(function(a, b) { return (a.finishingPos || 99) - (b.finishingPos || 99); });
+      var group = byCar[car].sort(function(a, b) {
+        var aStatus = a.dsq ? 2 : a.dnf ? 1 : 0, bStatus = b.dsq ? 2 : b.dnf ? 1 : 0;
+        return aStatus - bStatus || (a.finishingPos || 99) - (b.finishingPos || 99);
+      });
       // Best (lowest) median lap pace in the group — used for delta display
       var bestPace = group.reduce(function(m, r) { return r.paceMedianMs > 0 && (m === 0 || r.paceMedianMs < m) ? r.paceMedianMs : m; }, 0);
       html += '<section class="mb-4 rounded border border-white/[0.07] bg-white/[0.02] p-3">';
       html += '<div class="mb-2 flex items-center gap-2">' + BTG.carLogoImg(car, state.activeSeries, 18) + '<span class="text-sm font-black text-white">' + esc(shortTeam(car)) + '</span><span class="text-xs text-muted-text">' + group.length + ' drivers</span></div>';
       html += '<div class="space-y-1">';
       group.forEach(function(r, idx) {
-        var win = idx === 0;
+        var win = idx === 0 && !r.dnf && !r.dsq;
         var paceDelta = (r.paceMedianMs > 0 && bestPace > 0) ? (r.paceMedianMs - bestPace) / 1000 : null;
         html += '<div class="flex items-center gap-2 rounded px-2 py-1 ' + (win ? 'bg-white/[0.04]' : '') + '">';
-        html += '<span class="w-6 text-right font-mono font-black ' + (win ? 'text-yellow-300' : 'text-muted-text') + '">P' + (r.finishingPos || '—') + '</span>';
+        html += '<span class="w-6 text-right font-mono font-black ' + (win ? 'text-yellow-300' : 'text-muted-text') + '">' + (r.dsq ? 'DSQ' : r.dnf ? 'DNF' : 'P' + (r.finishingPos || '—')) + '</span>';
         html += photoHtml(r.driverId, r.teamName, 26);
         html += '<span class="truncate font-black text-white">' + esc(driverDisplayName({ name: r.driverId }, 'full')) + '</span>';
         if (r.paceMedianMs > 0) {
           html += '<span class="ml-auto font-mono text-[10px] ' + (paceDelta > 0 ? 'text-red-400' : 'text-emerald-400') + '">' + (paceDelta > 0 ? '+' + paceDelta.toFixed(3) : 'PACE') + 's</span>';
         } else {
-          html += '<span class="ml-auto font-mono text-xs text-secondary-text">' + (r.finishTime > 0 ? formatRaceTime(r.finishTime) : (r.dsq ? 'DSQ' : r.dnf ? 'DNF' : '—')) + '</span>';
+          html += '<span class="ml-auto font-mono text-xs text-secondary-text">' + (r.dsq ? 'DSQ' : r.dnf ? 'DNF' : r.finishTime > 0 ? formatRaceTime(r.finishTime) : '—') + '</span>';
         }
         html += '</div>';
       });
@@ -1517,8 +1567,9 @@ window.BTG = window.BTG || {};
     var cols = entryColumns(rows);
     var grid = buildRaceResultGridMeta(viewportWidth, isSprint, hasPitData, hasOvertakes, cols);
     var compactMode = grid.compactMode;
-    var podium = rows.filter(function(r) { return !r.dsq && r.finishingPos > 0 && r.finishingPos <= 3; }).sort(function(a, b) { return a.finishingPos - b.finishingPos; });
-    var winnerTeamId = podium[0] ? podium[0].teamId : null;
+    var podium = podiumRows(rows);
+    var winner = podium.find(function(r) { return r.finishingPos === 1; });
+    var winnerTeamId = winner ? winner.teamId : null;
     var fastest = rows.filter(function(r) { return !r.dsq && r.fastestLap > 10; }).sort(function(a, b) { return a.fastestLap - b.fastestLap; })[0];
     var bestPit = rows.filter(function(r) { return !r.dsq && r.pitBest > 0; }).sort(function(a, b) { return a.pitBest - b.pitBest; })[0];
     var fastestTime = fastest ? fastest.fastestLap : 0;
@@ -1890,6 +1941,11 @@ window.BTG = window.BTG || {};
     return html;
   }
 
+  function podiumRows(rows) {
+    return rows.filter(function(r) { return !r.dnf && !r.dsq && r.finishingPos > 0 && r.finishingPos <= 3; })
+      .sort(function(a, b) { return a.finishingPos - b.finishingPos; });
+  }
+
   function renderPodium(podium, winnerTeamId) {
     var html = '<div class="border-glow-card" style="--team-rgb:' + (winnerTeamId ? 'var(--accent-rgb)' : 'var(--accent-rgb)') + ';--border-radius:0px;--card-bg:#090a0f;--glow-padding:18px;">';
     html += '<span class="edge-light"></span>';
@@ -2009,10 +2065,11 @@ window.BTG = window.BTG || {};
   }
   function escAttr(s) { return esc(s).replace(/'/g, '&#39;'); }
 
-  /* ── Public API (called from inline onclick) ────────────────────────────── */
+  /* ── Public API (called by race-weekend controls) ────────────────────────────── */
   BTG.RW = {
     setSeries: function(id) {
       if (id === state.activeSeries) return;
+      linkedRound = null;
       state.activeSeries = id;
       ptsCache = {};
       scoreSessionCache = {};
@@ -2025,6 +2082,7 @@ window.BTG = window.BTG || {};
       loadRaces();
     },
     setSeason: function(y) {
+      linkedRound = null;
       state.activeSeason = Number(y);
       state.selectedRaceId = null;
       state.selectedRace = null;

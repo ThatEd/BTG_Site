@@ -192,9 +192,192 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
 .home-badge--danger { color: #f87171; border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.1); }
 .home-col__foot { padding: 10px 14px; font-size: 10px; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.04); }
 
-.tfg-attrib { position: fixed; bottom: 12px; left: 16px; font-size: 9px; color: #52525b; z-index: 60; font-family: ui-monospace, Menlo, Monaco, 'Cascadia Mono', 'Segoe UI Mono', monospace; }
-.tfg-attrib a { color: #52525b; text-decoration: underline; }
-.tfg-attrib a:hover { color: #71717a; }
+.home-controls button.series-tab { appearance:none; border:0; border-bottom:2px solid transparent; background:transparent; }
+.home-controls button.series-tab[data-series="all"] { width:96px; font:700 22px var(--head-face); letter-spacing:.03em; }
+.home-controls button.series-tab.active { border-bottom-color:var(--team-accent); }
+.home-controls button.series-tab:focus-visible { outline:2px solid var(--team-accent-hot); outline-offset:-2px; }
+/* ═══ Landing layout ═══════════════════════════════════════════════════════ */
+.home-wrap { padding: 20px 24px 40px; }
+.home-controls { border-bottom: 0; margin-bottom: 16px; }
+.hx-empty { padding: 20px; color: #8e8e98; font-size: 14px; }
+.hx-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 34px 0 14px; }
+.hx-title { font: 900 clamp(18px, 1.8vw, 26px) var(--head-face); text-transform: uppercase; color: #fff; margin: 0; }
+.hx-link { font: 700 14px var(--body-face); color: #fff; white-space: nowrap; }
+.hx-link:hover { color: var(--team-accent-hot); }
+.hx-tag { font-style: normal; background: var(--accent); color: #fff; border-radius: 1000px; padding: 2px 9px; font: 700 11px var(--body-face); text-transform: uppercase; letter-spacing: .03em; vertical-align: middle; }
+.hx-tag--dark { background: rgba(0,0,0,.55); }
+
+/* Hero */
+.hx-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+.hx-card { position: relative; isolation: isolate; display: flex; min-height: 360px; border-radius: 8px; overflow: hidden; color: #fff; text-decoration: none; background: var(--bg-card); border: 1px solid rgba(255,255,255,.09); transition: transform .18s, box-shadow .18s; }
+a.hx-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0,0,0,.45); color: inherit; }
+.hx-card__body { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 26px 28px; min-width: 0; flex: 1; }
+.hx-kicker { font: 700 13px var(--body-face); text-transform: uppercase; letter-spacing: .05em; opacity: .92; }
+.hx-place { display: flex; align-items: center; gap: 12px; margin-top: 4px; font: 900 clamp(24px, 3vw, 40px)/1.05 var(--head-face); text-transform: uppercase; }
+.hx-place img { height: .7em; width: auto; border-radius: 3px; border: 1px solid rgba(255,255,255,.35); }
+.hx-gp { font: 700 17px var(--head-face); }
+.hx-dates { margin-top: 10px; font: 400 18px var(--head-face); text-transform: uppercase; }
+.hx-cta { margin-top: 18px; align-self: flex-start; border: 1px solid currentColor; border-radius: 1000px; padding: 7px 16px; font: 700 13px var(--body-face); background: rgba(0,0,0,.18); }
+.hx-last { flex-direction:column-reverse; }
+.hx-podium { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; max-width: 360px; }
+.hx-podium__row { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 6px; background: rgba(0,0,0,.28); color: #fff; }
+.hx-podium__pos { font: 700 14px var(--head-face); }
+.hx-podium__name { font: 400 15px var(--head-face); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hx-podium__name b { font-weight: 700; }
+.hx-podium__time { font: 700 13px var(--body-face); opacity: .9; }
+.hx-next__photo { position: absolute; inset: 0; z-index: 0; background: var(--card-raised) center / cover no-repeat; }
+.hx-next::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(11,11,16,.92) 5%, rgba(11,11,16,.35) 60%, rgba(11,11,16,.15)); }
+.hx-next { border: 2px solid var(--accent); }
+.hx-card--empty .hx-card__body { justify-content: center; }
+
+/* Driver cut-outs share a common ground line. */
+.hx-stage { display:flex; align-items:flex-end; justify-content:center; gap:0; min-width:0; isolation:isolate; }
+.hx-stage__entry { position:relative; flex:0 0 42%; min-width:0; max-width:320px; margin:0 -9%; display:flex; flex-direction:column; justify-content:flex-end; text-align:center; }
+.hx-stage__entry--1 { z-index:2; }
+.hx-stage__portrait { height:250px; display:flex; align-items:flex-end; justify-content:center; overflow:visible; }
+.hx-stage__entry--1 .hx-stage__portrait { height:285px; }
+.hx-stage__portrait img { display:block; width:125%; max-width:none; height:100%; object-fit:contain; object-position:center bottom; }
+.hx-stage__portrait .dp-hero__placeholder { align-self:flex-end; font-size:32px; }
+.hx-stage__base { display:flex; align-items:center; justify-content:center; min-height:30px; width:70%; align-self:center; padding:4px; border-top:1px solid rgba(255,255,255,.35); color:var(--copy); font:700 13px var(--head-face); }
+.hx-stage__entry--1 .hx-stage__base { color:var(--copy); border-color:var(--team-accent-hot); }
+.hx-last .hx-stage { width:100%; flex:none; align-self:stretch; padding:16px 12px 0; position:relative; z-index:1; background:var(--card-raised); }
+.hx-last .hx-stage__base { display:none; }
+.hx-last .hx-card__body { background:var(--bg-card); justify-content:flex-start; }
+.hx-championship { padding:18px 22px 0; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:8px; }
+.hx-championship .hx-stage { max-width:860px; margin:0 auto; }
+.hx-championship .hx-stage__portrait { height:250px; }
+.hx-championship .hx-stage__entry--1 .hx-stage__portrait { height:285px; }
+.hx-championship .hx-stage__base { flex-direction:column; min-height:54px; }
+.hx-championship .hx-stage__entry--1 .hx-stage__base { min-height:54px; }
+.hx-stage__name { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-width: 640px) {
+  .hx-last .hx-stage { width:100%; padding:18px 14px 0; }
+  .hx-last .hx-stage__portrait { height:190px; }
+  .hx-last .hx-stage__entry--1 .hx-stage__portrait { height:220px; }
+  .hx-championship { padding:14px 10px 0; }
+  .hx-championship .hx-stage__portrait { height:190px; }
+  .hx-championship .hx-stage__entry--1 .hx-stage__portrait { height:220px; }
+}
+
+/* Upcoming rounds strip */
+.hx-rounds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+.hx-round { display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; background: var(--bg-card); border: 1px solid rgba(255,255,255,.09); color: #fff; text-decoration: none; transition: transform .18s, border-color .18s; }
+.hx-round:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.3); color: #fff; }
+.hx-round--next { border: 2px solid var(--accent); }
+.hx-round__img { height: 120px; background: var(--card-raised) center / cover no-repeat; }
+.hx-round__body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
+.hx-round__top { display: flex; justify-content: space-between; gap: 8px; font: 700 11px var(--body-face); text-transform: uppercase; letter-spacing: .04em; color: #c9c9d0; }
+.hx-round__name { display: flex; align-items: center; gap: 8px; font: 700 17px var(--head-face); }
+.hx-round__name img { width: 24px; height: 16px; object-fit: cover; border-radius: 2px; }
+.hx-round__gp { font: 600 13px var(--body-face); color: #c9c9d0; }
+
+/* Panels (snapshot, charts, contracts, stats) */
+.home-col, .home-chart, .home-qs { background: var(--bg-card) !important; border: 1px solid rgba(255,255,255,.09) !important; border-radius: 8px !important; }
+.home-col__title, .home-chart__title, .home-qs__title, .home-card__title { font: 700 15px var(--head-face) !important; text-transform: uppercase; letter-spacing: 0 !important; color: #fff !important; }
+.home-qs__title { margin-bottom: 12px; }
+.home-col__head, .home-chart__head { padding: 16px 18px !important; }
+.home-col__link { font: 700 13px var(--body-face); color: #fff; }
+.home-qs__label { color: #8e8e98 !important; }
+.home-qs__val { font-weight: 700; }
+.hx-snap { margin-bottom: 0; }
+.hx-row { display: grid; grid-template-columns: 30px 40px 1fr auto; align-items: center; gap: 12px; padding: 10px 18px 10px 20px; border-top: 1px solid rgba(255,255,255,.07); position: relative; cursor: pointer; color: #fff; text-decoration: none; transition: background .12s; }
+.hx-row--driver { width:100%; border-left:0; border-right:0; border-bottom:0; background:transparent; font:inherit; text-align:left; }
+.hx-row:first-child { border-top: 0; }
+.hx-row:hover { background: rgba(255,255,255,.04); color: #fff; }
+.hx-row::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 3px 3px 0; background: var(--tc); }
+.hx-row__pos { font: 700 17px var(--head-face); text-align: center; }
+.hx-row__pos--1 { color: var(--team-accent-hot); }
+.hx-row__face { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #303037; }
+.hx-row__face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.hx-row__logo { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
+.hx-row__logo img { max-width: 34px; max-height: 30px; object-fit: contain; }
+.hx-row__name { display: flex; flex-direction: column; font: 400 16px var(--head-face); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hx-row__name b { font-weight: 700; }
+.hx-row__name > span { overflow: hidden; text-overflow: ellipsis; }
+.home-qs__label { width: auto !important; min-width: 84px; padding-right: 8px; }
+.home-qs__row { align-items: baseline; }
+.hx-row__name small { font: 600 12px var(--body-face); color: #8e8e98; }
+.hx-row__pts { font: 700 18px var(--head-face); text-align: right; }
+.hx-row__pts small { font: 600 11px var(--body-face); color: #8e8e98; margin-left: 4px; text-transform: uppercase; }
+.home-fights, .home-quickstats, .home-double, .home-grid { margin-bottom: 16px; }
+span.home-row__logo { max-width: none !important; height: auto !important; white-space: nowrap; font: 600 13px var(--body-face); color: #c9c9d0; }
+.home-row { padding: 10px 18px !important; }
+.home-row__name { font: 700 14px var(--body-face) !important; }
+
+@media (max-width: 1240px) { .hx-hero { grid-template-columns: 1fr; } .hx-next { min-height: 300px; } }
+.hx-podium { min-width: 280px; }
+@media (max-width: 640px) {
+  .home-wrap { padding: 14px 12px 30px; }
+  .hx-card { min-height: 0; flex-direction: column-reverse; }
+  .hx-last__photo { margin: 12px auto 0; }
+  .hx-last__photo img { height: 210px !important; }
+  .hx-next { min-height: 300px; }
+  .hx-card__body { padding: 18px; }
+}
+
+.hx-row:focus-visible, .hx-card:focus-visible, .hx-round:focus-visible, .hx-link:focus-visible { outline: 2px solid var(--team-accent-hot); outline-offset: -2px; }
+@media (max-width: 900px) {
+  .home-wrap { overflow-x: clip; }
+  .home-grid, .home-fights, .home-double, .home-quickstats { grid-template-columns: minmax(0, 1fr); }
+  .home-grid > *, .home-fights > *, .home-double > *, .home-quickstats > * { min-width: 0; max-width: 100%; }
+  .home-chart__head { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { .hx-card, .hx-round { transition: none; } }
+.home-news__link { color:inherit; text-decoration:none; }
+.home-news__link:hover, .home-news__link:focus-visible { color:var(--team-accent-hot); text-decoration:underline; }
+
+/* All-series overview keeps each championship separate and scales with the data. */
+.all-overview[hidden], .home-series-content[hidden] { display:none; }
+.all-intro { display:flex; align-items:end; justify-content:space-between; gap:20px; margin:24px 0 18px; }
+.all-intro h1 { font:700 clamp(28px,3vw,42px)/1.05 var(--head-face); text-transform:uppercase; color:var(--copy); }
+.all-intro p { margin-top:6px; color:var(--copy-soft); font:400 14px/1.5 var(--body-face); }
+.all-series-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:start; }
+.all-series-card { display:flex; flex-direction:column; min-width:0; background:var(--bg-card); border:1px solid var(--border-subtle); border-top:3px solid rgb(var(--series-rgb)); border-radius:8px; overflow:hidden; }
+.all-series-card__head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; border-bottom:1px solid var(--border-subtle); }
+.all-series-card__head h2 { font:700 20px/1.1 var(--head-face); color:var(--copy); }
+.all-series-card__head img { max-width:76px; max-height:30px; object-fit:contain; }
+.all-series-card__body { flex:1; padding:16px 18px; }
+.all-series-card__hero { margin:14px; grid-template-columns:minmax(0,1fr); gap:12px; }
+.all-series-card__hero .hx-stage__portrait { height:180px; }
+.all-series-card__hero .hx-stage__entry--1 .hx-stage__portrait { height:205px; }
+.all-series-card__hero .hx-next { min-height:250px; border-color:rgb(var(--series-rgb)); }
+.all-series-card__hero .hx-card--empty { min-height:180px; }
+.all-series-card__championship .hx-stage__portrait { height:150px; }
+.all-series-card__championship .hx-stage__entry--1 .hx-stage__portrait { height:175px; }
+@media (max-width:1000px) { .all-series-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.all-series-card__championship { margin:0 18px 18px; }
+.all-series-card__championship h3 { margin:0 0 12px; font:700 20px var(--head-face); color:var(--copy); }
+@media (max-width:640px) { .all-series-card__hero { margin:12px; } .all-series-card__championship { margin:0 12px 12px; } }
+.all-series-card__eyebrow { color:var(--copy-faint); font:600 11px var(--data-face); text-transform:uppercase; letter-spacing:.08em; }
+.all-series-card__race { display:block; margin:4px 0 14px; color:var(--copy); font:700 17px var(--head-face); }
+.all-series-card__drivers { list-style:none; margin:8px 0 0; padding:0; }
+.all-series-card__drivers li { display:grid; grid-template-columns:24px minmax(0,1fr) auto; align-items:center; gap:8px; padding:6px 0; border-top:1px solid var(--border-subtle); font:500 13px var(--body-face); }
+.all-series-card__drivers li span:nth-child(2) { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.all-series-card__drivers strong { font:600 12px var(--data-face); color:var(--copy-soft); }
+.all-series-card__empty { padding:8px 0; color:var(--copy-faint); font:400 13px var(--body-face); }
+.all-series-card__open { width:100%; padding:11px 18px; border:0; border-top:1px solid var(--border-subtle); background:var(--card-raised); color:var(--copy); text-align:left; font:700 14px var(--head-face); cursor:pointer; }
+.all-series-card__open:hover { color:var(--team-accent-hot); }
+.all-series-card__open:focus-visible, .all-news-link:focus-visible { outline:2px solid var(--team-accent-hot); outline-offset:-2px; }
+.all-news { margin-top:32px; }
+.all-leaders { margin:0 0 24px; }
+.all-leaders__grid { display:flex; justify-content:safe center; overflow-x:auto; background:var(--leaders-gradient, var(--card-raised)); background-attachment:local; border:1px solid var(--border-subtle); border-radius:8px; }
+.all-leaders__grid:focus-visible { outline:2px solid var(--team-accent-hot); outline-offset:2px; }
+.all-leader { flex:0 0 270px; min-width:0; display:flex; flex-direction:column; padding-top:14px; }
+.all-leader .hx-stage { flex:1; }
+.all-leader .hx-stage__entry { flex-basis:46%; margin:0 -10%; }
+.all-leader .hx-stage__portrait { height:180px; }
+.all-leader .hx-stage__entry--1 .hx-stage__portrait { height:210px; }
+.all-leader .hx-stage__portrait img { width:150%; }
+.all-leader .hx-stage__base { display:none; }
+@media (max-width:640px) { .all-leader { flex-basis:235px; } .all-leader .hx-stage__portrait { height:160px; } .all-leader .hx-stage__entry--1 .hx-stage__portrait { height:185px; } }
+.all-news-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:14px; }
+.all-news-link { display:flex; min-width:0; overflow:hidden; border:1px solid var(--border-subtle); border-radius:8px; background:var(--bg-card); color:var(--copy); text-decoration:none; }
+.all-news-link img { width:120px; min-height:110px; object-fit:cover; }
+.all-news-link__text { display:flex; flex-direction:column; gap:5px; padding:14px; min-width:0; }
+.all-news-link__text strong { font:700 17px/1.15 var(--head-face); }
+.all-news-link__text small { font:400 12px var(--body-face); color:var(--copy-soft); }
+
+@media (max-width:640px) { .all-series-grid { grid-template-columns:minmax(0,1fr); } .all-intro { align-items:start; } .home-controls .series-bar { flex-wrap:wrap; overflow:visible; max-width:100%; } }
 </style>
 </head>
 <body data-page="home">
@@ -205,94 +388,106 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
   <div class="home-controls">
     <div class="series-bar" id="series-bar" style="border:none;background:none;padding:0;"></div>
     <span class="home-spacer"></span>
-    <span class="home-label">Season</span>
+    <label class="home-label" for="season-select">Season</label>
     <select id="season-select"></select>
   </div>
 
-  <div class="home-headline">
-    <span class="home-headline__badge" id="home-season">Season</span>
-    <span class="home-headline__text" id="home-headline">Loading…</span>
-  </div>
+  <section class="all-overview" id="home-all" hidden>
+    <div class="all-intro"><div><h1>Across the grid</h1><p>Championships, leaders and upcoming races across all series.</p></div></div>
+    <section class="all-leaders" aria-labelledby="all-leaders-heading"><div class="hx-head"><h2 class="hx-title" id="all-leaders-heading">Championship leaders</h2></div><div class="all-leaders__grid" id="all-leaders-grid" role="region" aria-label="Championship leaders, scroll horizontally for more series" tabindex="0"></div></section>
+    <div class="hx-head"><h2 class="hx-title">Latest across the series</h2></div>
+    <div class="all-series-grid" id="all-series-grid" aria-live="polite"></div>
+    <section class="all-news" aria-labelledby="all-news-heading"><div class="hx-head"><h2 class="hx-title" id="all-news-heading">Latest news</h2><a class="hx-link" href="news.html">All news</a></div><div class="all-news-list" id="all-news-list"></div></section>
+  </section>
+  <div class="home-series-content" id="home-series-content">
 
-  <div class="home-highlights" id="home-highlights"></div>
+  <!-- Hero: last race | next race -->
+  <div class="hx-hero" id="home-hero"></div>
 
-  <div class="home-grid">
+  <!-- Upcoming rounds -->
+  <div class="hx-head"><h2 class="hx-title" id="home-rounds-title">Upcoming rounds</h2><a class="hx-link" href="calendar.html">Full calendar</a></div>
+  <div class="hx-rounds" id="home-rounds"></div>
+
+  <div class="hx-head"><h2 class="hx-title">Championship top three</h2><a class="hx-link" href="standings.html">Full standings</a></div>
+  <div class="hx-championship" id="home-championship"><div class="hx-empty">Loading…</div></div>
+
+  <!-- Standings snapshot -->
+  <div class="hx-head"><h2 class="hx-title">Standings</h2><a class="hx-link" href="standings.html">Full standings</a></div>
+  <div class="home-grid hx-snap">
     <div class="home-col">
-      <div class="home-col__head">
-        <span class="home-col__title">Drivers' Championship</span>
-        <a class="home-col__link" href="standings.html">Full standings →</a>
-      </div>
-      <div class="home-col__list" id="home-drivers"><div style="padding:20px;color:var(--text-muted);font-size:12px;">Loading…</div></div>
+      <div class="home-col__head"><span class="home-col__title">Drivers</span><a class="home-col__link" href="standings.html">View all</a></div>
+      <div class="home-col__list" id="home-drivers"><div class="hx-empty">Loading…</div></div>
     </div>
     <div class="home-col">
-      <div class="home-col__head">
-        <span class="home-col__title">Constructors' Championship</span>
-        <a class="home-col__link" href="standings.html">Full standings →</a>
-      </div>
-      <div class="home-col__list" id="home-teams"><div style="padding:20px;color:var(--text-muted);font-size:12px;">Loading…</div></div>
+      <div class="home-col__head"><span class="home-col__title">Teams</span><a class="home-col__link" href="teams.html">View all</a></div>
+      <div class="home-col__list" id="home-teams"><div class="hx-empty">Loading…</div></div>
     </div>
   </div>
 
-  <div class="home-quickstats">
-    <div class="home-qs">
-      <div class="home-qs__title">🏁 Last Race</div>
-      <div id="home-lastrace"><div class="home-qs__row">Loading…</div></div>
-    </div>
-    <div class="home-qs">
-      <div class="home-qs__title">📅 Calendar</div>
-      <div class="home-cal-dots" id="home-cal"></div>
-      <div class="home-qs__row" id="home-cal-text"></div>
-    </div>
-    <div class="home-qs">
-      <div class="home-qs__title">🔧 Reliability</div>
-      <div id="home-reliability"><div class="home-qs__row">Loading…</div></div>
-    </div>
-  </div>
-
+  <div class="hx-head"><h2 class="hx-title">Championship fight</h2></div>
   <!-- Fights: cumulative points charts with clickable legend -->
   <div class="home-fights" id="home-fights">
     <div class="home-chart">
-      <div class="home-chart__head"><span class="home-chart__title">🏆 Constructors Fight</span><span class="home-chart__legend" id="cf-legend"></span></div>
+      <div class="home-chart__head"><span class="home-chart__title">Constructors</span><span class="home-chart__legend" id="cf-legend"></span></div>
       <div class="home-chart__body" id="cf-body"><div class="home-chart__empty">No data</div></div>
     </div>
     <div class="home-chart">
-      <div class="home-chart__head"><span class="home-chart__title">👑 Drivers Fight</span><span class="home-chart__legend" id="df-legend"></span></div>
+      <div class="home-chart__head"><span class="home-chart__title">Drivers</span><span class="home-chart__legend" id="df-legend"></span></div>
       <div class="home-chart__body" id="df-body"><div class="home-chart__empty">No data</div></div>
     </div>
   </div>
 
+  <div class="hx-head"><h2 class="hx-title">Contracts &amp; next season</h2></div>
   <div class="home-grid">
     <div class="home-col">
-      <div class="home-col__head"><span class="home-col__title">⏳ Contract Clock</span></div>
+      <div class="home-col__head"><span class="home-col__title">Contract Clock</span></div>
       <div class="home-col__list" id="home-contracts"><div style="padding:20px;color:var(--text-muted);font-size:12px;">Loading…</div></div>
     </div>
     <div class="home-col">
-      <div class="home-col__head"><span class="home-col__title">🔄 Next Season</span></div>
+      <div class="home-col__head"><span class="home-col__title">Next Season</span></div>
       <div class="home-col__list" id="home-next"><div style="padding:20px;color:var(--text-muted);font-size:12px;">Loading…</div></div>
+    </div>
+  </div>
+
+  <div class="hx-head"><h2 class="hx-title">Season stats</h2></div>
+  <div class="home-quickstats">
+    <div class="home-qs">
+      <div class="home-qs__title">Last Race</div>
+      <div id="home-lastrace"><div class="home-qs__row">Loading…</div></div>
+    </div>
+    <div class="home-qs">
+      <div class="home-qs__title">Calendar</div>
+      <div class="home-cal-dots" id="home-cal"></div>
+      <div class="home-qs__row" id="home-cal-text"></div>
+    </div>
+    <div class="home-qs">
+      <div class="home-qs__title">Reliability</div>
+      <div id="home-reliability"><div class="home-qs__row">Loading…</div></div>
     </div>
   </div>
 
   <div class="home-double">
     <div class="home-col">
-      <div class="home-col__head"><span class="home-col__title">📈 Form Guide</span></div>
+      <div class="home-col__head"><span class="home-col__title">Form Guide</span></div>
       <div class="home-col__list" id="home-form"><div style="padding:20px;color:var(--text-muted);font-size:12px;">Loading…</div></div>
     </div>
     <div class="home-col">
-      <div class="home-col__head"><span class="home-col__title">🏎 Season Records</span></div>
+      <div class="home-col__head"><span class="home-col__title">Season Records</span></div>
       <div class="home-col__list" id="home-records"><div style="padding:20px;color:var(--text-muted);font-size:12px;">Loading…</div></div>
     </div>
   </div>
 
   <div class="home-double">
     <div class="home-col">
-      <div class="home-col__head"><span class="home-col__title">📰 Paddock News</span></div>
+      <div class="home-col__head"><span class="home-col__title">Paddock News</span></div>
       <div class="home-col__list" id="home-news"><div style="padding:20px;color:var(--text-muted);font-size:12px;">Loading…</div></div>
     </div>
     <div class="home-col">
-      <div class="home-col__head"><span class="home-col__title">👥 Teammate Watch</span></div>
+      <div class="home-col__head"><span class="home-col__title">Teammate Watch</span></div>
       <div class="home-col__list" id="home-teammates"><div style="padding:20px;color:var(--text-muted);font-size:12px;">Loading…</div></div>
     </div>
   </div>
+  </div><!-- individual series content -->
 </div>
 
 <!-- Driver Modal -->
@@ -312,7 +507,6 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
   </div>
 </div>
 
-<div class="tfg-attrib">UI by <a href="https://www.patreon.com/c/TFGTools" target="_blank" rel="noopener">TFGTools</a></div>
 
 <script src="js/common.js?v=20261117-profile-team-16"></script>
 <script src="js/driver-numbers.js?v=20261117-yearly-style-6"></script>
@@ -324,8 +518,23 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
 <script src="js/data-loader.js?v=20261117-profile-team-16"></script>
 <script>
 (function() {
-  var seriesList = [], activeSeries = null, activeSeason = null, seasons = [];
+  var seriesList = [], activeSeries = 'all', activeSeason = null, seasons = [];
   var drivers = [];
+  var publishedNews = [];
+
+  // Load published stories once; the race-data headlines remain available offline.
+  fetch('news/index.json').then(function(r) { return r.ok ? r.json() : []; })
+    .then(function(files) {
+      if (!Array.isArray(files)) return [];
+      return Promise.all(files.filter(function(f) { return /^[a-z0-9_-]+(?:\.json)?$/i.test(String(f)); }).map(function(file) {
+        var slug = String(file).replace(/\.json$/i, '');
+        return fetch('news/' + encodeURIComponent(slug) + '.json').then(function(r) { return r.ok ? r.json() : null; })
+          .then(function(article) { if (article) article._slug = slug; return article; }).catch(function() { return null; });
+      }));
+    }).then(function(items) {
+      publishedNews = items.filter(Boolean).sort(function(a,b) { return (Date.parse(String(b.meta || '').replace(/^Published:\s*/i, '')) || 0) - (Date.parse(String(a.meta || '').replace(/^Published:\s*/i, '')) || 0); });
+      if (activeSeries === 'all') renderAllSeries(); else if (activeSeries && document.getElementById('home-news')) renderNews();
+    }).catch(function() {});
 
   function esc(v) { return BTG.esc ? BTG.esc(v) : String(v == null ? '' : v); }
   function hexToRgb(hex) {
@@ -359,33 +568,100 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
     return null;
   }
 
+  function allSeasons() {
+    var years = new Set();
+    seriesList.forEach(function(id) { (BTG.Data.getSeasons(id) || []).forEach(function(y) { if (Number(y)) years.add(Number(y)); }); });
+    return Array.from(years).sort(function(a,b) { return b-a; });
+  }
+  function selectSeries(id) {
+    if (id !== 'all' && seriesList.indexOf(id) === -1) return;
+    activeSeries = id;
+    seasons = id === 'all' ? allSeasons() : BTG.Data.getSeasons(id);
+    activeSeason = id === 'all' ? null : (seasons[0] || 2026);
+    buildSeriesBar();
+    rebuildSeasonSelect();
+    render();
+    var selected = Array.prototype.find.call(document.querySelectorAll('#series-bar button'), function(button) { return button.getAttribute('data-series') === id; });
+    if (selected) selected.focus({preventScroll:true});
+  }
   function buildSeriesBar() {
     var bar = document.getElementById('series-bar');
     bar.innerHTML = '';
-    seriesList.forEach(function (s) {
-      var t = document.createElement('div');
-      t.className = 'series-tab' + (s === activeSeries ? ' active' : '');
-      t.style.setProperty('--series-color', BTG.seriesAccent(s));
-      t.setAttribute('data-series', s);
-      t.innerHTML = BTG.seriesLogoImg(s, 26);
-      t.title = s;
-      t.onclick = function () {
-        activeSeries = s;
-        seasons = BTG.Data.getSeasons(s);
-        activeSeason = seasons[0] || 2026;
-        rebuildSeasonSelect();
-        bar.querySelectorAll('.series-tab').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-series') === s); });
-        render();
-      };
+    ['all'].concat(seriesList).forEach(function (id) {
+      var t = document.createElement('button');
+      t.type = 'button';
+      t.setAttribute('aria-label', id === 'all' ? 'Show all series' : 'Show ' + id + ' series');
+      t.setAttribute('aria-pressed', String(id === activeSeries));
+      t.className = 'series-tab' + (id === activeSeries ? ' active' : '');
+      t.style.setProperty('--series-color', id === 'all' ? 'var(--accent-rgb)' : BTG.seriesAccent(id));
+      t.setAttribute('data-series', id);
+      if (id === 'all') t.textContent = 'ALL'; else t.innerHTML = BTG.seriesLogoImg(id, 26);
+      t.title = id === 'all' ? 'All series' : id;
+      t.onclick = function () { selectSeries(id); };
       bar.appendChild(t);
     });
   }
   function rebuildSeasonSelect() {
     var sel = document.getElementById('season-select');
     sel.innerHTML = '';
+    if (activeSeries === 'all') { var latest = document.createElement('option'); latest.value = ''; latest.textContent = 'Latest per series'; sel.appendChild(latest); }
     seasons.forEach(function (s) { var o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
-    sel.value = activeSeason;
-    sel.onchange = function () { activeSeason = Number(this.value); render(); };
+    sel.value = activeSeason == null ? '' : activeSeason;
+    sel.onchange = function () { activeSeason = this.value === '' ? null : Number(this.value); render(); };
+  }
+
+  function renderAllSeries() {
+    var grid = document.getElementById('all-series-grid');
+    if (!grid) return;
+    var db = (BTG.DBCache && BTG.DBCache.data()) || {};
+    var states = db.app_state || [], results = db.race_results || [];
+    var leaderCards = [], leaderColors = [];
+    grid.innerHTML = seriesList.map(function(id) {
+      try {
+        var years = BTG.Data.getSeasons(id) || [];
+        var clock = states.find(function(row) { return String(row.series || row.series_id) === id; });
+        var year = activeSeason == null ? (Number(clock && clock.year) || years[0]) : activeSeason;
+        var available = year != null && years.map(Number).indexOf(Number(year)) >= 0;
+        var list = available ? BTG.Data.buildDriverList(id, year, {includeAll:true}).slice() : [];
+        list.sort(function(a,b) { return (Number(a.standings && a.standings.pos) || 999) - (Number(b.standings && b.standings.pos) || 999); });
+        var info = available ? roundInfo(id, year) : {list:[],last:null,next:null};
+        var accent = String(BTG.seriesAccent(id)).replace(/[^0-9, ]/g, '');
+        if (!/^\d+\s*,\s*\d+\s*,\s*\d+$/.test(accent)) accent = '185,29,46';
+        var leaders = list.filter(function(d) { var position = Number(d.standings && d.standings.pos); return position >= 1 && position <= 3; }).map(function(d) { return {position:Number(d.standings.pos),name:d.fullName || d.name}; });
+        if (leaders.length) {
+          leaderColors.push('rgb(' + accent + ')');
+          leaderCards.push('<div class="all-leader" role="img" aria-label="' + esc(id + ' championship top three: ' + leaders.map(function(d) { return 'P' + d.position + ' ' + d.name; }).join(', ')) + '">' + driverStage(leaders, false, null, year) + '</div>');
+        }
+        return '<article class="all-series-card" style="--series-rgb:' + accent + '"><div class="all-series-card__head"><div><div class="all-series-card__eyebrow">' + (year ? 'Season ' + esc(year) : 'Season unavailable') + '</div><h2>' + esc(id) + '</h2></div>' + BTG.seriesLogoImg(id, 30) + '</div>'
+          + '<div class="hx-hero all-series-card__hero">' + heroMarkup(info, list, id, year) + '</div>'
+          + '<button type="button" class="all-series-card__open" data-open-series="' + esc(id) + '">View ' + esc(id) + '</button></article>';
+      } catch (e) { return '<article class="all-series-card" style="--series-rgb:185,29,46"><div class="all-series-card__body"><h2>' + esc(id) + '</h2><p>Series details are unavailable.</p></div><button type="button" class="all-series-card__open" data-open-series="' + esc(id) + '">View ' + esc(id) + '</button></article>'; }
+    }).join('') || '<p class="hx-empty">No series are available yet.</p>';
+    var leadersGrid = document.getElementById('all-leaders-grid');
+    if (leaderColors.length === 1) leaderColors.push(leaderColors[0]);
+    leadersGrid.style.setProperty('--leaders-gradient', leaderColors.length ? 'linear-gradient(110deg,' + leaderColors.join(',') + ')' : 'var(--card-raised)');
+    leadersGrid.innerHTML = leaderCards.join('') || '<div class="hx-empty">Championship standings are not available yet.</div>';
+    function paintLeaderGradient() {
+      var groups = Array.from(leadersGrid.querySelectorAll('.all-leader'));
+      if (!groups.length) return;
+      var bounds = leadersGrid.getBoundingClientRect();
+      var stops = groups.map(function(group, i) { var rect = group.getBoundingClientRect(); return leaderColors[i] + ' ' + (rect.left - bounds.left + leadersGrid.scrollLeft + rect.width / 2) + 'px'; });
+      if (stops.length === 1) stops.push(stops[0]);
+      leadersGrid.style.backgroundImage = 'linear-gradient(90deg,' + stops.join(',') + ')';
+      leadersGrid.style.backgroundSize = Math.max(leadersGrid.scrollWidth, leadersGrid.clientWidth) + 'px 100%';
+    }
+    paintLeaderGradient();
+    if (window.__btgLeaderResize) window.removeEventListener('resize', window.__btgLeaderResize);
+    window.__btgLeaderResize = paintLeaderGradient;
+    window.addEventListener('resize', paintLeaderGradient);
+    grid.querySelectorAll('.hx-next__photo').forEach(paintTrack);
+    grid.querySelectorAll('[data-open-series]').forEach(function(button) { button.onclick = function() { selectSeries(button.getAttribute('data-open-series')); }; });
+    var news = document.getElementById('all-news-list');
+    if (news) news.innerHTML = publishedNews.slice(0,4).map(function(article) {
+      var image = String(article.image || '');
+      var safeImage = /^images\/[a-z0-9_.-]+$/i.test(image) ? 'news/' + image : '';
+      return '<a class="all-news-link" href="news.html?article=' + encodeURIComponent(article._slug) + '">' + (safeImage ? '<img src="' + esc(safeImage) + '" alt="">' : '') + '<span class="all-news-link__text"><small>' + esc(article.kicker || 'News') + '</small><strong>' + esc(article.title) + '</strong><small>' + esc(article.meta || '') + '</small></span></a>';
+    }).join('') || '<div class="hx-empty">No published news yet.</div>';
   }
 
   function getTopDrivers() {
@@ -465,25 +741,20 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
     var el = document.getElementById('home-drivers');
     var previous = BTG.DBCache.getPreviousRacePositions(activeSeries, activeSeason);
     drivers = topDrivers;
-    if (!topDrivers.length) { el.innerHTML = '<div style="padding:20px;color:var(--text-muted);font-size:12px;">No data.</div>'; return; }
-    el.innerHTML = topDrivers.slice(0, 12).map(function (d, i) {
+    if (!topDrivers.length) { el.innerHTML = '<div class="hx-empty">No data.</div>'; return; }
+    el.innerHTML = topDrivers.slice(0, 5).map(function (d, i) {
       var pos = (d.standings && d.standings.pos !== '—') ? Number(d.standings.pos) : i + 1;
-      var posMod = pos === 1 ? 'gold' : pos === 2 ? 'silver' : pos === 3 ? 'bronze' : 'normal';
-      var rgb = teamRgb(d.team);
       var full = d.fullName || d.name;
-      var num = d.carNumber != null ? d.carNumber : '';
       var priorPos = previous.drivers[String(full || '').trim().toLowerCase()];
-      return '<div class="home-row" style="--team-rgb:' + rgb + '" data-name="' + esc(full) + '">'
-        + '<span class="home-row__pos home-row__pos--' + posMod + '">' + (pos > 99 ? '—' : pos) + '</span>'
-        + movementHtml(pos, priorPos)
-        + (d.nation ? BTG.flagImg(d.nation, 18, 12, 'home-row__flag') : '')
-        + '<span class="dp-picker__face">' + BTG.driverPhotoImg(full, 30, '', activeSeason) + '</span>'
-        + BTG.numberSlot(num, d.team, 20, 'home-row__num', undefined, undefined, activeSeason)
-        + '<span class="home-row__name" style="color:' + teamColorCss(d.team) + '">' + esc(full) + '</span>'
-        + '<span class="home-row__pts">' + (d.standings ? d.standings.pts : '—') + ' pts</span>'
-        + '</div>';
+      var parts = full.split(' ');
+      return '<button type="button" class="hx-row hx-row--driver" style="--tc:' + teamColorCss(d.team) + '" data-name="' + esc(full) + '">'
+        + '<span class="hx-row__pos' + (pos === 1 ? ' hx-row__pos--1' : '') + '">' + (pos > 99 ? '—' : pos) + movementHtml(pos, priorPos) + '</span>'
+        + '<span class="hx-row__face">' + BTG.driverPhotoImg(full, 40, '', activeSeason) + '</span>'
+        + '<span class="hx-row__name"><span>' + esc(parts.slice(0, -1).join(' ')) + ' <b>' + esc(parts.slice(-1)[0]) + '</b></span><small>' + esc(d.team || 'Privateer') + '</small></span>'
+        + '<span class="hx-row__pts">' + (d.standings ? d.standings.pts : '—') + '<small>pts</small></span>'
+        + '</button>';
     }).join('');
-    el.querySelectorAll('.home-row').forEach(function (r) {
+    el.querySelectorAll('.hx-row--driver').forEach(function (r) {
       r.onclick = function () { showDriverModal(r.getAttribute('data-name')); };
     });
   }
@@ -492,20 +763,154 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
     var el = document.getElementById('home-teams');
     var list = BTG.DBCache.getTeamStandings(activeSeries, activeSeason);
     var previous = BTG.DBCache.getPreviousRacePositions(activeSeries, activeSeason);
-    if (!list.length) { el.innerHTML = '<div style="padding:20px;color:var(--text-muted);font-size:12px;">No data.</div>'; return; }
-    el.innerHTML = list.slice(0, 10).map(function (t, i) {
+    if (!list.length) { el.innerHTML = '<div class="hx-empty">No data.</div>'; return; }
+    el.innerHTML = list.slice(0, 5).map(function (t, i) {
       var pos = Number(t.position) || i + 1;
-      var posMod = pos === 1 ? 'gold' : pos === 2 ? 'silver' : pos === 3 ? 'bronze' : 'normal';
-      var rgb = teamRgb(t.team);
       var priorPos = previousTeamPosition(previous, t);
-      return '<div class="home-row" style="--team-rgb:' + rgb + '">'
-        + '<span class="home-row__pos home-row__pos--' + posMod + '">' + pos + '</span>'
-        + movementHtml(pos, priorPos)
-        + (BTG.teamLogoImg ? '<span class="home-row__logo">' + BTG.teamLogoImg(t.team, activeSeries, 18) + '</span>' : '')
-        + '<span class="home-row__name" style="color:' + teamColorCss(t.team) + '">' + esc(t.team) + '</span>'
-        + '<span class="home-row__pts">' + t.points + ' pts</span>'
-        + '</div>';
+      return '<a class="hx-row" href="teams.html" style="--tc:' + teamColorCss(t.team) + '">'
+        + '<span class="hx-row__pos' + (pos === 1 ? ' hx-row__pos--1' : '') + '">' + pos + movementHtml(pos, priorPos) + '</span>'
+        + '<span class="hx-row__logo">' + (BTG.teamLogoImg ? BTG.teamLogoImg(t.team, activeSeries, 28) : '') + '</span>'
+        + '<span class="hx-row__name"><b>' + esc(t.team) + '</b></span>'
+        + '<span class="hx-row__pts">' + t.points + '<small>pts</small></span>'
+        + '</a>';
     }).join('');
+  }
+
+  /* ── Hero (last race | next race) + upcoming rounds ──────────────────── */
+  function roundInfo(seriesId, season) {
+    seriesId = seriesId || activeSeries;
+    if (season == null) season = activeSeason;
+    var races = (BTG.Data.getRaces(seriesId, season) || []).slice()
+      .sort(function (a, b) { return Number(a.round_number) - Number(b.round_number); });
+    var data = BTG.DBCache.data() || {};
+    var done = {};
+    (data.race_results || []).forEach(function (x) { done[String(x.race_id)] = true; });
+    var list = races.map(function (r, i) {
+      var c = BTG.circuitBySlug ? BTG.circuitBySlug(r.circuit) : null;
+      return {
+        r: r, round: i + 1, done: !!done[String(r.race_id)],
+        place: String(r.country || (c && c.noun) || r.name || r.circuit || '').replace(/([a-z])([A-Z])/g, '$1 $2'),
+        gp: c && BTG.gpNameFor ? BTG.gpNameFor(r.circuit, r.format) : (r.name || r.circuit || ''),
+        flag: c && c.flag ? 'Flags/' + c.flag + '.svg' : '',
+        img: c && c.img ? c.img : '',
+        dates: r.race_date ? String(r.race_date).slice(0, 10) : '',
+        sprint: Number(r.weekend_type) === 1,
+        href: 'race-weekend.html?series=' + encodeURIComponent(seriesId) + '&season=' + encodeURIComponent(season) + '&round=' + (i + 1)
+      };
+    });
+    var last = null, next = null;
+    list.forEach(function (x) { if (x.done) last = x; else if (!next) next = x; });
+    return { list: list, last: last, next: next };
+  }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmtTime(sec) {
+    sec = Number(sec); if (!(sec > 0)) return '';
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s2 = (sec % 60).toFixed(3);
+    return (h ? h + ':' + pad2(m) : m) + ':' + (Number(s2) < 10 ? '0' : '') + s2;
+  }
+  function paintTrack(el) {
+    if (!el) return;
+    var image = el.getAttribute('data-track');
+    if (image && /^[A-Za-z0-9_-]+$/.test(image)) el.style.backgroundImage = 'url(\"tracks/' + encodeURIComponent(image) + '.webp\")';
+  }
+  function pngPortrait(name, year) {
+    var bases = [];
+    if (Number(year) >= 1900 && Number(year) <= 2200) bases = BTG.driverPhotoCandidates(name, 'logos/drivers/' + Number(year) + '/');
+    bases = bases.concat(BTG.driverPhotoCandidates(name));
+    var urls = bases.map(function (base) { return base + '.png'; });
+    if (!urls.length) return '<span class="dp-hero__placeholder" aria-hidden="true">?</span>';
+    return '<img src="' + esc(urls[0]) + '" data-logos="' + esc(urls.join('|')) + '" data-logo-idx="0" alt="" onerror="BTG.driverPhotoStep(this)">';
+  }
+  function driverStage(entries, includeNames, backgroundStyle, year) {
+    return '<span class="hx-stage"' + (backgroundStyle ? ' style="' + esc(backgroundStyle) + '"' : '') + '>' + [2, 1, 3].map(function (pos) {
+      var entry = entries.find(function (item) { return Number(item.position) === pos; });
+      if (!entry) return '<span class="hx-stage__entry hx-stage__entry--' + pos + '"><span class="hx-stage__portrait"></span><span class="hx-stage__base">P' + pos + ' · —</span></span>';
+      return '<span class="hx-stage__entry hx-stage__entry--' + pos + '">'
+        + '<span class="hx-stage__portrait">' + pngPortrait(entry.name, year == null ? activeSeason : year) + '</span>'
+        + '<span class="hx-stage__base"><span>P' + pos + '</span>' + (includeNames ? '<span class="hx-stage__name">' + esc(entry.name) + '</span>' : '') + '</span></span>';
+    }).join('') + '</span>';
+  }
+  function renderChampionshipPodium(topDrivers) {
+    var entries = topDrivers.filter(function (d) { var p = Number(d.standings && d.standings.pos); return p >= 1 && p <= 3; })
+      .map(function (d) { return { position: Number(d.standings.pos), name: d.fullName || d.name }; });
+    document.getElementById('home-championship').innerHTML = entries.length ? driverStage(entries, true) : '<div class="hx-empty">Championship standings are not available yet.</div>';
+  }
+  function heroMarkup(info, topDrivers, seriesId, year) {
+    var data = BTG.DBCache.data() || {};
+    var html = '';
+    // Last race
+    if (info.last) {
+      var rows = (data.race_results || []).filter(function (x) { return String(x.race_id) === String(info.last.r.race_id); })
+        .filter(function (x) { var p = Number(x.finish_position); return p >= 1 && p <= 3 && !x.dnf && !/dsq|disq|excluded/i.test(String(x.status || ''));  })
+        .sort(function (a, b) { return Number(a.finish_position) - Number(b.finish_position); });
+      var win = rows.find(function (r) { return Number(r.finish_position) === 1; });
+      var winT = win ? Number(win.time_or_gap) : 0;
+      var teamOf = function (nm) { var d = (topDrivers || []).filter(function (x) { return (x.fullName || x.name) === nm || x.name === nm; })[0]; return d ? d.team : ''; };
+      var band = win && BTG.teamBandFor ? BTG.teamBandFor(teamOf(win.driver_name)) : null;
+      html += '<a class="hx-card hx-last" href="' + info.last.href + '">'
+        + '<span class="hx-card__body">'
+        +   '<span class="hx-kicker">Last race &middot; Round ' + info.last.round + '</span>'
+        +   '<span class="hx-place">' + (info.last.flag ? '<img src="' + info.last.flag + '" alt="">' : '') + esc(info.last.place) + '</span>'
+        +   '<span class="hx-gp">' + esc(info.last.gp) + '</span>'
+        +   '<span class="hx-podium">' + rows.map(function (r) {
+              var p = Number(r.finish_position), t = Number(r.time_or_gap);
+              var parts = String(r.driver_name).split(' ');
+              return '<span class="hx-podium__row"><b class="hx-podium__pos">P' + p + '</b>'
+                + '<span class="hx-podium__name">' + esc(parts.slice(0, -1).join(' ')) + ' <b>' + esc(parts.slice(-1)[0]) + '</b></span>'
+                + '<span class="hx-podium__time">' + (p === 1 ? fmtTime(t) : (t > winT && winT > 0 ? '+' + (t - winT).toFixed(3) + 's' : '')) + '</span></span>';
+            }).join('') + '</span>'
+        +   '<span class="hx-cta">Full result' + '</span>'
+        + '</span>'
+        + driverStage(rows.map(function (r) { return {position:Number(r.finish_position), name:r.driver_name}; }), false, band && band.style, year)
+        + '</a>';
+    } else {
+      html += '<div class="hx-card hx-last hx-card--empty"><span class="hx-card__body"><span class="hx-kicker">' + esc(seriesId) + ' ' + esc(year) + '</span><span class="hx-place">Season not started</span><span class="hx-gp">No races have been run yet.</span></span></div>';
+    }
+    // Next race
+    if (info.next) {
+      html += '<a class="hx-card hx-next" href="' + info.next.href + '">'
+        + '<span class="hx-next__photo" data-track="' + esc(info.next.img) + '"></span>'
+        + '<span class="hx-card__body">'
+        +   '<span class="hx-kicker">Next race &middot; Round ' + info.next.round + ' of ' + info.list.length + (info.next.sprint ? ' <i class="hx-tag">Sprint</i>' : '') + '</span>'
+        +   '<span class="hx-place">' + (info.next.flag ? '<img src="' + info.next.flag + '" alt="">' : '') + esc(info.next.place) + '</span>'
+        +   '<span class="hx-gp">' + esc(info.next.gp) + '</span>'
+        +   '<span class="hx-dates">' + esc(info.next.dates) + '</span>'
+        +   '<span class="hx-cta">Race weekend' + '</span>'
+        + '</span></a>';
+    } else if (info.list.length) {
+      var champ = (topDrivers || [])[0];
+      html += '<a class="hx-card hx-next" href="standings.html"><span class="hx-card__body">'
+        + '<span class="hx-kicker">Season complete</span>'
+        + '<span class="hx-place">' + (champ ? esc(champ.fullName || champ.name) : 'All rounds run') + '</span>'
+        + '<span class="hx-gp">' + esc(seriesId) + ' ' + esc(year) + ' final standings</span>'
+        + '<span class="hx-cta">Final standings' + '</span></span></a>';
+    } else {
+      html += '<a class="hx-card hx-next hx-card--empty" href="calendar.html"><span class="hx-card__body"><span class="hx-kicker">Calendar</span><span class="hx-place">No rounds scheduled</span><span class="hx-gp">Check the calendar for updates.</span><span class="hx-cta">View calendar</span></span></a>';
+    }
+    return html;
+  }
+  function renderHero(info, topDrivers) {
+    var el = document.getElementById('home-hero');
+    el.innerHTML = heroMarkup(info, topDrivers, activeSeries, activeSeason);
+    paintTrack(el.querySelector('.hx-next__photo'));
+  }
+  function renderRounds(info) {
+    var el = document.getElementById('home-rounds');
+    var title = document.getElementById('home-rounds-title');
+    var start = info.next ? info.list.indexOf(info.next) : Math.max(0, info.list.length - 6);
+    var shown = info.list.slice(start, start + 6);
+    title.textContent = !info.list.length ? 'Calendar' : info.next ? 'Upcoming rounds' : 'Final rounds';
+    if (!shown.length) { el.innerHTML = '<div class="hx-empty">No rounds on the calendar.</div>'; return; }
+    el.innerHTML = shown.map(function (x) {
+      return '<a class="hx-round' + (x === info.next ? ' hx-round--next' : '') + '" href="' + x.href + '">'
+        + '<span class="hx-round__img" data-track="' + esc(x.img) + '"></span>'
+        + '<span class="hx-round__body">'
+        +   '<span class="hx-round__top"><span>Round ' + x.round + '</span><span>' + esc(x.dates) + '</span></span>'
+        +   '<span class="hx-round__name">' + (x.flag ? '<img src="' + x.flag + '" alt="">' : '') + esc(x.place) + '</span>'
+        +   '<span class="hx-round__gp">' + esc(x.gp) + (x === info.next ? ' <i class="hx-tag">Next</i>' : '') + (x.sprint ? ' <i class="hx-tag hx-tag--dark">Sprint</i>' : '') + '</span>'
+        + '</span></a>';
+    }).join('');
+    el.querySelectorAll('[data-track]').forEach(paintTrack);
   }
 
   function renderLastRace() {
@@ -842,13 +1247,25 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
 
   function str0(v) { return v == null ? '' : String(v); }
 
-  // ── Paddock News (generated from race data, like the TFG dashboard) ──────
+  // ── Paddock news and race headlines ──────────────────────────────────────
+  function renderNewsRows(el, news) {
+    if (!news.length) { el.innerHTML = '<div class="home-news"><div class="home-news__row">No news yet.</div></div>'; return; }
+    el.innerHTML = '<div class="home-news">' + news.slice(0, 8).map(function(n) {
+      var body = '<span class="home-news__badge">' + esc(activeSeries) + '</span><span>' + (n.icon ? n.icon + ' ' : '') + esc(n.text) + '</span>';
+      return n.slug ? '<a class="home-news__row home-news__link" href="news.html?article=' + encodeURIComponent(n.slug) + '">' + body + '</a>' : '<div class="home-news__row">' + body + '</div>';
+    }).join('') + '</div>';
+  }
   function renderNews() {
     var el = document.getElementById('home-news');
     var races = cumRaces();
     var results = (BTG.DBCache.data() || {}).race_results || [];
-    var news = [];
-    if (!races.length) { el.innerHTML = '<div class="home-news"><div class="home-news__row">No races yet.</div></div>'; return; }
+    var news = publishedNews.filter(function(article) {
+      var tags = (article.tags || []).map(function(tag) { return String(tag).toUpperCase(); });
+      var seriesTags = tags.filter(function(tag) { return /^(F1|F2|XGT|GT3|GT4)$/.test(tag); });
+      var year = String(article.meta || article.section || '').match(/\b(?:19|20)\d{2}\b/);
+      return (!seriesTags.length || seriesTags.indexOf(String(activeSeries).toUpperCase()) >= 0) && (!year || Number(year[0]) === Number(activeSeason));
+    }).map(function(article) { return { text: article.title, slug: article._slug }; });
+    if (!races.length) { renderNewsRows(el, news); return; }
     var last = races[races.length - 1];
     var lastId = String(last.race_id);
     var lastRows = results.filter(function (r) { return String(r.race_id) === lastId; });
@@ -876,10 +1293,7 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
     })[0];
     if (lead) news.push({ icon: '👑', text: lead.name + ' leads the ' + esc(activeSeries) + ' championship' });
 
-    if (!news.length) { el.innerHTML = '<div class="home-news"><div class="home-news__row">No news yet.</div></div>'; return; }
-    el.innerHTML = '<div class="home-news">' + news.slice(0, 8).map(function (n) {
-      return '<div class="home-news__row"><span class="home-news__badge">' + esc(activeSeries) + '</span><span>' + n.icon + ' ' + esc(n.text) + '</span></div>';
-    }).join('') + '</div>';
+    renderNewsRows(el, news);
   }
 
   // ── Teammate Watch (head-to-head per team) ───────────────────────────────
@@ -960,10 +1374,16 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
   }
 
   function render() {
+    var all = activeSeries === 'all';
+    document.getElementById('home-all').hidden = !all;
+    document.getElementById('home-series-content').hidden = all;
+    if (all) { renderAllSeries(); return; }
     var topDrivers = getTopDrivers();
     var topTeams = BTG.DBCache.getTeamStandings(activeSeries, activeSeason);
-    renderHeadline(topDrivers, topTeams);
-    renderHighlights(topDrivers, topTeams);
+    var rounds = roundInfo();
+    renderHero(rounds, topDrivers);
+    renderRounds(rounds);
+    renderChampionshipPodium(topDrivers);
     renderDrivers(topDrivers);
     renderTeams();
     renderLastRace();
@@ -1029,7 +1449,7 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
       BTG.Data.getRaces = BTG.DBCache.getRaces;
     }
     BTG.Data.init().then(load).catch(function () {
-      seriesList = ['F1']; activeSeries = 'F1'; seasons = [2026]; activeSeason = 2026;
+      seriesList = ['F1']; activeSeries = 'all'; seasons = [2026]; activeSeason = null;
       buildSeriesBar(); rebuildSeasonSelect(); render();
     });
     BTG.Data.onUpdate(load);
@@ -1037,9 +1457,10 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
 
   function load() {
     seriesList = BTG.Data.getSeriesList().map(function (s) { return s.id; });
-    if (seriesList.indexOf(activeSeries) === -1) activeSeries = seriesList[0] || 'F1';
-    seasons = BTG.Data.getSeasons(activeSeries);
-    if (seasons.indexOf(activeSeason) === -1) activeSeason = seasons[0] || 2026;
+    if (activeSeries !== 'all' && seriesList.indexOf(activeSeries) === -1) activeSeries = 'all';
+    seasons = activeSeries === 'all' ? allSeasons() : BTG.Data.getSeasons(activeSeries);
+    if (activeSeries !== 'all' && seasons.indexOf(activeSeason) === -1) activeSeason = seasons[0] || 2026;
+    if (activeSeries === 'all' && activeSeason != null && seasons.indexOf(activeSeason) === -1) activeSeason = null;
     buildSeriesBar();
     rebuildSeasonSelect();
     render();

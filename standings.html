@@ -307,7 +307,10 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
     var bar = document.getElementById('series-bar');
     bar.innerHTML = '';
     seriesList.forEach(function (s) {
-      var t = document.createElement('div');
+      var t = document.createElement('button');
+      t.type = 'button';
+      t.setAttribute('aria-label', 'Show ' + s + ' series');
+      t.setAttribute('aria-pressed', String(s === activeSeries));
       t.className = 'series-tab' + (s === activeSeries ? ' active' : '');
       t.style.setProperty('--series-color', BTG.seriesAccent(s));
       t.setAttribute('data-series', s);
@@ -318,7 +321,7 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
         seasons = BTG.Data.getSeasons(s);
         activeSeason = seasons[0] || 2026;
         rebuildSeasonSelect();
-        bar.querySelectorAll('.series-tab').forEach(function (x) { x.classList.toggle('active', x.getAttribute('data-series') === s); });
+        bar.querySelectorAll('.series-tab').forEach(function (x) { var selected = x.getAttribute('data-series') === s; x.classList.toggle('active', selected); x.setAttribute('aria-pressed', String(selected)); });
         loadStandings();
         if (view === 'race') renderRaceByRace();
       };

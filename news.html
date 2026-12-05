@@ -49,6 +49,9 @@
         buildTagsDrawer();
         renderTicker();
         renderFront();
+        var requested = new URLSearchParams(location.search).get('article');
+        var article = requested && articles.find(function(a) { return a._slug === requested; });
+        if (article) openArticle(article);
       })
       .catch(function() {
         var c = document.getElementById('content');
@@ -96,13 +99,14 @@
         return Promise.all(files.map(function(f) {
           return fetch('news/' + String(f).replace(/\.json$/i, '') + '.json')
             .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(a) { if (a) a._slug = String(f).replace(/\.json$/i, ''); return a; })
             .catch(function() { return null; });
         }));
       });
   }
 
   function parseDateFromMeta(meta) {
-    var m = (meta || '').match(/Published:\s*(\d+)\s+(\w+)\s+(\d{4})/);
+    var m = (meta || '').match(/(?:Published:\s*)?(\d+)\s+(\w+)\s+(\d{4})/i);
     if (!m) return new Date(0);
     return new Date(m[2] + ' ' + m[1] + ', ' + m[3]);
   }
@@ -239,6 +243,7 @@
         var a = articles[Number(it.getAttribute('data-idx'))];
         if (a) openArticle(a);
       };
+      it.onkeydown = function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); it.click(); } };
     });
   }
 
@@ -265,6 +270,7 @@
         var a = items[Number(el.getAttribute('data-idx'))];
         if (a) openArticle(a);
       };
+      el.onkeydown = function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
     });
   }
 
@@ -336,7 +342,7 @@
     fixBodyImages(articleEl.querySelector('.article-body'));
     syncQuoteColors(articleEl.querySelector('.article-body'), function(h) { return accentColorFor(h, articleEl); });
     var back = document.getElementById('news-back');
-    if (back) back.onclick = function() { renderFront(); window.scrollTo(0, 0); };
+    if (back) back.onclick = function() { if (new URLSearchParams(location.search).has('article')) history.replaceState(null, '', location.pathname); renderFront(); window.scrollTo(0, 0); };
     window.scrollTo(0, 0);
   }
 

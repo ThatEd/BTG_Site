@@ -86,7 +86,7 @@ body {
   <div class="cal-controls">
     <div class="series-bar" id="series-bar" style="border:none;background:none;padding:0;"></div>
     <span class="cal-spacer"></span>
-    <span class="cal-label">Season</span>
+    <label class="cal-label" for="cal-season">Season</label>
     <select id="cal-season"></select>
   </div>
   <div class="cal-grid" id="cal-grid">
@@ -187,10 +187,13 @@ body {
     var bar = document.getElementById('series-bar');
     bar.innerHTML = '';
     seriesList.forEach(function (s) {
-      var t = document.createElement('div');
+      var t = document.createElement('button');
+      t.type = 'button';
       t.className = 'series-tab' + (s.id === activeSeries ? ' active' : '');
       t.style.setProperty('--series-color', seriesColor(s.id));
       t.setAttribute('data-series', s.id);
+      t.setAttribute('aria-label', 'Show ' + (s.name || s.id) + ' series');
+      t.setAttribute('aria-pressed', String(s.id === activeSeries));
       t.innerHTML = BTG.seriesLogoImg(s.id, 26);
       t.title = s.name || s.id;
       t.onclick = function () {
@@ -198,7 +201,7 @@ body {
         rebuildSeasons();
         render();
         bar.querySelectorAll('.series-tab').forEach(function (x) {
-          x.classList.toggle('active', x.getAttribute('data-series') === s.id);
+          var selected = x.getAttribute('data-series') === s.id; x.classList.toggle('active', selected); x.setAttribute('aria-pressed', String(selected));
         });
       };
       bar.appendChild(t);

@@ -350,7 +350,7 @@ body::before {
   <div class="dp-controls">
     <div class="series-bar" id="series-bar" style="border:none;background:none;padding:0;"></div>
     <span class="dp-spacer"></span>
-    <span class="label">Season</span>
+    <label class="label" for="season-select">Season</label>
     <select id="season-select"></select>
   </div>
 
@@ -358,14 +358,14 @@ body::before {
   <div class="dp-layout" id="dp-layout">
     <div class="dp-picker" id="sidebar">
       <div class="dp-picker__title" id="sb-head">
-        <span>Drivers</span>
-        <button class="dp-picker__toggle" id="sb-collapse" title="Hide sidebar" type="button">‹</button>
+        <span id="sb-title">Drivers</span>
+        <button class="dp-picker__toggle" id="sb-collapse" title="Hide sidebar" aria-label="Hide drivers list" aria-controls="sidebar" type="button">‹</button>
       </div>
       <div id="sb-list"></div>
     </div>
     <div id="detail-panel" class="dp-empty">Select a driver from the list.</div>
   </div>
-  <button class="dp-sidebar-toggle" id="sb-toggle" type="button">☰ Drivers</button>
+  <button class="dp-sidebar-toggle" id="sb-toggle" aria-controls="sidebar" aria-expanded="true" type="button">☰ Drivers</button>
 </div>
 
 <div class="tfg-attrib">UI by <a href="https://www.patreon.com/c/TFGTools" target="_blank" rel="noopener">TFGTools</a></div>
@@ -436,6 +436,17 @@ body::before {
     if (seasons.indexOf(activeSeason) === -1) activeSeason = seasons[0] || 2026;
     drivers = BTG.Data.buildDriverList(activeSeries, activeSeason, { includeAll: true, driver: requestedDriver });
     build();
+    // Keep an open profile in sync with refreshed driver data.
+    if (selectedDriverId != null) {
+      var selected = drivers.find(function(d) { return String(d.id) === String(selectedDriverId); });
+      if (selected) renderDetail(selected.id);
+      else {
+        selectedDriverId = null;
+        BTG.resetTeamColors();
+        document.getElementById('detail-panel').className = 'dp-empty';
+        document.getElementById('detail-panel').textContent = 'Select a driver from the list.';
+      }
+    }
     if (!profileOpened && requestedDriver) {
       var requested = drivers.find(function(d){return (d.fullName || d.name) === requestedDriver || String(d.id) === requestedDriver;});
       if (requested) {
@@ -450,11 +461,14 @@ body::before {
     var bar = document.getElementById('series-bar');
     bar.innerHTML = ''; // clear so re-renders (onUpdate) don't duplicate tabs
     seriesList.forEach(function(s) {
-      var t = document.createElement('div');
+      var t = document.createElement('button');
+      t.type = 'button';
       t.className = 'series-tab' + (s === activeSeries ? ' active' : '');
       // Accent color derived from the series data — never hardcoded per series name.
       t.style.setProperty('--series-color', BTG.seriesAccent(s));
       t.setAttribute('data-series', s);
+      t.setAttribute('aria-label', 'Show ' + s + ' series');
+      t.setAttribute('aria-pressed', String(s === activeSeries));
       // Clickable series logo (auto-discovered from logos/{series}.png, clamped)
       t.innerHTML = BTG.seriesLogoImg(s, 26);
       t.title = s;
@@ -468,7 +482,7 @@ body::before {
         renderSidebar();
         document.getElementById('detail-panel').className = 'dp-empty';
         document.getElementById('detail-panel').innerHTML = 'Select a driver from the list.';
-        bar.querySelectorAll('.series-tab').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-series')===s);});
+        bar.querySelectorAll('.series-tab').forEach(function(x){var selected=x.getAttribute('data-series')===s;x.classList.toggle('active',selected);x.setAttribute('aria-pressed',String(selected));});
       };
       bar.appendChild(t);
     });
@@ -547,7 +561,7 @@ body::before {
   function renderSidebar() {
     var list = getSeriesDrivers();
     var sb = document.getElementById('sb-list');
-    document.getElementById('sb-head').textContent = activeSeries + ' — ' + activeSeason;
+    document.getElementById('sb-title').textContent = activeSeries + ' — ' + activeSeason;
     if (!list.length) { sb.innerHTML = '<div class="dp-empty">No drivers.</div>'; return; }
 
     // Group by team; teamless drivers group by their car (XGT/GT entries)
@@ -580,7 +594,7 @@ body::before {
       /* The chip wears the team's own band, so the list reads as teams and not as rows. */
       var chipBand = BTG.teamBandForReversed ? BTG.teamBandForReversed(teamName) : null;
       byTeam[teamName].forEach(function(d) {
-        html += '<button class="dp-picker__chip' + (d.id===selectedDriverId?' dp-picker__chip--active':'') + '" data-id="'+BTG.esc(d.id)+'" data-color="'+BTG.esc(color)+'" data-color2="'+BTG.esc(color2)+'"'
+        html += '<button class="dp-picker__chip' + (String(d.id)===String(selectedDriverId)?' dp-picker__chip--active':'') + '" data-id="'+BTG.esc(d.id)+'" data-color="'+BTG.esc(color)+'" data-color2="'+BTG.esc(color2)+'"'
           + (chipBand ? ' style="'+chipBand.style+'"' : '') + '>'
           + '<span class="dp-picker__face">' + BTG.driverPhotoImg(d.fullName || d.name, 32, '', activeSeason) + '</span>'
           + '<span class="dp-picker__name">'+BTG.esc(d.fullName || d.name)+'</span>'
@@ -597,7 +611,7 @@ body::before {
         + '<span>' + BTG.esc(carName) + '</span>'
         + '</div>';
       byCar[carName].forEach(function(d) {
-        html += '<button class="dp-picker__chip' + (d.id===selectedDriverId?' dp-picker__chip--active':'') + '" data-id="'+BTG.esc(d.id)+'" data-color="185,29,46">'
+        html += '<button class="dp-picker__chip' + (String(d.id)===String(selectedDriverId)?' dp-picker__chip--active':'') + '" data-id="'+BTG.esc(d.id)+'" data-color="185,29,46">'
           + '<span class="dp-picker__face">' + BTG.driverPhotoImg(d.fullName || d.name, 32, '', activeSeason) + '</span>'
           + '<span class="dp-picker__name">'+BTG.esc(d.fullName || d.name)+'</span>'
           + (d.academy ? '<span class="dp-picker__acad">'+BTG.teamLogoImg(d.academy, activeSeries, 14)+'</span>' : '')
@@ -610,7 +624,7 @@ body::before {
       html += '<div class="dp-picker__group"><div class="dp-picker__team">Privateers</div>';
       privateers.forEach(function(d) {
         var years = (d.history || []).length;
-        html += '<button class="dp-picker__chip' + (d.id===selectedDriverId?' dp-picker__chip--active':'') + (years ? ' dp-picker__chip--past' : '') + '" data-id="'+BTG.esc(d.id)+'" data-color="185,29,46">'
+        html += '<button class="dp-picker__chip' + (String(d.id)===String(selectedDriverId)?' dp-picker__chip--active':'') + (years ? ' dp-picker__chip--past' : '') + '" data-id="'+BTG.esc(d.id)+'" data-color="185,29,46">'
           + '<span class="dp-picker__face">' + BTG.driverPhotoImg(d.fullName || d.name, 32, '', activeSeason) + '</span>'
           + '<span class="dp-picker__name">'+BTG.esc(d.fullName || d.name)+'</span>'
           + BTG.numberSlot(d.carNumber, d.team, 24, 'dp-picker__num', false, undefined, activeSeason)
@@ -637,7 +651,7 @@ body::before {
   }
 
   function renderDetail(driverId) {
-    var d = drivers.find(function(x){return x.id===driverId;});
+    var d = drivers.find(function(x){return String(x.id)===String(driverId);});
     if (!d) return;
         /*
      * The academy tag reads as a team's name, so the raw key the save keeps — "aston_martin" — is only the last
@@ -679,7 +693,7 @@ body::before {
       + BTG.driverPhotoImg(d.fullName || d.name, 76, '', activeSeason)
       + '</div>'
       + '<div class="dp-hero__info">'
-      + '<div class="dp-hero__name"><span class="dp-hero__first">'+(nameParts.slice(0,-1).join(' ')||'')+'</span><span class="dp-hero__last">'+(nameParts.slice(-1)[0]||'')+'</span></div>'
+      + '<div class="dp-hero__name"><span class="dp-hero__first">'+BTG.esc(nameParts.slice(0,-1).join(' ')||'')+'</span><span class="dp-hero__last">'+BTG.esc(nameParts.slice(-1)[0]||'')+'</span></div>'
       + '<div class="dp-hero__meta">' + (BTG.flagImg ? BTG.flagImg(d.nation, 18, 13, 'dp-hero__flag') : '') + '</div>'
       + '<div class="dp-hero__team">'
       + (profileTeam ? BTG.entryLogoImg(profileTeam, profileTeam?d.car:null, d.series || activeSeries, 18) + '<span>'+BTG.esc(BTG.entryLabel(profileTeam, profileTeam?d.car:null))+'</span>' : '<span class="dp-hero__free">Free agent</span>')
@@ -719,11 +733,11 @@ body::before {
       + '<div class="dp-prev">'
       + '<div class="dp-prev__row"><span>Position</span><span>'+(ls&&ls.pos&&ls.pos!=='—'?'P'+ls.pos:'—')+'</span></div>'
       + '<div class="dp-prev__row"><span>Points</span><span>'+(ls&&ls.points!=null?ls.points:'—')+'</span></div>'
-      + '<div class="dp-prev__row"><span>Wins</span><span>'+(ls&&ls.wins?ls.wins:'—')+'</span></div>'
-      + '<div class="dp-prev__row"><span>Podiums</span><span>'+(ls&&ls.podiums?ls.podiums:'—')+'</span></div>'
-      + '<div class="dp-prev__row"><span>DNFs</span><span>'+(ls&&ls.dnfs?ls.dnfs:'—')+'</span></div>'
+      + '<div class="dp-prev__row"><span>Wins</span><span>'+(ls&&ls.wins!=null?ls.wins:'—')+'</span></div>'
+      + '<div class="dp-prev__row"><span>Podiums</span><span>'+(ls&&ls.podiums!=null?ls.podiums:'—')+'</span></div>'
+      + '<div class="dp-prev__row"><span>DNFs</span><span>'+(ls&&ls.dnfs!=null?ls.dnfs:'—')+'</span></div>'
       + '<div class="dp-prev__row"><span>Avg Finish</span><span>'+(ls&&ls.avgFinish&&ls.avgFinish!=='—'?'P'+ls.avgFinish:'—')+'</span></div>'
-      + '<div class="dp-prev__row"><span>Races</span><span>'+(ls&&ls.races?ls.races:'—')+'</span></div>'
+      + '<div class="dp-prev__row"><span>Races</span><span>'+(ls&&ls.races!=null?ls.races:'—')+'</span></div>'
       + '</div></div>';
 
     // Favorite Track + Favorite Track Type (whole career)
@@ -758,12 +772,12 @@ body::before {
     // Season Stats
     html += '<div class="dp-card"><div class="dp-card__title">Season Stats</div>'
       + '<div class="dp-stats-grid">'
-      + statCell(ss.races||'—','Races')+statCell(ss.avgFinish||'—','Avg Finish')+statCell(ss.wins||'—','Wins')+statCell(ss.avgGrid||'—','Avg Grid')
-      + statCell(ss.podiums||'—','Podiums')+statCell(ss.poles||'—','Poles')+statCell(ss.dnfs||'—','DNFs')+statCell('—','Pole→Win')
+      + statCell(ss.races??'—','Races')+statCell(ss.avgFinish??'—','Avg Finish')+statCell(ss.wins??'—','Wins')+statCell(ss.avgGrid??'—','Avg Grid')
+      + statCell(ss.podiums??'—','Podiums')+statCell(ss.poles??'—','Poles')+statCell(ss.dnfs??'—','DNFs')+statCell('—','Pole→Win')
       + '</div>'
       + '<div style="margin-top:10px"><div class="dp-card__subtitle">Sprint Races</div>'
       + '<div class="dp-stats-grid" style="grid-template-columns:repeat(4,1fr)">'
-      + statCell(ss.sprints||'—','Sprints')+statCell(ss.sprintWins||'—','Wins')+statCell(ss.sprintPodiums||'—','Podiums')+statCell(ss.sprintPts||'—','Points')
+      + statCell(ss.sprints??'—','Sprints')+statCell(ss.sprintWins??'—','Wins')+statCell(ss.sprintPodiums??'—','Podiums')+statCell(ss.sprintPts??'—','Points')
       + '</div></div></div>';
 
     html += '</div>'; // center
@@ -794,9 +808,9 @@ body::before {
     var cr = d.careerRecord || {};
     html += '<div class="dp-card"><div class="dp-card__title">Career Race Record</div>'
       + '<div class="dp-career-grid">'
-      + statCell(cr.starts||'—','Starts')+statCell(cr.wins||'—','Wins')+statCell(cr.podiums||'—','Podiums')+statCell(cr.points||'—','Points')
-      + statCell(cr.dnfs||'—','DNFs')+statCell(cr.bestFinish||'—','Best Finish')+statCell(cr.avgFinish||'—','Avg Finish')+statCell(cr.yrs||'—','Yrs in '+BTG.esc(d.series||'Series'))
-      + statCell(cr.yrsAtTeam||'—','Yrs at Team')
+      + statCell(cr.starts??'—','Starts')+statCell(cr.wins??'—','Wins')+statCell(cr.podiums??'—','Podiums')+statCell(cr.points??'—','Points')
+      + statCell(cr.dnfs??'—','DNFs')+statCell(cr.bestFinish??'—','Best Finish')+statCell(cr.avgFinish??'—','Avg Finish')+statCell(cr.yrs??'—','Yrs in '+BTG.esc(d.series||'Series'))
+      + statCell(cr.yrsAtTeam??'—','Yrs at Team')
       + '</div></div>';
 
     // Past Seasons (full career across every series — same driver, not duplicated)
@@ -1004,7 +1018,7 @@ body::before {
       + '<div class="dp-grade__bar"><div class="dp-grade__fill" style="width:'+Math.max(0,Math.min(100,val))+'%;background:'+color+'"></div></div>'
       + '<span class="dp-grade__val '+gradeCls(g)+'" style="color:'+gradeColor(g)+'">'+g+'</span></div>';
   }
-  function statCell(v, l) { return '<div class="dp-stat"><div class="dp-stat__val">'+v+'</div><div class="dp-stat__lbl">'+l+'</div></div>'; }
+  function statCell(v, l) { return '<div class="dp-stat"><div class="dp-stat__val">'+BTG.esc(v)+'</div><div class="dp-stat__lbl">'+l+'</div></div>'; }
 
   function clamp100(v) { return Math.max(0, Math.min(100, Math.round(v))); }
   function posToScore(avgPos) {
@@ -1458,7 +1472,7 @@ body::before {
   }
 
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && !e.defaultPrevented) {
       selectedDriverId = null;
       BTG.resetTeamColors();
       document.querySelectorAll('.dp-picker__chip').forEach(function(x){x.classList.remove('dp-picker__chip--active');});
@@ -1467,14 +1481,21 @@ body::before {
     }
   });
 
-  // ── Sidebar toggle (slides the sidebar in/out; same inline styling on all screens) ──
+  // Keep the visual state, keyboard focus and accessibility state in sync.
   var layoutEl = document.getElementById('dp-layout');
-  function closeSidebar() { if (layoutEl) layoutEl.classList.add('sb-collapsed'); }
-  function toggleSidebar() { if (layoutEl) layoutEl.classList.toggle('sb-collapsed'); }
+  var sidebarEl = document.getElementById('sidebar');
   var sbCollapse = document.getElementById('sb-collapse');
   var sbToggle = document.getElementById('sb-toggle');
-  if (sbCollapse) sbCollapse.onclick = closeSidebar;
-  if (sbToggle) sbToggle.onclick = toggleSidebar;
+  function setSidebarOpen(open) {
+    if (!open && sidebarEl.contains(document.activeElement)) sbToggle.focus();
+    layoutEl.classList.toggle('sb-collapsed', !open);
+    sidebarEl.inert = !open;
+    sidebarEl.setAttribute('aria-hidden', String(!open));
+    sbToggle.setAttribute('aria-expanded', String(open));
+  }
+  sbCollapse.onclick = function () { setSidebarOpen(false); };
+  sbToggle.onclick = function () { setSidebarOpen(layoutEl.classList.contains('sb-collapsed')); };
+
 })();
 </script>
 </body>
