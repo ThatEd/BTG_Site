@@ -360,7 +360,7 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
 .all-series-card__open:focus-visible, .all-news-link:focus-visible { outline:2px solid var(--team-accent-hot); outline-offset:-2px; }
 .all-news { margin-top:32px; }
 .all-leaders { margin:0 0 24px; }
-.all-leaders__grid { display:flex; justify-content:safe center; overflow-x:auto; background:var(--leaders-gradient, var(--card-raised)); background-attachment:local; border:1px solid var(--border-subtle); border-radius:8px; }
+.all-leaders__grid { display:flex; justify-content:safe center; overflow-x:auto; background:var(--leaders-gradient, var(--card-raised)); background-attachment:local; background-repeat:no-repeat; border:1px solid var(--border-subtle); border-radius:8px; }
 .all-leaders__grid:focus-visible { outline:2px solid var(--team-accent-hot); outline-offset:2px; }
 .all-leader { flex:0 0 270px; min-width:0; display:flex; flex-direction:column; padding-top:14px; }
 .all-leader .hx-stage { flex:1; }
@@ -649,6 +649,7 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
       if (stops.length === 1) stops.push(stops[0]);
       leadersGrid.style.backgroundImage = 'linear-gradient(90deg,' + stops.join(',') + ')';
       leadersGrid.style.backgroundSize = Math.max(leadersGrid.scrollWidth, leadersGrid.clientWidth) + 'px 100%';
+      leadersGrid.style.backgroundColor = leaderColors[groups.length - 1];
     }
     paintLeaderGradient();
     if (window.__btgLeaderResize) window.removeEventListener('resize', window.__btgLeaderResize);
