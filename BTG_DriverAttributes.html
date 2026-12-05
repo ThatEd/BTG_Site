@@ -7753,7 +7753,7 @@ function startLive() {
   // Series runners have no mailbox or team chat — nothing to poll.
   if (CURRENT_USER.role === 'seriesrunner') return;
   MAIL_MAX_ID = mailMaxIdFrom(DASH && DASH.mail);
-  MAIL_POLL_INTERVAL = setInterval(pollMailOnce, 8000);
+  MAIL_POLL_INTERVAL = setInterval(function () { if (!document.hidden) pollMailOnce(); }, 30000);
   pollMailOnce();
   var rooms = (DASH && DASH.chatRooms) || [];
   if (rooms.length && (CURRENT_USER.role === 'driver' || CURRENT_USER.role === 'tp')) {
@@ -7768,7 +7768,7 @@ function startLive() {
     };
     renderChat();
     chatPollOnce();
-    CHAT_POLL_INTERVAL = setInterval(chatPollOnce, 3000);
+    CHAT_POLL_INTERVAL = setInterval(function () { if (!document.hidden) chatPollOnce(); }, 15000);
   }
 }
 

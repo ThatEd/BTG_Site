@@ -244,26 +244,32 @@
   }
   // Manufacturing reserve for a part = its real build time (1 copy).
   function manufacturingDays(part) { return part ? buildDaysFor(part.part_id) : 0; }
+  function summerBreak() {
+    var dates = ((S && S.calendar) || []).map(function(c) { return str(c.race_date).slice(0, 10); }).filter(function(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort();
+    var best = null;
+    for (var i = 0; i + 1 < dates.length; i++) {
+      var gap = daysBetween(dates[i], dates[i + 1]);
+      var middle = addDays(dates[i], Math.floor(gap / 2));
+      var month = Number(middle.slice(5, 7));
+      if ((month === 7 || month === 8) && gap >= 14 && (!best || gap > best.days)) best = { start: addDays(dates[i], 1), end: dates[i + 1], days: gap };
+    }
+    return best;
+  }
+  function activeDesignDays(start, end) {
+    var total = Math.max(0, daysBetween(start, end)), br = summerBreak();
+    if (!br || !total) return total;
+    var from = start > br.start ? start : br.start, to = end < br.end ? end : br.end;
+    return Math.max(0, total - Math.max(0, daysBetween(from, to)));
+  }
   function designDaysFor(part, race, startDate) {
     if (!race) return MIN_DESIGN_DAYS;
-    var total = daysBetween(startDate || todayStr(), race.race_date);
-    return Math.max(MIN_DESIGN_DAYS, total - manufacturingDays(part));
+    return activeDesignDays(startDate || todayStr(), addDays(race.race_date, -manufacturingDays(part)));
   }
   function designWeeksFor(part, race, startDate) {
-    // Longest whole-week design that still leaves time to manufacture before the
-    // target race (min 3 weeks). Floored, never rounded: the weeks go into
-    // `weeks * 7 + manufacturing <= days`, so rounding up would need up to 3.5
-    // days that aren't there and would push almost every race out of reach.
     return Math.max(MIN_DESIGN_DAYS / 7, Math.floor(designDaysFor(part, race, startDate) / 7));
   }
-  /** Can this part be designed AND manufactured before the race? Only the
-   *  shortest possible design (MIN_DESIGN_DAYS) has to fit — a race must never
-   *  be hidden from a team that could genuinely still build the part for it. */
   function designFits(part, race) {
-    if (!part || !race || !todayStr()) return false;
-    var days = daysBetween(todayStr(), race.race_date);
-    if (days <= 0) return false;
-    return MIN_DESIGN_DAYS + manufacturingDays(part) <= days;
+    return !!(part && race && todayStr() && designDaysFor(part, race) >= MIN_DESIGN_DAYS);
   }
   function computeTargetWeeks(part) {
     var prog = progFor(part.part_id);
@@ -302,12 +308,10 @@
     return clamp((clamp(cfd / 70, 0, 1)) * 0.55 + (clamp(wth / 95, 0, 1)) * 0.45, 0, 1);
   }
   function timeEfficiency(targetWeeks) {
-    // Design-time curve: rushing below 6 weeks reduces quality; stretching
-    // past 9 weeks gives diminishing returns (a later part, not a better one).
+    // Longer design windows improve the result with diminishing returns.
     var t = Math.max(0, num(targetWeeks));
     if (t < 6) return clamp(0.6 + (t - 3) * 0.25, 0.6, 1.35);
-    if (t <= 9) return 1.35;
-    return clamp(1.35 - (t - 9) * 0.12, 0.75, 1.35);
+    return Math.min(1.75, 1.35 + Math.max(0, t - 6) * 0.025);
   }
   /** Per-part range seed, from the part's real design spec: longer manufacturing
    *  time = a wider uncertainty band. Per-team narrowing comes from the base
