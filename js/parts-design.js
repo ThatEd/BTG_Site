@@ -35,6 +35,7 @@
   /* ── state ─────────────────────────────────────────────────────────── */
   var S = null;            // catalog payload from the server
   var activePartId = null;
+  var preferencePreviewSeq = 0;
   var focusState = {};
   function syncDevFromList() {
     if (!S) return;
@@ -668,6 +669,28 @@
       }
       body.appendChild(rowBase);
 
+      if (S && S.driverOptimization && S.driverOptimization.enabled) {
+        var drivers = S.driverOptimization.drivers || [];
+        var pref = prog.driverOptimization || {driverIds: drivers.slice(0, 2).map(function(d) { return num(d.id); }), weights:[0, 0, 1]};
+        prog.driverOptimization = pref;
+        var rowPref = document.createElement('div'); rowPref.className = 'pdp-row';
+        var title = document.createElement('div'); title.className = 'pdp-row-label'; title.textContent = 'Driver preference'; rowPref.appendChild(title);
+        if (drivers.length < 2) { var note = document.createElement('div'); note.textContent = 'Two eligible drivers are required to start a design.'; rowPref.appendChild(note); }
+        else {
+          [0,1].forEach(function(i) {
+            var select = document.createElement('select'); select.setAttribute('aria-label', 'Preference driver ' + (i + 1));
+            drivers.forEach(function(d) { var option = document.createElement('option'); option.value = num(d.id); option.textContent = str(d.name); select.appendChild(option); });
+            select.value = String(pref.driverIds[i] || drivers[i].id);
+            select.addEventListener('change', function() { pref.driverIds[i] = num(select.value); if (pref.driverIds[0] !== pref.driverIds[1]) applyBaseDesign(part); }); rowPref.appendChild(select);
+          });
+          var blend = document.createElement('select'); blend.setAttribute('aria-label', 'Driver preference focus');
+          [['balanced','Balanced drivers'],['first','First driver'],['second','Second driver'],['neutral','Neutral']].forEach(function(item) { var option = document.createElement('option'); option.value = item[0]; option.textContent = item[1]; blend.appendChild(option); });
+          var key = pref.weights[0] === 1 ? 'first' : pref.weights[1] === 1 ? 'second' : pref.weights[2] === 1 ? 'neutral' : 'balanced'; blend.value = key;
+          blend.addEventListener('change', function() { pref.weights = blend.value === 'first' ? [1,0,0] : blend.value === 'second' ? [0,1,0] : blend.value === 'neutral' ? [0,0,1] : [0.5,0.5,0]; if (pref.driverIds[0] !== pref.driverIds[1]) applyBaseDesign(part); }); rowPref.appendChild(blend);
+        }
+        body.appendChild(rowPref);
+      }
+
       // Start button state — kept in sync as allocations change
       var btnStart = null;
       var syncStart = function () {
@@ -917,7 +940,12 @@
    *  the model with that design's knowledge, so Car Performance moves at once. */
   async function applyBaseDesign(part) {
     var d = baseDesignFor(part);
-    var data = await api('partsDesignModel', { partId: part.part_id, baseDesignId: d ? num(d.design_id) : null });
+    var payload = { partId: part.part_id, baseDesignId: d ? num(d.design_id) : null };
+    var pref = progFor(part.part_id).driverOptimization;
+    if (S && S.driverOptimization && S.driverOptimization.enabled && pref && pref.driverIds.length === 2 && pref.driverIds[0] && pref.driverIds[1] && pref.driverIds[0] !== pref.driverIds[1]) payload.driverOptimization = pref;
+    var previewSeq = ++preferencePreviewSeq;
+    var data = await api('partsDesignModel', payload);
+    if (previewSeq !== preferencePreviewSeq || num(activePartId) !== num(part.part_id)) return;
     if (data && data.ok && data.model && S && S.designs) S.designs[part.part_id] = data.model;
     else if (data && !data.ok) console.error('[PartsDesign] partsDesignModel failed:', data.error);
     renderProgramme(part); renderHeader(part); renderCarPerformance(); refreshStatDisplays(part);
@@ -1580,7 +1608,13 @@
       var cfd = cfdEl ? parseInt(cfdEl.value, 10) : num(prog.cfd_alloc);
       var wth = wthEl ? parseInt(wthEl.value, 10) : num(prog.wth_alloc);
       var targetRace = raceEl ? parseInt(raceEl.value, 10) : num(prog.target_race);
-      var data = await api('partsCommit', { partId: partId, focus: focusState, cfd: cfd, wth: wth, targetRace: targetRace, baseDesignId: prog.base_design_id || null, note: prog.note || '' });
+      var payload = { partId: partId, focus: focusState, cfd: cfd, wth: wth, targetRace: targetRace, baseDesignId: prog.base_design_id || null, note: prog.note || '' };
+      if (S && S.driverOptimization && S.driverOptimization.enabled) {
+        var pref = prog.driverOptimization;
+        if (!pref || pref.driverIds.length !== 2 || !pref.driverIds[0] || !pref.driverIds[1] || pref.driverIds[0] === pref.driverIds[1]) { await alertModal('Select two different eligible drivers.', 'Driver preference'); return null; }
+        payload.driverOptimization = pref;
+      }
+      var data = await api('partsCommit', payload);
       if (data.ok) {
         await reload(); renderAll();
         await alertModal('Development started. Design cost: <b>$' + Number(data.designCost).toLocaleString() + '</b>.<br>The design runs until the target race weekend.', 'Development started');
