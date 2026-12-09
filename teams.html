@@ -253,11 +253,11 @@ body::before {
 <div class="tfg-attrib">UI by <a href="https://www.patreon.com/c/TFGTools" target="_blank" rel="noopener">TFGTools</a></div>
 
 <script src="js/common.js?v=20261117-profile-team-16"></script>
-<script src="js/driver-numbers.js?v=20261117-yearly-style-6"></script>
+<script src="js/driver-numbers.js?v=20261208-xgt-numbers-1"></script>
 <script src="js/border-glow.js"></script>
 <script src="teams/f1.js?v=20261117-lineups-photos"></script>
 <script src="js/roster.js"></script>
-<script src="js/db-cache.js?v=20261117-profile-team-16"></script>
+<script src="js/db-cache.js?v=20261209-chrono-1"></script>
 <script>
 (function() {
   'use strict';
@@ -610,6 +610,31 @@ body::before {
     return null;
   }
 
+  /* XGT 2024 car previews, rendered from the AMS2 livery preview DDS files. */
+  var XGT_CAR_SLUGS = {
+    'haas racing': 'haas', 'xgt haas': 'haas',
+    'andretti global': 'andretti', 'xgt andretti': 'andretti',
+    'b-max': 'b-max', 'xgt b-max': 'b-max',
+    'idec sport': 'idec', 'xgt idec sport': 'idec',
+    'schubert motorsport': 'schubert', 'xgt schubert': 'schubert',
+    'scuderia cetilar shell': 'cetilar', 'xgt cetilar': 'cetilar',
+    'high class racing': 'high-class', 'xgt high class': 'high-class',
+    'baxi dc racing': 'baxi', 'xgt baxi dc racing': 'baxi',
+    'arc bratislava': 'arc', 'xgt arc bratislava': 'arc',
+    'tf sport': 'tf-sport', 'xgt tf sport': 'tf-sport',
+    'united autosports': 'united', 'xgt united autosports': 'united',
+    'inter europol competition': 'inter-europol', 'xgt iec': 'inter-europol'
+  };
+  function teamCarImages(teamName, series, year) {
+    if (String(series) !== 'XGT' || Number(year) !== 2024) return [];
+    var slug = XGT_CAR_SLUGS[String(teamName || '').trim().toLowerCase()];
+    if (!slug) return [];
+    return [
+      { seat: 1, url: 'logos/cars/xgt/2024/' + slug + '-car1.webp' },
+      { seat: 2, url: 'logos/cars/xgt/2024/' + slug + '-car2.webp' }
+    ];
+  }
+
   /*
    * The deals that are live in the season on screen: a deal is only current for the years it actually runs,
    * so a contract signed from 2025 does not appear while 2024 is being read. A row with no `from_year` has
@@ -951,6 +976,18 @@ body::before {
 
       /* Full Team Logo Hero — logos/full/{year}/{DB name} (no placeholder) */
       + fullLogoHero(name, activeSeason, [teamName(tid)])
+
+      /* Team car previews — AMS2 XGT 2024 liveries */
+      + (function () {
+          var cars = teamCarImages(name, activeSeries, activeSeason);
+          if (!cars.length) return '';
+          return card('Cars', '<div class="grid grid-cols-2 gap-3">' + cars.map(function (c) {
+            return '<div class="rounded border border-white/10 bg-white/[0.02] p-2">'
+              + '<img src="' + c.url + '" alt="' + esc(name) + ' car ' + c.seat + '" loading="lazy" style="width:100%;height:auto;display:block;">'
+              + '<div class="mt-1 text-center text-[10px] text-muted-text uppercase tracking-wider">Car ' + c.seat + '</div>'
+              + '</div>';
+          }).join('') + '</div>');
+        })()
 
       /* WCC Titles — label comes from the DB series.team_championship.
          Hidden entirely when the team has won none this season (the card

@@ -262,17 +262,18 @@ body::before {
 .dp-career-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
 
 /* ── Past Seasons ────────────────────────────────────────────────────────── */
-.dp-past-head { display: grid; grid-template-columns: 34px 42px minmax(0,1fr) repeat(4, 34px) 44px; gap: 6px; align-items: center; padding: 6px 16px; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-disabled); border-bottom: 1px solid var(--border-subtle); }
+.dp-past-head { display: grid; grid-template-columns: 28px 30px minmax(56px, 2fr) repeat(4, minmax(22px, 1fr)) minmax(36px, 0.8fr); gap: 3px; align-items: center; padding: 6px 10px; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-disabled); border-bottom: 1px solid var(--border-subtle); }
 .dp-past-head .tm { min-width: 0; }
 .dp-past-head .px { text-align: right; }
 .dp-past-head .ps { text-align: right; }
-.dp-past-row { display: grid; grid-template-columns: 34px 42px minmax(0,1fr) repeat(4, 34px) 44px; gap: 6px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--border-subtle); font-size: 12px; min-width: 0; }
+.dp-past-row { display: grid; grid-template-columns: 28px 30px minmax(56px, 2fr) repeat(4, minmax(22px, 1fr)) minmax(36px, 0.8fr); gap: 3px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); font-size: 12px; min-width: 0; overflow: hidden; }
 .dp-past-row:last-child { border-bottom: none; }
 .dp-past-row .yr { font-family: var(--font-mono); color: var(--text-muted); }
 .dp-past-row .tm { font-weight: 600; min-width: 0; display: flex; align-items: center; gap: 7px; overflow: hidden; }
 .dp-past-row .tm > span:not(.sx) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dp-past-row .tm .team-dot { width: 8px; height: 8px; border-radius: 2px; flex: none; }
 .dp-past-row .st { font-family: var(--font-mono); color: var(--text-secondary); font-size: 10px; }
+.dp-past-row .st img, .dp-past-head .st img { max-width: 28px; max-height: 12px; width: auto; height: auto; display: block; object-fit: contain; }
 .dp-past-row .sx { font-family: var(--font-mono); font-size: 9px; color: var(--text-disabled); text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid var(--border-subtle); border-radius: 3px; padding: 1px 5px; flex: none; }
 .dp-hero__academy { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); margin-top: 5px; }
 .dp-hero__academy .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-disabled); flex: none; }
@@ -280,7 +281,7 @@ body::before {
 .dp-past-row .px { font-family: var(--font-mono); color: var(--text-secondary); font-size: 11px; text-align: right; }
 .dp-past-row .ps { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); text-align: right; }
 @media (max-width: 560px) {
-  .dp-past-head, .dp-past-row { grid-template-columns: 30px 34px minmax(0,1fr) repeat(2, 30px) 40px; }
+  .dp-past-head, .dp-past-row { grid-template-columns: 26px 28px minmax(50px, 1fr) repeat(2, 24px) 34px; }
   .dp-past-head .px:nth-of-type(5), .dp-past-head .px:nth-of-type(6),
   .dp-past-row .px:nth-of-type(5), .dp-past-row .px:nth-of-type(6) { display: none; }
 }
@@ -375,7 +376,7 @@ body::before {
 <script src="js/border-glow.js"></script>
 <script src="teams/f1.js?v=20261117-lineups-photos"></script>
 <script src="js/roster.js"></script>
-<script src="js/db-cache.js?v=20261117-canonical-contract-names-17"></script>
+<script src="js/db-cache.js?v=20261209-chrono-1"></script>
 <script src="js/circuits.js"></script>
 <script src="js/data-loader.js?v=20261117-profile-team-16"></script>
 <script>
@@ -663,7 +664,7 @@ body::before {
         || (window.BTG && BTG.Roster && BTG.Roster.teamName ? BTG.Roster.teamName(d.academy, true) : '')
         || String(d.academy).replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
     }
-    var affiliation=BTG.DBCache.profileTeam(d.fullName||d.name,activeSeason);
+    var affiliation=BTG.DBCache.profileTeam(d.fullName||d.name,activeSeason,d.series||activeSeries);
     var profileTeam=affiliation===undefined?d.team:affiliation;
     var color = dbTeamRgb(profileTeam) || '110,110,118';
     if(!profileTeam)BTG.setTeamColors(color,color);
@@ -821,14 +822,17 @@ body::before {
           var hcolor = dbTeamRgb(h.team) || '100,100,100';
           var label = h.team && h.team !== 'Privateer' ? h.team : (h.series || '');
           var logo = h.team && h.team !== 'Privateer' ? BTG.teamLogoImg(h.team, h.series, 14) : '';
+          // The current season's rating must match the Season Performance card.
+          var hGrade = (Number(h.season) === Number(activeSeason) && h.series === d.series && perf.overallScore != null)
+            ? ratingGrade(perf.overallScore) : h.grade;
           return '<div class="dp-past-row"><span class="yr">'+h.season+'</span>'
-            + '<span class="st">'+BTG.esc(h.series || '—')+'</span>'
-            + '<span class="tm">'+logo+BTG.esc(label)+(h.role === 'Reserve' ? '<span class="sx">Reserve</span>' : '')+'</span>'
+            + '<span class="st" title="'+BTG.esc(h.series || '')+'">'+(BTG.seriesLogoImg ? BTG.seriesLogoImg(h.series, 14) : BTG.esc(h.series || '—'))+'</span>'
+            + '<span class="tm" title="'+BTG.esc(label)+(h.role ? ' · '+BTG.esc(h.role) : '')+'">'+(logo || BTG.esc(label))+'</span>'
             + '<span class="px">'+(h.pos && h.pos !== '—' ? 'P'+h.pos : '—')+'</span>'
             + '<span class="px">'+(h.wins ? h.wins : '—')+'</span>'
             + '<span class="px">'+(h.podiums ? h.podiums : '—')+'</span>'
             + '<span class="px">'+(h.points != null ? h.points : '—')+'</span>'
-            + '<span class="ps"'+(h.grade ? ' style="color:'+gradeColor(h.grade)+'"' : '')+'>'+(h.grade||'—')+'</span></div>';
+            + '<span class="ps"'+(hGrade ? ' style="color:'+gradeColor(hGrade)+'"' : '')+'>'+(hGrade||'—')+'</span></div>';
         }).join('') + '</div>';
     }
 
@@ -849,62 +853,80 @@ body::before {
     }).slice().sort(function(a,b){return a.season-b.season || (a.series<b.series?-1:a.series>b.series?1:0);});
 
     if (drivingHist.length || acadStints.length || resStints.length) {
-      var hist = drivingHist;
-      var blocks = [];      // consecutive same-team runs
-      hist.forEach(function(h) {
-        var last = blocks[blocks.length-1];
-        if (last && last.team === h.team && last.series === h.series) {
-          last.endYear = h.season;
-        } else {
-          blocks.push({ team: h.team, car: h.car, series: h.series, startYear: h.season, endYear: h.season });
-        }
-      });
-
       var teamBg = function(teamName) {
         var c = dbTeamRgb(teamName) || '100,100,100';
         return 'rgb(' + c + ')';
       };
+      // Group by season. Merge repeated team/series stints so a mid-season
+      // move is one bar split by races spent, not two competing blocks.
+      var byYear = {};
+      drivingHist.forEach(function (h) {
+        var y = h.season;
+        if (!byYear[y]) byYear[y] = {};
+        var key = (h.series || '') + '|' + (h.team || '');
+        if (!byYear[y][key]) byYear[y][key] = { team: h.team, car: h.car, series: h.series, races: 0, firstRound: null, firstDate: '' };
+        var e = byYear[y][key];
+        e.races += Math.max(1, Number(h.races) || 1);
+        if (h.firstRound != null && (e.firstRound == null || h.firstRound < e.firstRound)) e.firstRound = h.firstRound;
+        if (h.firstDate && (!e.firstDate || h.firstDate < e.firstDate)) e.firstDate = h.firstDate;
+      });
+      function entriesFor(y) {
+        return Object.keys(byYear[y]).map(function (k) { return byYear[y][k]; }).sort(function (a, b) {
+          var da = a.firstDate || '9999-99-99', db = b.firstDate || '9999-99-99';
+          if (da !== db) return da < db ? -1 : 1;
+          var ra = a.firstRound == null ? 9999 : a.firstRound, rb = b.firstRound == null ? 9999 : b.firstRound;
+          if (ra !== rb) return ra - rb;
+          return String(a.series || '').localeCompare(String(b.series || ''));
+        });
+      }
+      var years = Object.keys(byYear).map(Number).sort(function (a, b) { return a - b; });
 
       html += '<div class="dp-card" style="margin:0 12px"><div class="dp-card__title">Career Timeline</div>'
         + '<div class="dp-tl">';
 
-      if (hist.length) {
-        // Year label row (show series tag when a year spans multiple series)
-        html += '<div class="dp-tl__years">' + hist.map(function(h){
-            return '<span>' + h.season + (h.series && h.series !== d.series ? '·'+BTG.esc(h.series.slice(0,4)) : '') + '</span>';
-          }).join('') + '</div>'
+      if (years.length) {
+        html += '<div class="dp-tl__years">' + years.map(function (y) {
+          var entries = entriesFor(y);
+          var multi = entries.length > 1;
+          return '<span>' + y + (multi ? '·' + entries.map(function (e) { return BTG.esc(String(e.series || '').slice(0, 4)); }).join('/') : '') + '</span>';
+        }).join('') + '</div>'
         + '<div class="dp-tl__track">';
-
-        hist.forEach(function(h, yi) {
-          var prev = yi > 0 ? hist[yi-1] : null;
-          var team = h && h.team ? BTG.teamByName(h.team) : null;
-          var bg = teamBg(h ? h.team : null);
-          var showLogo = false;
-          // Show logo only at mid-year of each run
-          blocks.forEach(function(b) {
-            var mid = Math.round((b.startYear + b.endYear) / 2);
-            if (h.season === mid && b.series === h.series) showLogo = true;
+        years.forEach(function (y) {
+          var entries = entriesFor(y);
+          var total = entries.reduce(function (s, e) { return s + Math.max(1, Number(e.races) || 1); }, 0);
+          var stops = [], acc = 0, blend = 7;
+          entries.forEach(function (e, idx) {
+            var w = Math.max(1, Number(e.races) || 1);
+            var start = acc / total * 100, end = (acc + w) / total * 100;
+            var color = teamBg(e.team);
+            if (idx === 0) {
+              stops.push(color + ' 0%');
+              stops.push(color + ' ' + Math.max(0, Math.min(end - blend, end)).toFixed(2) + '%');
+            } else {
+              stops.push(color + ' ' + Math.min(100, Math.max(start + blend, start)).toFixed(2) + '%');
+              stops.push(color + ' ' + end.toFixed(2) + '%');
+            }
+            acc += w;
           });
-          // Brand-change ◆ when consecutive years differ in team
-          var isBrandChange = prev && prev.team && h && h.team && prev.team !== h.team;
-          var cellStyle = 'background:' + bg + ';opacity:0.75;';
-          html += '<div class="dp-tl__cell" style="' + cellStyle + '">'
-            + (showLogo && (team || h.car) ? BTG.entryLogoImg(h.team, h.car, h.series, 12) : '')
-            + (isBrandChange ? '<span class="dp-tl__mark">◆</span>' : '')
+          var bg = entries.length > 1 ? 'linear-gradient(to right, ' + stops.join(', ') + ')' : teamBg(entries[0].team);
+          html += '<div class="dp-tl__cell" style="background:' + bg + ';opacity:0.85;">'
+            + (entries.length === 1 ? BTG.entryLogoImg(entries[0].team, entries[0].car, entries[0].series, 12) : '')
             + '</div>';
         });
         html += '</div>';
 
-        // Label row below (team name per run)
+        // Legend: each team/series with the races spent there.
         html += '<div class="dp-tl__legend">';
-        blocks.forEach(function(b) {
-          var c = dbTeamRgb(b.team) ? 'rgb(' + dbTeamRgb(b.team) + ')' : '#71717a';
-          var yrsLabel = b.startYear === b.endYear ? b.startYear : b.startYear + '-' + String(b.endYear).slice(2);
-          html += '<span class="dp-tl__legend-item" style="display:inline-flex;align-items:center;gap:5px;">'
-            + '<span class="dot" style="background:' + c + '"></span>'
-            + BTG.entryLogoImg(b.team, b.car, b.series || activeSeries, 10)
-            + BTG.esc(BTG.entryLabel(b.team, b.car)) + (b.series && b.series !== d.series ? ' <span style="opacity:.55">'+BTG.esc(b.series)+'</span>' : '') + ' <span style="opacity:.55">' + yrsLabel + '</span>'
-            + '</span>';
+        years.forEach(function (y) {
+          var entries = entriesFor(y);
+          entries.forEach(function (e) {
+            html += '<span class="dp-tl__legend-item" style="display:inline-flex;align-items:center;gap:5px;">'
+              + '<span class="dot" style="background:' + teamBg(e.team) + '"></span>'
+              + BTG.entryLogoImg(e.team, e.car, e.series || activeSeries, 10)
+              + BTG.esc(BTG.entryLabel(e.team, e.car)) + (e.series && e.series !== d.series ? ' <span style="opacity:.55">' + BTG.esc(e.series) + '</span>' : '')
+              + ' <span style="opacity:.55">' + y + ' · ' + e.races + (e.races === 1 ? ' race' : ' races') + '</span>'
+              + '</span>';
+          });
         });
         html += '</div>';
       } else {
@@ -917,7 +939,7 @@ body::before {
         .concat(resStints.map(function(s){ return { type:'reserve', team:s.team, color:s.color, seasons:s.seasons }; }));
       if (stintRows.length) {
         var colYears = {};
-        hist.forEach(function(h){ colYears[h.season] = true; });
+        years.forEach(function(y){ colYears[y] = true; });
         stintRows.forEach(function(st){ st.seasons.forEach(function(s){ colYears[s] = true; }); });
         var gy = Object.keys(colYears).map(Number).sort(function(a,b){return a-b;});
         var colIdx = {}; gy.forEach(function(y,i){ colIdx[y] = i + 1; });

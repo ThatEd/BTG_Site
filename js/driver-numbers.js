@@ -264,6 +264,30 @@ window.BTG = window.BTG || {};
     return config && config.number_style || 'auto';
   };
 
+  /* XGT 2024 uses the supplied car-number artwork instead of the atlas digits. */
+  var XGT2024_CODES = {
+    'xgt andretti': 'ANDR', 'andretti global': 'ANDR',
+    'xgt arc bratislava': 'ARC', 'arc bratislava': 'ARC',
+    'xgt b-max': 'BMX', 'b-max': 'BMX',
+    'xgt baxi dc racing': 'DCR', 'baxi dc racing': 'DCR',
+    'xgt haas': 'HAS', 'haas racing': 'HAS',
+    'xgt high class': 'HCL', 'high class racing': 'HCL',
+    'xgt idec sport': 'IDC', 'idec sport': 'IDC',
+    'xgt iec': 'IEC', 'inter europol competition': 'IEC',
+    'xgt schubert': 'SCH', 'schubert motorsport': 'SCH',
+    'xgt cetilar': 'CET', 'scuderia cetilar shell': 'CET',
+    'xgt tf sport': 'TFS', 'tf sport': 'TFS',
+    'xgt united autosports': 'UNAU', 'united autosports': 'UNAU'
+  };
+  BTG.xgtNumberImage = function (team, number, year) {
+    if (Number(year) !== 2024) return null;
+    var code = XGT2024_CODES[String(team || '').trim().toLowerCase()];
+    if (!code) return null;
+    var digits = String(number == null ? '' : number).replace(/[^0-9]/g, '');
+    if (!digits) return null;
+    return CFG.basePath + '/xgt/2024/' + code + digits + '.webp';
+  };
+
   /* A brand is what the team is called, which for BTG is the registry name. */
   BTG.numberBrandFor = function (team) {
     if (!team) return null;
@@ -595,6 +619,14 @@ window.BTG = window.BTG || {};
     if (!digits.length) return '';
     if (BTG.numberStyleFor(team,seat,year)==='hidden') return '';
     var box = plateSide(platePx);
+    var xgtImage = BTG.xgtNumberImage(team, digits.join(''), year);
+    if (xgtImage) {
+      return '<span class="drv-num ' + (className || '') + '" data-drv-num="' + digits.join('') + '"'
+        + ' data-drv-done="1" data-drv-img="' + xgtImage + '"'
+        + ' style="width:' + box + 'px;height:' + box + 'px;display:inline-flex;align-items:center;justify-content:center;">'
+        + '<img src="' + xgtImage + '" alt="' + digits.join('') + '" style="width:100%;height:100%;object-fit:contain;display:block;">'
+        + '</span>';
+    }
     /* A slot that is filled rather than plated is marked, so the picture drawn for it carries the digits alone. */
     var onPlate = plate !== false;
     return '<span class="drv-num ' + (className || '') + '" data-drv-num="' + digits.join('') + '"'

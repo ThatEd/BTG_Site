@@ -251,12 +251,12 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
 <div class="tfg-attrib">UI by <a href="https://www.patreon.com/c/TFGTools" target="_blank" rel="noopener">TFGTools</a></div>
 
 <script src="js/common.js?v=20261117-profile-team-16"></script>
-<script src="js/driver-numbers.js?v=20261117-yearly-style-6"></script>
+<script src="js/driver-numbers.js?v=20261208-xgt-numbers-1"></script>
 <script src="js/border-glow.js"></script>
 <script src="teams/f1.js?v=20261117-lineups-photos"></script>
 <script src="js/circuits.js"></script>
 <script src="js/roster.js"></script>
-<script src="js/db-cache.js?v=20261121-position-movement"></script>
+<script src="js/db-cache.js?v=20261209-chrono-1"></script>
 <script src="js/data-loader.js?v=20261117-profile-team-16"></script>
 <script>
 (function() {
@@ -476,13 +476,17 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
             + '</div></div>';
         }).join('')
       : '<div class="muted">No series yet.</div>';
-    var contracts = (BTG.DBCache && BTG.DBCache.contractHistory) ? BTG.DBCache.contractHistory(d.name) : [];
+    var contracts = (BTG.DBCache && BTG.DBCache.contractHistory) ? BTG.DBCache.contractHistory(d.name).filter(function (h) { return String(h.team_key || '') || h.from_year || h.till_year; }) : [];
     document.getElementById('modal-contracts').innerHTML = contracts.length
       ? contracts.map(function (h) {
           var roleLabel = (str0(h.entity_type) === 'tp' ? 'Team Principal' : str0(h.role));
+          var nowYear = Number(activeSeason) || new Date().getFullYear();
+          var tillYear = Number(h.till_year) || null;
+          // History stops at the current season: a live deal 2024–2027 reads 2024–2024.
+          if (h.is_current && tillYear && tillYear > nowYear) tillYear = nowYear;
           return '<div class="mc-row' + (h.is_current ? ' current' : '') + '">'
             + '<div class="mc-team">' + esc(str0(h.team_key) || '—') + (h.is_current ? ' <span class="tag-pill">current</span>' : '') + '</div>'
-            + '<div class="mc-meta">' + esc(roleLabel) + ' · ' + (h.from_year || '—') + '–' + (h.till_year || '—') + '</div>'
+            + '<div class="mc-meta">' + esc(roleLabel) + ' · ' + (h.from_year || '—') + '–' + (tillYear || '—') + '</div>'
             + '</div>';
         }).join('')
       : '<div class="muted">No contract history.</div>';

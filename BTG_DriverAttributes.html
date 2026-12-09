@@ -571,6 +571,7 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
 </style>
 <link rel="stylesheet" href="css/radio-card.css">
 <link rel="stylesheet" href="css/dashboard-radio.css?v=container-preview-2">
+<link rel="stylesheet" href="css/gt3.css">
 </head>
 <body data-page="dashboard">
 
@@ -662,7 +663,8 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
         <div id="nation-preview" style="display:flex; align-items:center; gap:8px; min-width:60px; padding-top:6px;"></div>
       </div>
       <div class="field-row">
-        <div class="field"><label for="new-driver-preset">Starting ratings</label><select id="new-driver-preset"><option value="standard">Standard — 70 ratings, 85 target</option><option value="junior">Junior — 60 ratings, 80 target</option><option value="experienced">Experienced — 80 ratings, 90 target</option></select></div>
+        <div class="field"><label for="new-driver-series">Starting series</label><select id="new-driver-series"><option value="">Loading tier ratings…</option></select></div>
+        <div class="field" style="min-width:220px; flex:1;"><label for="new-driver-offset">Starting OVR adjustment <output id="new-driver-offset-value">0</output></label><input id="new-driver-offset" type="range" min="-10" max="10" step="1" value="0"><div class="muted" id="new-driver-rating-preview" style="font-size:12px; margin-top:5px;">Uses the current Supabase ratings for the selected series tier.</div></div>
         <button class="action action-compact" id="create-driver-btn"><span>Create Driver</span></button>
       </div>
       <div class="result-line" id="create-driver-result" role="status" aria-live="polite"></div>
@@ -1161,6 +1163,37 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
     <div id="contracts-content"></div>
   </section>
 
+  <!-- 02H1 — GT3 OPERATIONS -->
+  <section id="gt3-section" class="hidden">
+    <div id="gt3-root"></div>
+  </section>
+
+  <!-- 02H1B — FACILITIES -->
+  <section id="facilities-section" class="hidden">
+    <div class="section-head">
+      <div class="section-head-mark"></div>
+      <div class="section-head-body">
+        <span class="section-head-num">Facilities</span>
+        <h2>Facilities</h2>
+        <p class="muted" style="margin-top:6px;">Garages, cars and team set-up live here. Race entries are under GT3 Races.</p>
+      </div>
+    </div>
+    <div class="fac-subtabs" id="fac-subtabs">
+      <button class="fac-subtab" type="button" data-fac="f1">F1</button>
+      <button class="fac-subtab" type="button" data-fac="xgt">XGT</button>
+      <button class="fac-subtab active" type="button" data-fac="gtracing">GT Racing</button>
+    </div>
+    <div id="fac-gtracing">
+      <div id="facilities-root"></div>
+    </div>
+    <div id="fac-xgt" class="hidden">
+      <div class="fac-stub"><div class="fac-stub__title">XGT facilities</div><div class="muted">This is a stub. XGT garages and cars will live here in a later pass.</div></div>
+    </div>
+    <div id="fac-f1" class="hidden">
+      <div class="fac-stub"><div class="fac-stub__title">F1 facilities</div><div class="muted">This is a stub. F1 garages and cars will live here in a later pass.</div></div>
+    </div>
+  </section>
+
   <!-- 02H2 · SCOUTING (driver/staff/race-engineer search window) -->
   <section id="scouting-section" class="hidden">
     <div class="section-head">
@@ -1323,6 +1356,8 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
       </div>
     </div>
     <div class="field hidden" id="driver-select-wrap" style="max-width:420px; margin-bottom:16px;">
+      <label for="driver-series-select">Series</label>
+      <select id="driver-series-select" style="margin-bottom:10px;"><option value="all">All drivers</option></select>
       <label for="driver-select">Driver</label>
       <select id="driver-select"><option value="">— choose a driver —</option></select>
     </div>
@@ -1647,12 +1682,13 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
 <script src="teams/f1.js?v=20261117-lineups-photos"></script>
 <script src="js/roster.js"></script>
 <script src="js/data-loader.js?v=20261117-profile-team-16"></script>
-<script src="js/db-cache.js?v=20261117-profile-team-16"></script>
-<script src="js/driver-profile.js"></script>
+<script src="js/db-cache.js?v=20261209-chrono-1"></script>
+<script src="js/driver-profile.js?v=20261209-profile-team-1"></script>
 <script src="js/circuits.js"></script>
 <script src="js/notification-sounds.js"></script>
 <script src="js/parts-design.js"></script>
 <script src="js/contract-workflows.js"></script>
+<script src="js/gt3.js?v=20261209-gt3-17"></script>
 <script>
 /* ============================================================
    CONFIG
@@ -1912,6 +1948,8 @@ let DASH = null;        // dashboard payload: {month, salary, offers, mail, spon
 let FEATURE_FLAGS = { driver_perks: false, car_optimization: false };
 let CURRENT_YEAR = null;
 let MAIL_FILTER = null; // admin: which driver/TP's mail to view
+let MAIL_TAG_FILTER = ''; // 'Team Mail' | 'Contract talks' | 'Pending' | ''
+let FAC_SUBTAB = 'gtracing'; // Facilities subtab: gtracing | xgt | f1
 let TP_TEAM_SEL = null; // TP: which of their teams is currently shown
 let PARTS_TEAM_SEL = null; // admin: which team the Parts Design console is showing
 
@@ -1964,6 +2002,18 @@ function parseMoney(s) {
   if (s == null || s === '') return null;
   var n = Number(String(s).replace(/[$,\s]/g, ''));
   return isNaN(n) ? NaN : n;
+}
+// Contract pay is private: the UI only exposes whether a deal covers this
+// season, starts next season, or is already in the past.
+function contractSeasonYear() { return Number(CURRENT_YEAR) || 2024; }
+function contractSeasonLabel(c) {
+  var now = contractSeasonYear();
+  var from = Number(c && (c.from != null ? c.from : c.from_year));
+  var till = Number(c && (c.till != null ? c.till : c.till_year));
+  if (!(from > 0) || !(till > 0)) return '&mdash;';
+  if (till < now) return 'Past';
+  if (from > now) return 'Next season';
+  return 'This season';
 }
 function validYear(s) { var y = Number(s); return !isNaN(y) && y >= 1990 && y <= 2100; }
 function setMonthPill() {
@@ -2106,7 +2156,7 @@ async function tryAutoLogin() {
 }
 
 /* ---------- dashboard sidebar / tabs ---------- */
-const ALL_DASH_SECTIONS = ['radio-section','overview-section','mailbox-section','chat-section','salary-section','transactions-section','driver-section','perk-section','attr-section','aggr-section','submit-section','admin-features-section','admin-roster-section','admin-team-section','admin-results-section','admin-override-section','tp-section','contracts-section','scouting-section','partorders-section','partsallocation-section','carorders-section','manufacturercontracts-section','sponsors-section','season-section','account-section'];
+const ALL_DASH_SECTIONS = ['radio-section','overview-section','mailbox-section','chat-section','salary-section','transactions-section','driver-section','perk-section','attr-section','aggr-section','submit-section','admin-features-section','admin-roster-section','admin-team-section','admin-results-section','admin-override-section','tp-section','contracts-section','gt3-section','facilities-section','scouting-section','partorders-section','partsallocation-section','carorders-section','manufacturercontracts-section','sponsors-section','season-section','account-section'];
 
 const DASH_TABS = {
   driver: [
@@ -2114,6 +2164,8 @@ const DASH_TABS = {
     { id: 'mail', label: 'Mail', sections: ['mailbox-section'] },
     { id: 'chat', label: 'Chat', sections: ['chat-section'] },
     { id: 'contracts', label: 'Contracts', sections: ['contracts-section'] },
+    { id: 'facilities', label: 'Facilities', sections: ['facilities-section'] },
+    { id: 'gt3', label: 'GT3 Races', sections: ['gt3-section'] },
     { id: 'attributes', label: 'Attributes', sections: ['driver-section','perk-section','attr-section','aggr-section','submit-section'] },
     { id: 'account', label: 'Account', sections: ['account-section'] }
   ],
@@ -2122,6 +2174,8 @@ const DASH_TABS = {
     { id: 'mail', label: 'Mail', sections: ['mailbox-section'] },
     { id: 'chat', label: 'Chat', sections: ['chat-section'] },
     { id: 'contracts', label: 'Contracts', sections: ['contracts-section','scouting-section'] },
+    { id: 'facilities', label: 'Facilities', sections: ['facilities-section'] },
+    { id: 'gt3', label: 'GT3 Races', sections: ['gt3-section'] },
     { id: 'partorders', label: 'Part Orders', sections: ['partorders-section'] },
     { id: 'partsallocation', label: 'Parts allocation', sections: ['partsallocation-section'] },
     { id: 'carorders', label: 'Car Orders', sections: ['carorders-section'] },
@@ -2139,6 +2193,8 @@ const DASH_TABS = {
     { id: 'results', label: 'Race Results', sections: ['admin-results-section'] },
     { id: 'mail', label: 'Mail', sections: ['mailbox-section'] },
     { id: 'contracts', label: 'Contracts', sections: ['contracts-section'] },
+    { id: 'facilities', label: 'Facilities', sections: ['facilities-section'] },
+    { id: 'gt3', label: 'GT3 Races', sections: ['gt3-section'] },
     { id: 'sponsors', label: 'Sponsors', sections: ['sponsors-section'] },
     { id: 'partorders', label: 'Part Orders', sections: ['partorders-section'] },
     { id: 'partsallocation', label: 'Parts allocation', sections: ['partsallocation-section'] },
@@ -2166,6 +2222,8 @@ const TAB_ICONS = {
   drivers: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   mail: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
   contracts: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  gt3: '<path d="M5 17h14l-1.5-8.5A2 2 0 0 0 15.5 7h-7a2 2 0 0 0-2 1.5L5 17z"/><path d="M3 17h18"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
+  facilities: '<path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-7h6v7"/><path d="M3 21h18"/>',
   attributes: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
   sponsors: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
   partorders: '<path d="M6 9l6-6 6 6v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9z"/><path d="M10 22V12h4v10"/>',
@@ -2534,6 +2592,16 @@ function showDashTab(tabId) {
   const tab = (DASH_TABS[role] || []).find(function (t) { return t.id === tabId; });
   if (tab) tab.sections.forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); });
   document.querySelectorAll('#dash-nav button').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tabId); });
+  if (window.BTG && BTG.GT3) {
+    if (tabId === 'gt3') {
+      BTG.GT3.unmount();
+      BTG.GT3.mount(document.getElementById('gt3-root'), Object.assign({}, gt3MountOptions(), { mode: 'racing' }));
+    } else if (tabId === 'facilities') {
+      setFacSubtab(FAC_SUBTAB || 'gtracing');
+    } else {
+      BTG.GT3.unmount();
+    }
+  }
   if (tabId === 'radio' && window.DashboardRadio) DashboardRadio.mount(document.getElementById('dashboard-radio'));
   if (tabId === 'partorders') renderPartOrders();
   if (tabId === 'partsallocation') renderPartsAllocation();
@@ -2638,6 +2706,29 @@ function renderDriverOverview() {
     + '</div>';
 }
 
+function tpCarImages(teamKey) {
+  var slugMap = {
+    'xgt haas': 'haas',
+    'xgt andretti': 'andretti',
+    'xgt b-max': 'b-max',
+    'xgt idec sport': 'idec',
+    'xgt schubert': 'schubert',
+    'xgt cetilar': 'cetilar',
+    'xgt high class': 'high-class',
+    'xgt baxi dc racing': 'baxi',
+    'xgt arc bratislava': 'arc',
+    'xgt tf sport': 'tf-sport',
+    'xgt united autosports': 'united',
+    'xgt iec': 'inter-europol'
+  };
+  var slug = slugMap[String(teamKey || '').trim().toLowerCase()];
+  if (!slug) return [];
+  return [
+    { seat: 1, url: 'logos/cars/xgt/2024/' + slug + '-car1.webp' },
+    { seat: 2, url: 'logos/cars/xgt/2024/' + slug + '-car2.webp' }
+  ];
+}
+
 function renderTpOverview() {
   const el = document.getElementById('overview-content');
   const tp = DASH && DASH.tp;
@@ -2680,12 +2771,25 @@ function renderTpOverview() {
     + '<div class="ov-stat-card"><div class="v">' + fmtMoney(tp.salary ? tp.salary.annual : 0) + '</div><div class="k">Annual salary</div></div>'
     + '</div>'
     + '<div class="muted">' + ((tp.contracts && tp.contracts.length)
-        ? 'Contracts: ' + tp.contracts.map(function (c) { return BTG.esc(c.team) + ' (' + BTG.esc(c.series) + ') · ' + fmtMoney(c.salary); }).join(' + ')
+        ? 'Contracts: ' + tp.contracts.map(function (c) { return BTG.esc(c.team) + ' (' + BTG.esc(c.series) + ') · ' + BTG.esc(contractSeasonLabel(c)); }).join(' + ')
         : ('Contract: ' + ((DASH.tp.teams || []).map(function (t) { return BTG.esc(t.key) + ' (' + BTG.esc(t.series) + ')'; }).join(' + ') || '—'))) + '</div>'
     + '</div>'
     + '<div class="ov-card"><div class="ov-card-title">Drivers</div>'
     + (driverRows ? '<table class="ov-table"><thead><tr><th>Driver</th><th>Standing</th><th>Points</th></tr></thead><tbody>' + driverRows + '</tbody></table>' : '<div class="muted">No drivers yet.</div>')
-    + '</div>';
+    + '</div>'
+    + (function () {
+        var cars = tpCarImages(teamKey);
+        if (!cars.length) return '';
+        return '<div class="ov-card"><div class="ov-card-title">Cars</div>'
+          + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">'
+          + cars.map(function (c) {
+              return '<div style="background:var(--card-high);border:1px solid var(--edge);border-radius:10px;padding:8px;">'
+                + '<img src="' + BTG.esc(c.url) + '" alt="' + BTG.esc(teamKey) + ' car ' + c.seat + '" style="width:100%;height:auto;display:block;">'
+                + '<div class="muted" style="text-align:center;margin-top:6px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;">Car ' + c.seat + '</div>'
+                + '</div>';
+            }).join('')
+          + '</div></div>';
+      })();
 }
 
 /* ---------- contracts ---------- */
@@ -2745,8 +2849,8 @@ async function refreshDriverMinSums() {
   try {
     const data = await callGateway('driverMinPays', { username: CURRENT_USER.username, password: CURRENT_USER.password });
     if (data.ok && data.minimums) {
-      const parts = data.minimums.filter(function (m) { return m.minPay > 0; }).map(function (m) { return '<b>' + BTG.esc(m.series) + '</b> ' + fmtMoney(m.minPay); });
-      resEl.innerHTML = parts.length ? 'Your minimum salary (Driving): ' + parts.join(' · ') : '';
+      const parts = data.minimums.filter(function (m) { return m.minPay > 0; }).map(function (m) { return '<b>' + BTG.esc(m.series) + '</b>'; });
+      resEl.innerHTML = parts.length ? 'Minimum salary applies in: ' + parts.join(' · ') : '';
     }
   } catch (e) { resEl.textContent = ''; }
 }
@@ -2769,7 +2873,7 @@ function refreshMinPayFor(teamId, driverId, roleId, resultId) {
         username: CURRENT_USER.username, password: CURRENT_USER.password,
         team: teamKey, driver: driverName, role: roleVal
       });
-      resEl.textContent = (data.ok && data.minPay > 0) ? 'Minimum offerable salary: ' + fmtMoney(data.minPay) : '';
+      resEl.textContent = (data.ok && data.minPay > 0) ? 'An offer below the series minimum will be rejected.' : '';
     } catch (e) { resEl.textContent = ''; }
   }, 250);
 }
@@ -2791,7 +2895,7 @@ function refreshTpQuickOfferMinPay() {
         username: CURRENT_USER.username, password: CURRENT_USER.password,
         team: team, driver: driver, role: role
       });
-      resultEl.textContent = (data.ok && data.minPay > 0) ? 'Minimum offerable salary for ' + role + ': ' + fmtMoney(data.minPay) : '';
+      resultEl.textContent = (data.ok && data.minPay > 0) ? 'An offer below the ' + role + ' minimum will be rejected.' : '';
     } catch (e) { resultEl.textContent = ''; }
   }, 200);
 }
@@ -2804,7 +2908,7 @@ function contractBuyoutSlider(id, value) {
 
 function contractOfferDetails(o) {
   var effective = o.counter || o;
-  return (o.counter ? '<div class="offer-body"><b>Latest revision:</b> ' + fmtMoney(effective.salary) + ' / season; ' + BTG.esc(effective.from) + '–' + BTG.esc(effective.till) + '; ' + BTG.esc(effective.role) + '.</div>' : '')
+  return (o.counter ? '<div class="offer-body"><b>Latest revision:</b> ' + BTG.esc(contractSeasonLabel({ from: effective.from, till: effective.till })) + '; ' + BTG.esc(effective.from) + '–' + BTG.esc(effective.till) + '; ' + BTG.esc(effective.role) + '.</div>' : '')
     + '<div class="offer-body">Buyout clause: <b>' + Number(effective.buyoutMultiplier == null ? 2 : effective.buyoutMultiplier).toFixed(1) + '&times;</b> remaining contract value.'
     + (o.signableOn ? ' Earliest signature: <b>' + BTG.esc(o.signableOn) + '</b> (game date).' : '')
     + ((o.role === 'Driving' || (o.counter && o.counter.role === 'Driving')) ? ' Monthly leak chance: ' + Number(o.leakChance == null ? 5 : o.leakChance) + '% (' + Number(o.revisionCount || 0) + ' revisions).' : '')
@@ -2852,14 +2956,13 @@ function renderAdminContractOffers() {
       + '<span class="tag-pill ' + (offerClass === 'denied' ? 'denied' : offerClass === 'warn' ? 'warn' : '') + '">' + BTG.esc(status) + '</span>'
       + (o.modify ? '<span class="tag-pill warn">Contract change</span>' : '')
       + (o.offerKind === 'loan' ? '<span class="tag-pill">Loan · ' + BTG.esc(o.loanTeam) + '</span>' : '')
-      + '<span class="stamp">Offer #' + BTG.esc(o.row) + ' · ' + fmtMoney(o.salary) + ' · ' + BTG.esc(o.from || '—') + '–' + BTG.esc(o.till || '—') + (o.role ? ' · ' + BTG.esc(o.role) : '') + '</span></div>'
+      + '<span class="stamp">Offer #' + BTG.esc(o.row) + ' · ' + BTG.esc(contractSeasonLabel({ from: o.from, till: o.till })) + ' · ' + BTG.esc(o.from || '—') + '–' + BTG.esc(o.till || '—') + (o.role ? ' · ' + BTG.esc(o.role) : '') + '</span></div>'
       + '<div class="offer-body"><b>' + BTG.esc(closeSummary) + '</b>'
       + (dates.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;">' + dates.map(function (entry) { return '<span>' + BTG.esc(entry[0]) + ': ' + BTG.esc(entry[1]) + '</span>'; }).join('') + '</div>' : '')
       + (o.closeReason ? '<div style="margin-top:6px;">Close/signing note: ' + BTG.esc(contractActionError(o.closeReason)) + '</div>' : '')
       + '</div>'
       + (o.message ? '<div class="offer-body">' + BTG.esc(o.message) + '</div>' : '')
       + (o.promise ? '<div class="offer-body">Promise: seat in <b>' + BTG.esc(o.promise.series) + '</b>' + (o.promise.by ? ' by <b>' + BTG.esc(o.promise.by) + '</b>' : '') + '</div>' : '')
-      + (o.bonus > 0 ? '<div class="offer-body">Signing bonus: <b>' + fmtMoney(o.bonus) + '</b></div>' : '')
       + contractOfferDetails(o)
       + offerActionsHtml(o, 'admin')
       + '</div>';
@@ -2881,11 +2984,10 @@ function renderContracts() {
         + '<button class="action action-quiet action-compact" onclick="openContractExit(' + Number(c.row) + ')"><span>End contract</span></button></td>';
     }
     return '<tr><td class="strong">' + BTG.esc(c.driver) + '</td><td>' + BTG.esc(c.team) + '</td>'
-      + '<td>' + fmtMoney(c.salary) + '</td><td>' + BTG.esc(c.from || '—') + '–' + BTG.esc(c.till || '—') + '</td>'
+      + '<td><span class="tag-pill">' + BTG.esc(contractSeasonLabel(c)) + '</span></td>'
+      + '<td>' + BTG.esc(c.from || '—') + '–' + BTG.esc(c.till || '—') + '</td>'
       + '<td>' + BTG.esc(c.seat || '—') + '</td><td><span class="tag-pill">' + BTG.esc(seatCategoryLabel_(c.seat, c.team)) + '</span></td>'
       + '<td>' + (c.promise ? BTG.esc(c.promise.series + (c.promise.by ? ' by ' + c.promise.by : '')) : '—') + '</td>'
-      + '<td>' + (c.bonus > 0 ? fmtMoney(c.bonus) : '—') + '</td>'
-      + '<td>' + Number(c.buyoutMultiplier == null ? 2 : c.buyoutMultiplier).toFixed(1) + '&times;</td>'
       + actions + '</tr>';
   }).join('');
 
@@ -2899,10 +3001,9 @@ function renderContracts() {
     const offerClass = st === 'Rejected' ? 'denied' : (st === 'On Hold' ? 'warn' : '');
     offerHtml += '<div class="offer ' + offerClass + '">'
       + '<div class="offer-top"><span class="strong">' + BTG.esc(o.team) + ' → ' + BTG.esc(o.target) + '</span>' + (o.modify ? '<span class="tag-pill warn">Contract change</span>' : '') + (o.offerKind === 'loan' ? '<span class="tag-pill">Loan - ' + BTG.esc(o.loanTeam) + ' (' + (o.loanPercent || 0) + '% paid by them)</span>' : '')
-      + '<span class="stamp">' + fmtMoney(o.salary) + ' · ' + BTG.esc(o.from || '—') + '–' + BTG.esc(o.till || '—') + (o.role ? ' · ' + BTG.esc(o.role) : '') + '</span></div>'
+      + '<span class="stamp">' + BTG.esc(contractSeasonLabel({ from: o.from, till: o.till })) + ' · ' + BTG.esc(o.from || '—') + '–' + BTG.esc(o.till || '—') + (o.role ? ' · ' + BTG.esc(o.role) : '') + '</span></div>'
       + (o.message ? '<div class="offer-body">' + BTG.esc(o.message) + '</div>' : '')
       + (o.promise ? '<div class="offer-body">Promise: seat in <b>' + BTG.esc(o.promise.series) + '</b>' + (o.promise.by ? ' by <b>' + BTG.esc(o.promise.by) + '</b>' : '') + '</div>' : '')
-      + (o.bonus > 0 ? '<div class="offer-body">Signing bonus: <b>' + fmtMoney(o.bonus) + '</b></div>' : '')
       + contractOfferDetails(o)
       + offerActionsHtml(o, role)
       + '</div>';
@@ -2918,7 +3019,7 @@ function renderContracts() {
       + '<div id="admin-contract-offers-list"></div>'
     : (offerHtml || '<div class="muted">No pending offers.</div>');
   var html = '<div class="ov-card" style="margin-bottom:18px;"><div class="ov-card-title">Signed contracts</div>'
-    + (rows ? '<div class="contract-table-scroll"><table class="contract-table"><thead><tr><th>Driver</th><th>Team</th><th>Salary</th><th>Period</th><th>Seat</th><th>Role</th><th>Promise</th><th>Bonus</th><th>Buyout</th>' + actionsHead + '</tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="muted">No contracts.</div>')
+    + (rows ? '<div class="contract-table-scroll"><table class="contract-table"><thead><tr><th>Driver</th><th>Team</th><th>Season</th><th>Period</th><th>Seat</th><th>Role</th><th>Promise</th>' + actionsHead + '</tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="muted">No contracts.</div>')
     + '</div>'
     + '<div class="ov-card" style="margin-bottom:18px;"><div class="ov-card-title">' + (role === 'admin' ? 'All contract offers' : 'Pending offers') + '</div>'
     + pendingOffersHtml
@@ -3167,6 +3268,57 @@ function setFinancesPill() {
   else { pill.classList.add('hidden'); }
 }
 
+function facVisibleSubtabs() {
+  var role = CURRENT_USER && CURRENT_USER.role;
+  if (role === 'driver') return ['gtracing'];
+  if (role === 'tp') {
+    var teams = (DASH && DASH.tp && DASH.tp.teams) || [];
+    var series = teams.map(function (t) { return String(t.series || '').toUpperCase(); });
+    var out = [];
+    if (series.indexOf('F1') !== -1) out.push('f1');
+    if (series.indexOf('XGT') !== -1) out.push('xgt');
+    if (!out.length) out.push('gtracing');
+    out.push('gtracing');
+    return out;
+  }
+  return ['f1', 'xgt', 'gtracing'];
+}
+
+function setFacSubtab(id) {
+  var visible = facVisibleSubtabs();
+  if (visible.indexOf(id) < 0) id = visible[0];
+  FAC_SUBTAB = id;
+  document.querySelectorAll('.fac-subtab').forEach(function (b) {
+    var show = visible.indexOf(b.dataset.fac) >= 0;
+    b.classList.toggle('hidden', !show);
+    b.classList.toggle('active', b.dataset.fac === id);
+  });
+  ['gtracing', 'xgt', 'f1'].forEach(function (k) {
+    var el = document.getElementById('fac-' + k);
+    if (el) el.classList.toggle('hidden', k !== id);
+  });
+  if (window.BTG && BTG.GT3) {
+    BTG.GT3.unmount();
+    if (id === 'gtracing') {
+      BTG.GT3.mount(document.getElementById('facilities-root'), Object.assign({}, gt3MountOptions(), { mode: 'facilities' }));
+    }
+  }
+}
+
+function gt3MountOptions() {
+  var role = CURRENT_USER && CURRENT_USER.role;
+  if (role === 'driver') {
+    var name = (DASH && DASH.driver && DASH.driver.driver) || CURRENT_USER.driver_name || CURRENT_USER.username || '';
+    return { identityKind: 'driver', identityName: name, allowIdentitySwitch: false, compact: true };
+  }
+  if (role === 'tp') {
+    var name = (DASH && DASH.tp && DASH.tp.name) || CURRENT_USER.username || '';
+    var teamKeys = ((DASH && DASH.tp && DASH.tp.teams) || []).map(function (t) { return t.key; });
+    return { identityKind: 'tp', identityName: name, teamKeys: teamKeys, allowIdentitySwitch: false, compact: true };
+  }
+  return { allowIdentitySwitch: true, compact: true, isAdmin: true };
+}
+
 function renderRoleContent(role) {
   renderMailbox();
   if (role === 'driver') { renderDriverOverview(); renderSalary(DASH.salary, DASH.bank); renderContracts(); }
@@ -3261,6 +3413,7 @@ function onLoginSuccess(data) {
     chatRooms: data.chatRooms || [],
     importantSenders: data.importantSenders || [],
     scouting: data.scouting || null,
+    ratingSeries: data.ratingSeries || [],
     finances: data.finances || null,
     accounts: data.accounts || [],
     usernames: data.usernames || []
@@ -3309,6 +3462,7 @@ function onLoginSuccess(data) {
 document.getElementById('logout-btn').addEventListener('click', () => {
   if (CURRENT_USER && CURRENT_USER.token) { try { callGateway('logout', {}); } catch (e) {} }
   stopLive();
+  if (window.BTG && BTG.GT3) BTG.GT3.unmount();
   clearSession();
   CURRENT_USER = null; DRIVERS = []; TEAMS = []; SELECTED = null; PENDING = {}; DASH = null; MAIL_FILTER = null; TP_TEAM_SEL = null; PARTS_TEAM_SEL = null;
   const pc = document.getElementById('partorders-console');
@@ -3361,22 +3515,136 @@ async function refreshDashboard() {
 }
 
 document.getElementById('refresh-btn').addEventListener('click', () => { refreshDashboard(); });
+document.querySelectorAll('.fac-subtab').forEach(function (b) {
+  b.addEventListener('click', function () { setFacSubtab(b.dataset.fac); });
+});
 
 /* ---------- admin: driver dropdown + create driver + create login ---------- */
 
+function renderNewDriverRatingPreview() {
+  var seriesSel = document.getElementById('new-driver-series');
+  var offsetSel = document.getElementById('new-driver-offset');
+  var offsetOut = document.getElementById('new-driver-offset-value');
+  var preview = document.getElementById('new-driver-rating-preview');
+  if (!seriesSel || !offsetSel || !preview) return;
+  var profile = ((DASH && DASH.ratingSeries) || []).find(function (x) { return x.seriesId === seriesSel.value; });
+  if (!profile) {
+    offsetSel.disabled = true;
+    preview.textContent = 'No tiered-series driver ratings are available.';
+    return;
+  }
+  offsetSel.disabled = false;
+  var cap = Number(profile.maxOffset) || 5;
+  offsetSel.min = String(-cap); offsetSel.max = String(cap);
+  var offset = Math.max(-cap, Math.min(cap, Number(offsetSel.value) || 0));
+  offsetSel.value = String(offset);
+  if (offsetOut) offsetOut.textContent = (offset > 0 ? '+' : '') + offset;
+  var start = Math.max(0, Math.min(99, Math.round(Number(profile.baselineOvr) + offset)));
+  var target = Math.max(0, Math.min(99, Math.round(Number(profile.baselineTargetOvr) + offset)));
+  preview.textContent = profile.name + ' · Tier ' + profile.tier + ' · ' + profile.drivers + ' current drivers · live baseline OVR ' + profile.baselineOvr + ' · starting OVR ' + start + ' · target ' + target + ' · up to ±' + cap + ' OVR adjustment';
+}
+
+function populateStartingRatingControls() {
+  var seriesSel = document.getElementById('new-driver-series');
+  if (!seriesSel) return;
+  var profiles = (DASH && DASH.ratingSeries) || [];
+  var selected = seriesSel.value || 'F1';
+  seriesSel.innerHTML = profiles.map(function (p) {
+    return '<option value="' + BTG.esc(p.seriesId) + '">' + BTG.esc(p.name) + ' · Tier ' + BTG.esc(p.tier) + '</option>';
+  }).join('');
+  if (!profiles.length) {
+    seriesSel.innerHTML = '<option value="">No tiered series ratings</option>';
+    document.getElementById('create-driver-btn').disabled = true;
+    renderNewDriverRatingPreview();
+    return;
+  }
+  seriesSel.value = profiles.some(function (p) { return p.seriesId === selected; }) ? selected : profiles[0].seriesId;
+  document.getElementById('create-driver-btn').disabled = false;
+  renderNewDriverRatingPreview();
+}
+
+function adminDriverSeriesInfo(driver) {
+  var memberships = new Set();
+  var teams = (TEAMS && TEAMS.length) ? TEAMS : TEAM_LIST;
+  function seriesForTeam(key) {
+    var match = teams.find(function (t) {
+      return String(t.team || t.name || '').toLowerCase() === String(key || '').toLowerCase();
+    });
+    return match && match.series ? String(match.series).toUpperCase() : '';
+  }
+  var currentSeries = seriesForTeam(driver && driver.team);
+  if (currentSeries) memberships.add(currentSeries);
+  ((DASH && DASH.contracts) || []).forEach(function (contract) {
+    if (String(contract.driver || '').toLowerCase() !== String(driver && driver.driver || '').toLowerCase()) return;
+    var series = seriesForTeam(contract.team);
+    if (series) memberships.add(series);
+  });
+  // The scouting roster resolves a driver's racing series from results and
+  // driving contracts, which still works after the driver becomes a free agent.
+  var scoutingDriver = (((DASH && DASH.scouting) || {}).drivers || []).find(function (entry) {
+    return String(entry.name || '').toLowerCase() === String(driver && driver.driver || '').toLowerCase();
+  });
+  if (scoutingDriver && scoutingDriver.series) memberships.add(String(scoutingDriver.series).toUpperCase());
+
+  var teamValue = String(driver && driver.team || '').trim().toLowerCase();
+  var isFreeAgent = !teamValue || ['none', 'no team', 'free agent', 'free_agent'].includes(teamValue) || !currentSeries;
+  return { series: memberships, freeAgent: isFreeAgent };
+}
+
+function renderAdminDriverOptions() {
+  var driverSel = document.getElementById('driver-select');
+  var seriesSel = document.getElementById('driver-series-select');
+  if (!driverSel || !seriesSel) return;
+  var scope = String(seriesSel.value || 'all').toUpperCase();
+  var eligible = DRIVERS.map(function (driver, index) {
+    return { driver: driver, index: index, info: adminDriverSeriesInfo(driver) };
+  }).filter(function (entry) {
+    if (scope === 'ALL') return true;
+    if (scope === 'FREE AGENTS') return entry.info.freeAgent;
+    return entry.info.series.has(scope) || entry.info.freeAgent;
+  }).sort(function (a, b) { return String(a.driver.driver).localeCompare(String(b.driver.driver)); });
+
+  driverSel.innerHTML = '<option value="">— choose a driver —</option>' + eligible.map(function (entry) {
+    var label = entry.driver.driver + (entry.info.freeAgent ? ' · Free agent' : '');
+    return '<option value="' + entry.index + '">' + BTG.esc(label) + '</option>';
+  }).join('');
+
+  var selectedIndex = SELECTED ? DRIVERS.indexOf(SELECTED) : -1;
+  var selectedIsEligible = eligible.some(function (entry) { return entry.index === selectedIndex; });
+  if (selectedIsEligible) {
+    driverSel.value = String(selectedIndex);
+  } else if (eligible.length && SELECTED) {
+    driverSel.value = String(eligible[0].index);
+    selectDriverByIndex(eligible[0].index);
+  } else {
+    driverSel.value = '';
+    driverSel.dispatchEvent(new Event('change'));
+  }
+}
+
 function populateAdminDropdowns() {
   const driverSel = document.getElementById('driver-select');
+  const seriesSel = document.getElementById('driver-series-select');
   const loginSel = document.getElementById('login-driver-select');
+  var priorSeries = seriesSel ? seriesSel.value : 'all';
+  if (seriesSel) {
+    var seriesList = Array.from(new Set(((TEAMS && TEAMS.length) ? TEAMS : TEAM_LIST).map(function (team) {
+      return String(team.series || '').toUpperCase();
+    }).filter(Boolean))).sort();
+    seriesSel.innerHTML = '<option value="all">All drivers</option>'
+      + seriesList.map(function (series) { return '<option value="' + BTG.esc(series) + '">' + BTG.esc(series) + '</option>'; }).join('')
+      + '<option value="free agents">Free agents</option>';
+    seriesSel.value = Array.from(seriesSel.options).some(function (option) { return option.value.toLowerCase() === priorSeries.toLowerCase(); }) ? priorSeries : 'all';
+  }
   driverSel.innerHTML = '<option value="">— choose a driver —</option>';
   loginSel.innerHTML = '<option value="">— choose a person —</option>';
 
   var driverOpts = '';
   var tpOpts = '';
   DRIVERS.forEach((d, i) => {
-    const opt1 = document.createElement('option'); opt1.value = i; opt1.textContent = d.driver;
-    driverSel.appendChild(opt1);
     if (!d.hasAccount) driverOpts += '<option value="' + BTG.esc(d.driver) + '">' + BTG.esc(d.driver) + '</option>';
   });
+  renderAdminDriverOptions();
   ((DASH && DASH.teamPrincipals) || []).forEach(function (t) {
     if (!t.hasAccount) tpOpts += '<option value="' + BTG.esc(t.name) + '">' + BTG.esc(t.name) + '</option>';
   });
@@ -3385,6 +3653,7 @@ function populateAdminDropdowns() {
   var resetSel = document.getElementById('reset-user-select');
   if (resetSel) renderResetUserSelect('');
 
+  populateStartingRatingControls();
   populateNationDropdown();
   populateTpTeamPicker();
   populateLoanPicker();
@@ -3392,6 +3661,13 @@ function populateAdminDropdowns() {
   populateNumberTool();
   populateMoveDriverTool();
 }
+
+document.getElementById('driver-series-select').addEventListener('change', renderAdminDriverOptions);
+document.getElementById('new-driver-series').addEventListener('change', function () {
+  document.getElementById('new-driver-offset').value = '0';
+  renderNewDriverRatingPreview();
+});
+document.getElementById('new-driver-offset').addEventListener('input', renderNewDriverRatingPreview);
 
 /* ── admin: reset-password user picker (drivers grouped per series + search) ── */
 const RESET_SERIES_ORDER = ['F1', 'F2', 'XGT'];
@@ -4783,23 +5059,19 @@ document.getElementById('create-driver-btn').addEventListener('click', async () 
 
   btn.disabled = true;
   try {
-    const preset = document.getElementById('new-driver-preset').value;
-    if (preset !== 'standard') {
-      const support = await callGateway('adminDriverPresetSupport', {});
-      if (!support.ok || !Array.isArray(support.presets) || !support.presets.includes(preset)) {
-        showResult(resultEl, false, 'This server does not support the selected preset yet. No driver was created.');
-        return;
-      }
-    }
+    const seriesId = document.getElementById('new-driver-series').value;
+    const ovrOffset = Number(document.getElementById('new-driver-offset').value) || 0;
     const data = await callGateway('adminCreateDriver', {
       username: CURRENT_USER.username, password: CURRENT_USER.password,
-      driverName: name, nation: nation, preset: preset
+      driverName: name, nation: nation, seriesId: seriesId, ovrOffset: ovrOffset
     });
     if (data.ok) {
       if (data.driver) { data.driver.hasAccount = false; DRIVERS.push(data.driver); }
       populateAdminDropdowns();
-      showResult(resultEl, true, '✓ ' + name + ' created.' + (preset !== 'standard' && data.presetApplied !== preset ? ' The server did not confirm the selected preset; check the driver ratings.' : ''));
+      showResult(resultEl, true, '✓ ' + name + ' created at OVR ' + data.startingOvr + ' (target ' + data.targetOvr + '), based on ' + data.startingSeries + '.');
       ['new-driver-name','new-driver-nation'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('new-driver-offset').value = '0';
+      renderNewDriverRatingPreview();
       document.getElementById('nation-preview').innerHTML = '';
     } else {
       showResult(resultEl, false, '✗ ' + data.error);
@@ -5060,10 +5332,11 @@ function selectDriverByIndex(idx) {
 function renderDriver() {
   var isPerkAdmin=CURRENT_USER&&CURRENT_USER.role==='admin';
   var isPerkOwner=CURRENT_USER&&CURRENT_USER.role==='driver'&&FEATURE_FLAGS.driver_perks;
-  var perkSection=document.getElementById('perk-section'); if(perkSection) perkSection.classList.toggle('hidden',!(isPerkOwner||isPerkAdmin));
+  var perksEnabled=!!FEATURE_FLAGS.driver_perks;
+  var perkSection=document.getElementById('perk-section'); if(perkSection) perkSection.classList.toggle('hidden',!perksEnabled||!(isPerkOwner||isPerkAdmin));
   var perkTitle=document.querySelector('#perk-section h2'); if(perkTitle) perkTitle.textContent=isPerkAdmin?'Assigned driver perk':'Choose your perk';
   var perkSelect=document.getElementById('driver-perk-select'); if(perkSelect) perkSelect.value=(isPerkAdmin?(SELECTED&&SELECTED.driverPerk):(DASH&&DASH.driverPerk))||'';
-  var perkSave=document.getElementById('driver-perk-save'); if(perkSave) perkSave.classList.toggle('hidden',!(isPerkAdmin||isPerkOwner));
+  var perkSave=document.getElementById('driver-perk-save'); if(perkSave) perkSave.classList.toggle('hidden',!perksEnabled||!(isPerkAdmin||isPerkOwner));
   // Driver hero – show name + OVR, flag image, nation code
   document.getElementById('driver-hero-name').textContent = SELECTED.driver;
   document.getElementById('driver-hero-ovr').textContent = SELECTED.ovr.toFixed(1);
@@ -5758,6 +6031,28 @@ function onMailSearch(el) {
   }
 }
 
+function mailTeamKeyNorm(v) {
+  return String(v || '').toLowerCase()
+    .replace(/^(f1|f2|xgt|gpp2|gt1)\s+/, '')
+    .replace(/[^a-z0-9]+/g, '');
+}
+
+function decideGt3PermissionMail(requestId, decision) {
+  if (!window.BTG || !BTG.GT3 || !BTG.GT3.decidePermissionMail) return;
+  var role = CURRENT_USER && CURRENT_USER.role;
+  var kind = role === 'tp' || role === 'admin' ? 'tp' : 'driver';
+  var name = role === 'tp'
+    ? ((DASH && DASH.tp && DASH.tp.name) || (CURRENT_USER && CURRENT_USER.username) || '')
+    : role === 'admin'
+      ? 'BTG Officials'
+      : ((DASH && DASH.driver && DASH.driver.driver) || (CURRENT_USER && CURRENT_USER.driver_name) || '');
+  var teams = role === 'tp' ? ((DASH && DASH.tp && DASH.tp.teams) || []).map(function (t) { return t.key; }) : [];
+  BTG.GT3.decidePermissionMail(requestId, decision, { kind: kind, name: name, teams: teams })
+    .then(function () { renderMailbox(); })
+    .catch(function (e) { alert('Could not update permission: ' + (e && e.message ? e.message : e)); });
+}
+window.decideGt3PermissionMail = decideGt3PermissionMail;
+
 function renderMailbox() {
   const root = document.getElementById('mailbox-offers');
   const mailEl = document.getElementById('mailbox-mail');
@@ -5814,14 +6109,56 @@ function renderMailbox() {
       kind: kind || 'mail', row: m.row, from: m.from || '?', to: m.to || '?',
       read: !!m.read,
       subject: ((m.message || '').split('\n')[0] || '(no subject)').slice(0, 64),
-      body: m.message || '', status: ''
+      body: m.message || '', status: '', tags: []
     };
   }
-  const mailItems = mail.filter(isForMe).map(function (m) { return toMailItem(m, 'mail'); });
+  var gt3Perms = [];
+  try {
+    if (window.BTG && BTG.GT3 && BTG.GT3.mailItemsFor) {
+      var gt3Teams = role === 'tp' ? (tpTeams() || []).map(function (t) { return t.key; }) : [];
+      gt3Perms = BTG.GT3.mailItemsFor({
+        role: role, name: myName, mailboxName: myName,
+        teams: gt3Teams,
+        allTeams: role === 'tp' && gt3Teams.length === 0
+      });
+      if (gt3Perms.length) window._gt3MailLoaded = true;
+      if (!gt3Perms.length && BTG.GT3.ensureLoaded && !window._gt3MailLoading && !window._gt3MailLoaded) {
+        window._gt3MailLoading = true;
+        BTG.GT3.ensureLoaded().then(function () { window._gt3MailLoading = false; window._gt3MailLoaded = true; renderMailbox(); }).catch(function () { window._gt3MailLoading = false; window._gt3MailLoaded = true; });
+      }
+    }
+  } catch (e) {}
+  const mailItems = mail.filter(isForMe).map(function (m) { return toMailItem(m, 'mail'); }).concat(gt3Perms);
   const sentItems = mail.filter(isFromMe).map(function (m) { return toMailItem(m, 'sent'); });
   mailItems.sort(function (a, b) { return (b.row || 0) - (a.row || 0); });
   sentItems.sort(function (a, b) { return (b.row || 0) - (a.row || 0); });
   offerItems.sort(function (a, b) { return (b.row || 0) - (a.row || 0); });
+
+  var teamMailNames = [];
+  if (role === 'tp' || role === 'driver') {
+    var yr = Number(CURRENT_YEAR || 2024);
+    var allContracts = (DASH.contracts || []).filter(function (c) {
+      var from = c.from == null ? '' : String(c.from);
+      var till = c.till == null ? '' : String(c.till);
+      return (!from || Number(from) <= yr) && (!till || Number(till) >= yr);
+    });
+    var teamKeys = role === 'tp'
+      ? (tpTeams() || []).map(function (t) { return t.key; })
+      : allContracts.filter(function (c) { return c.driver === myName; }).map(function (c) { return c.team; });
+    teamMailNames = allContracts.filter(function (c) {
+      return teamKeys.some(function (t) { return mailTeamKeyNorm(t) === mailTeamKeyNorm(c.team); });
+    }).map(function (c) { return c.driver; });
+  }
+  function addMailTags(it) {
+    it.tags = it.tags || [];
+    var txt = ((it.subject || '') + ' ' + (it.body || '')).toLowerCase();
+    if (role === 'tp' && teamMailNames.indexOf(it.from) !== -1) it.tags.push('Team Mail');
+    if (it.kind === 'offer' || /\b(contract|offer|salary|seat|buyout|terms)\b/.test(txt)) it.tags.push('Contract talks');
+    if ((it.kind === 'offer' && (it.open || it.status === 'On Hold' || it.status === 'Parent Approval' || it.status === 'Agreed')) || (it.kind === 'gt3permission' && it.status === 'pending')) it.tags.push('Pending');
+    it.tags = it.tags.filter(function (x, i) { return it.tags.indexOf(x) === i; });
+  }
+  mailItems.forEach(addMailTags);
+  offerItems.forEach(addMailTags);
 
   const folders = [
     { id: 'offers', label: 'Offers', count: offerItems.filter(function (o) { return o.open; }).length },
@@ -5842,6 +6179,7 @@ function renderMailbox() {
   const items = folderItems.filter(function (it) {
     if (MAIL_SENDER_FILTER && it.party !== MAIL_SENDER_FILTER) return false;
     if (MAIL_IMPORTANT_ONLY && !it.important) return false;
+    if (MAIL_TAG_FILTER && (it.tags || []).indexOf(MAIL_TAG_FILTER) === -1) return false;
     if (MAIL_SEARCH) {
       var q = MAIL_SEARCH.toLowerCase();
       if ((it.from || '').toLowerCase().indexOf(q) === -1
@@ -5908,6 +6246,9 @@ function renderMailbox() {
     + '<input type="search" id="mail-search" placeholder="Search sender or message…" value="' + BTG.esc(MAIL_SEARCH) + '" oninput="onMailSearch(this)">'
     + '<label class="mail-important-only"><input type="checkbox" ' + (MAIL_IMPORTANT_ONLY ? 'checked ' : '') + 'onchange="MAIL_IMPORTANT_ONLY=this.checked;renderMailbox()"> ★ only</label>'
     + '</div>'
+    + '<div class="mail-tagbar">' + [['', 'All'], ['Team Mail', 'Team Mail'], ['Contract talks', 'Contract talks'], ['Pending', 'Pending']].map(function (t) {
+        return '<button type="button" class="mail-tagbtn' + (MAIL_TAG_FILTER === t[0] ? ' active' : '') + '" onclick="MAIL_TAG_FILTER=\'' + t[0] + '\';renderMailbox();">' + t[1] + '</button>';
+      }).join('') + '</div>'
     + '<div class="mail-list-head">' + (MAIL_FOLDER === 'mail' ? 'Mail' : MAIL_FOLDER === 'sent' ? 'Sent' : 'Contract offers') + '</div>';
   if (!items.length) html += '<div class="mail-empty">' + (MAIL_FOLDER === 'mail' ? 'No mail.' : MAIL_FOLDER === 'sent' ? 'Nothing sent.' : 'No contract offers.') + '</div>';
   items.forEach(function (it, i) {
@@ -5916,6 +6257,7 @@ function renderMailbox() {
       + '<div class="mail-row-top"><span class="mail-sender">' + (it.important ? '<span class="mail-star">★</span>' : '') + (isUnread ? '<span class="unread-dot"></span>' : '') + BTG.esc(it.from) + (it.kind === 'offer' ? ' → ' + BTG.esc(it.to) : '') + '</span>'
       + (it.status ? '<span class="mail-date">' + BTG.esc(it.status) + '</span>' : '') + '</div>'
       + '<div class="mail-subj">' + BTG.esc(it.subject) + '</div>'
+      + ((it.tags || []).length ? '<div class="mail-tagrow">' + it.tags.map(function (t) { return '<span class="mail-tag-chip">' + BTG.esc(t) + '</span>'; }).join('') + '</div>' : '')
       + '<div class="mail-body">' + BTG.esc((it.body || '').slice(0, 80)) + '</div>'
       + '</div>';
   });
@@ -5926,11 +6268,17 @@ function renderMailbox() {
     html += '<div class="read-subj">' + BTG.esc(sel.subject) + '</div>'
       + '<div class="read-meta"><div class="read-avatar">' + BTG.esc((sel.from || '?').charAt(0)) + '</div>'
       + '<div><div style="font-weight:600;color:var(--copy)">' + BTG.esc(sel.from) + ' → ' + BTG.esc(sel.to) + '</div>'
-      + '<div style="font-size:12px;color:var(--copy-faint)">' + (sel.kind === 'offer' ? 'Contract offer' : 'Message') + '</div></div></div>'
+      + '<div style="font-size:12px;color:var(--copy-faint)">' + (sel.kind === 'offer' ? 'Contract offer' : sel.kind === 'gt3permission' ? 'GT3 permission request' : 'Message') + '</div></div></div>'
+      + ((sel.tags || []).length ? '<div class="read-tags">' + sel.tags.map(function (t) { return '<span class="mail-tag-chip">' + BTG.esc(t) + '</span>'; }).join('') + '</div>' : '')
       + '<div class="read-body">' + BTG.esc(sel.body) + '</div>';
     if (sel.kind === 'offer') {
       var selOffer = offerByRow(sel.row);
       html += offerActionsHtml(selOffer || offers[sel.idx], role);
+    } else if (sel.kind === 'gt3permission') {
+      html += '<div class="read-actions">' + (sel.status === 'pending' && (role === 'tp' || role === 'admin')
+        ? '<button class="action action-lead action-compact" onclick="decideGt3PermissionMail(\'' + BTG.esc(sel.requestId) + '\',\'approve\')"><span>Approve GT3 entry</span></button>'
+          + '<button class="action action-quiet action-compact" onclick="decideGt3PermissionMail(\'' + BTG.esc(sel.requestId) + '\',\'deny\')"><span>Deny</span></button>'
+        : '<span class="tag-pill">' + BTG.esc(sel.status) + '</span>') + '</div>';
     } else if (sel.kind === 'mail' || sel.kind === 'sent') {
       var replyTo = sel.kind === 'mail' ? sel.from : sel.to;
       var canBlock = sel.kind === 'mail' && role !== 'admin' && sel.from && sel.from !== 'BTG Officials';
@@ -7781,6 +8129,7 @@ function stopLive() {
 
 function showLoginGate() {
   stopLive();
+  if (window.BTG && BTG.GT3) BTG.GT3.unmount();
   clearSession();
   CURRENT_USER = null; DRIVERS = []; TEAMS = []; SELECTED = null; PENDING = {}; DASH = null; MAIL_FILTER = null; TP_TEAM_SEL = null; PARTS_TEAM_SEL = null;
   const pc = document.getElementById('partorders-console');
@@ -7837,10 +8186,10 @@ function showLoginGate() {
 })();
 tryAutoLogin();
 </script>
-<script src="js/driver-numbers.js?v=20261117-yearly-style-6"></script>
+<script src="js/driver-numbers.js?v=20261208-xgt-numbers-1"></script>
 <script src="js/lineup-data.js"></script>
-<script src="js/lineup-admin.js?v=20261117-studio"></script>
-<script src="js/radio-card.js?v=shared-radio-1"></script>
-<script src="js/dashboard-radio.js?v=race-presets-3"></script>
+<script src="js/lineup-admin.js?v=20261208-xgt-numbers-1"></script>
+<script src="js/radio-card.js?v=radio-censor-2"></script>
+<script src="js/dashboard-radio.js?v=optional-radio-archive-censor-1"></script>
 </body>
 </html>

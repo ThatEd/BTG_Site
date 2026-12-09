@@ -75,6 +75,11 @@
     if (v >= 5) return 4; return 2;
   }
   function gbar(label, val, color, grade) {
+    if (val == null || isNaN(Number(val))) {
+      return '<div class="dp-grade__row"><span class="dp-grade__label">' + label + '</span>'
+        + '<div class="dp-grade__bar"></div>'
+        + '<span class="dp-grade__val" style="color:#71717a">&mdash;</span></div>';
+    }
     var g = grade || gradeOf(val);
     return '<div class="dp-grade__row"><span class="dp-grade__label">' + label + '</span>'
       + '<div class="dp-grade__bar"><div class="dp-grade__fill" style="width:' + Math.max(0, Math.min(100, val)) + '%;background:' + color + '"></div></div>'
@@ -225,13 +230,14 @@
   function computeSeasonPerformance(d,ss,allDrivers){
     var perf=rawSeasonPerformance(d,ss,allDrivers);
     var field=(allDrivers||[]).filter(function(x){return x.series===d.series&&Number(x.seasonStats&&x.seasonStats.races)>0;});
-    if(!field.length||!Number(ss&&ss.races))return perf;
+    if(!field.length||!Number(ss&&ss.races)||perf.overallScore==null)return perf;
     function ceiling(stats){var rows=stats.results||[],dsq=rows.filter(function(r){return /\b(?:dsq|dq|disq)\b|disqualif|excluded/i.test(String(r.status||''))||r.dsq===true||r.disqualified===true;}).length;return 20*Math.max(0,1-dsq/Math.max(Number(stats.races)||rows.length,dsq||1));}
-    var values=field.map(function(x){return {score:rawSeasonPerformance(x,x.seasonStats,allDrivers).overallScore,cap:ceiling(x.seasonStats)};});
+    var values=field.map(function(x){return {score:rawSeasonPerformance(x,x.seasonStats,allDrivers).overallScore,cap:ceiling(x.seasonStats)};}).filter(function(x){return x.score!=null;});
+    if(!values.length)return perf;
     var target=Math.min(13*values.length,values.reduce(function(sum,x){return sum+x.cap;},0));
     var low=-20,high=20;
     for(var i=0;i<40;i++){var offset=(low+high)/2,sum=values.reduce(function(total,x){return total+Math.max(0,Math.min(x.cap,x.score+offset));},0);if(sum<target)low=offset;else high=offset;}
-    perf.overallScore=Math.max(0,Math.min(ceiling(ss),perf.overallScore+(low+high)/2));
+    perf.overallScore=Math.round(Math.max(0,Math.min(ceiling(ss),perf.overallScore+(low+high)/2)));
     return perf;
   }
 
@@ -291,7 +297,7 @@
     });
     function fieldPct(val, arr, lowerIsBetter) {
       // Percentile of the field: 100 = best in the series grid.
-      if (val == null || isNaN(val)) return 50;
+      if (val == null || isNaN(val)) return null;
       var beat = 0, tie = 0, total = 0;
       for (var vi = 0; vi < arr.length; vi++) {
         var x = arr[vi];
@@ -300,16 +306,20 @@
         if (x === val) tie++;
         else if (lowerIsBetter ? x > val : x < val) beat++;
       }
-      return total ? clamp100(((beat + tie * 0.5) / total) * 100) : 50;
+      return total ? clamp100(((beat + tie * 0.5) / total) * 100) : null;
     }
 
     // Pace: 30% quali lap + 70% average lap — lap pace percentile of the grid.
+    // With no lap/qualifying/grid data the component is null, not a fake 50.
     var qPct = fieldPct(ss.qualiMedianMs != null ? Number(ss.qualiMedianMs) : null, gridVals.quali, true);
     var lPct = fieldPct(ss.paceMedianMs != null ? Number(ss.paceMedianMs) : null, gridVals.pace, true);
     var gPct = fieldPct(parseFloat(ss.avgGrid), gridVals.grid, true);
-    if (!gridVals.quali.length) qPct = gPct;
-    if (!gridVals.pace.length) lPct = gPct;
-    var pace = clamp100(qPct * 0.3 + lPct * 0.7);
+    if (qPct == null) qPct = gPct;
+    if (lPct == null) lPct = gPct;
+    var pace = null;
+    if (qPct != null && lPct != null) pace = clamp100(qPct * 0.3 + lPct * 0.7);
+    else if (qPct != null) pace = qPct;
+    else if (lPct != null) pace = lPct;
 
     // Qualifying: where the driver starts vs the whole grid.
     var qualifying = gPct;
@@ -336,23 +346,32 @@
       la.defPerR = laD / laCnt;
       la.fqPerR = laFQ / laCnt;
     }
-    var succO = 0, failO = 0, succD = 0, failD = 0, finishQ = 0, raceCnt = results.length || 1;
-    results.forEach(function (r) {
-      succO += numOr(r.overtakes) + numOr(r.successful_overtakes);
-      failO += numOr(r.failedOvertakes) + numOr(r.failed_overtakes);
-      succD += numOr(r.defends) + numOr(r.successful_defends);
-      failD += numOr(r.failedDefends) + numOr(r.failed_defends);
-      var pp = Number(r.pos) || 20;
-      finishQ += Math.max(0, 21 - pp);
-    });
-    var ovtRate = (succO + failO) > 0 ? succO / (succO + failO) : 0;
-    var defRate = (succD + failD) > 0 ? succD / (succD + failD) : 0.5;
-    var ovtScore = la.ovtPct > 0 ? Math.min(25, (ovtRate / la.ovtPct) * 12.5) : 12.5;
-    var defScore = la.defPct > 0 ? Math.min(25, (defRate / la.defPct) * 12.5) : 12.5;
-    var ovtVolScore = la.ovtPerR > 0 ? Math.min(15, ((succO / raceCnt) / la.ovtPerR) * 7.5) : 7.5;
-    var defVolScore = la.defPerR > 0 ? Math.min(10, ((succD / raceCnt) / la.defPerR) * 5) : 5;
-    var fqScore = la.fqPerR > 0 ? Math.min(40, ((finishQ / raceCnt) / la.fqPerR) * 20) : 20;
-    var racecraft = clamp100(ovtScore + defScore + ovtVolScore + defVolScore + fqScore);
+    var racecraft = null;
+    if (results.length > 0) {
+      var succO = 0, failO = 0, succD = 0, failD = 0, finishQ = 0, raceCnt = results.length;
+      results.forEach(function (r) {
+        succO += numOr(r.overtakes) + numOr(r.successful_overtakes);
+        failO += numOr(r.failedOvertakes) + numOr(r.failed_overtakes);
+        succD += numOr(r.defends) + numOr(r.successful_defends);
+        failD += numOr(r.failedDefends) + numOr(r.failed_defends);
+        var pp = Number(r.pos) || 20;
+        finishQ += Math.max(0, 21 - pp);
+      });
+      if ((laO + laFO + laD + laFD) === 0) {
+        // Results exist but the feed carries no overtake/defend counts. Score
+        // racecraft on finish quality alone instead of inventing zeros.
+        racecraft = clamp100((finishQ / raceCnt) / 20 * 100);
+      } else {
+        var ovtRate = (succO + failO) > 0 ? succO / (succO + failO) : 0;
+        var defRate = (succD + failD) > 0 ? succD / (succD + failD) : 0.5;
+        var ovtScore = la.ovtPct > 0 ? Math.min(25, (ovtRate / la.ovtPct) * 12.5) : 12.5;
+        var defScore = la.defPct > 0 ? Math.min(25, (defRate / la.defPct) * 12.5) : 12.5;
+        var ovtVolScore = la.ovtPerR > 0 ? Math.min(15, ((succO / raceCnt) / la.ovtPerR) * 7.5) : 7.5;
+        var defVolScore = la.defPerR > 0 ? Math.min(10, ((succD / raceCnt) / la.defPerR) * 5) : 5;
+        var fqScore = la.fqPerR > 0 ? Math.min(40, ((finishQ / raceCnt) / la.fqPerR) * 20) : 20;
+        racecraft = clamp100(ovtScore + defScore + ovtVolScore + defVolScore + fqScore);
+      }
+    }
 
     // Reliability: finish vs car's expected finish + podium bonus.
     // Reliability: whole-grid relative — finish rate (no DNF) blended with
@@ -362,9 +381,10 @@
       var racesN = Number(ss.races) || 0;
       if (racesN > 0) {
         var myRate = (racesN - (Number(ss.dnfs) || 0)) / racesN;
-        reliability = clamp100(fieldPct(myRate, gridVals.rate, false) * 0.6 + fieldPct(parseFloat(ss.avgFinish), gridVals.finish, true) * 0.4);
-      } else {
-        reliability = 50;
+        var ratePct = fieldPct(myRate, gridVals.rate, false);
+        var finPct = fieldPct(parseFloat(ss.avgFinish), gridVals.finish, true);
+        var relW = (ratePct != null ? 0.6 : 0) + (finPct != null ? 0.4 : 0);
+        if (relW > 0) reliability = clamp100(((ratePct != null ? ratePct * 0.6 : 0) + (finPct != null ? finPct * 0.4 : 0)) / relW);
       }
     }
 
@@ -400,24 +420,30 @@
     if (qualiPct != null) parts.push({ w: 0.2, v: qualiPct });
     if (lapPct != null) parts.push({ w: 0.2, v: lapPct });
     if (racePct != null) parts.push({ w: 0.6, v: racePct });
-    var teammate = 50;
+    var teammate = null;
     if (parts.length) {
       var wsum = 0, vsum = 0;
       parts.forEach(function (x) { wsum += x.w; vsum += x.w * x.v; });
       teammate = clamp100(vsum / wsum);
     }
 
-    var paceScore = bandScore(pace, 1), qualiScore = bandScore(qualifying, 2);
-    var raceScore = bandScore(racecraft, 3), teamScore = bandScore(teammate, 0);
-    var reliScore = bandScore(reliability, 4);
-    var overallScore = Math.round((paceScore + qualiScore + raceScore + teamScore + reliScore) / 5);
+    var paceScore = pace != null ? bandScore(pace, 1) : null;
+    var qualiScore = qualifying != null ? bandScore(qualifying, 2) : null;
+    var raceScore = racecraft != null ? bandScore(racecraft, 3) : null;
+    var teamScore = teammate != null ? bandScore(teammate, 0) : null;
+    var reliScore = reliability != null ? bandScore(reliability, 4) : null;
+    var scoreParts = [paceScore, qualiScore, raceScore, teamScore, reliScore].filter(function (v) { return v != null; });
+    var overallScore = scoreParts.length ? Math.round(scoreParts.reduce(function (a, b) { return a + b; }, 0) / scoreParts.length) : null;
     // Invalid race classifications cannot earn a strong season grade through qualifying alone.
     var dsqs=results.filter(function(r){return /\b(?:dsq|dq|disq)\b|disqualif|excluded/i.test(String(r.status||''))||r.dsq===true||r.disqualified===true;}).length;
     if(dsqs){
       var eligible=Math.max(0,1-dsqs/Math.max(Number(ss.races)||results.length,dsqs));
-      reliability=clamp100(reliability*eligible);reliScore=Math.round(reliScore*eligible);
-      raceScore=Math.round(raceScore*eligible);teamScore=Math.round(teamScore*eligible);
-      overallScore=Math.round((paceScore+qualiScore+raceScore+teamScore+reliScore)/5*eligible);
+      if(reliability!=null)reliability=clamp100(reliability*eligible);
+      if(reliScore!=null)reliScore=Math.round(reliScore*eligible);
+      if(raceScore!=null)raceScore=Math.round(raceScore*eligible);
+      if(teamScore!=null)teamScore=Math.round(teamScore*eligible);
+      var dsqParts=[paceScore,qualiScore,raceScore,teamScore,reliScore].filter(function(v){return v!=null;});
+      if(dsqParts.length)overallScore=Math.round(dsqParts.reduce(function(a,b){return a+b;},0)/dsqParts.length*eligible);
     }
 
     return {
@@ -547,7 +573,7 @@
       var season = (ctx && ctx.season) != null ? ctx.season : null;
       var acadName = d.academy && BTG.Roster && BTG.Roster.teamName
         ? (BTG.Roster.teamName(d.academy) || d.academy) : d.academy;
-      var affiliation=BTG.DBCache&&BTG.DBCache.profileTeam?BTG.DBCache.profileTeam(d.fullName||d.name,season):undefined;
+      var affiliation=BTG.DBCache&&BTG.DBCache.profileTeam?BTG.DBCache.profileTeam(d.fullName||d.name,season,d.series||series):undefined;
       var profileTeam=affiliation===undefined?d.team:affiliation;
       var color = dbTeamRgb(profileTeam) || '110,110,118';
       var rgbSpaced = color.replace(/\s*,\s*/g, ' ');
@@ -555,7 +581,7 @@
 
       var ss = d.seasonStats || {};
       var perf = computeSeasonPerformance(d, ss, allDrivers);
-      var overallGrade = ratingGrade(perf.overallScore);
+      var overallGrade = perf.overallScore != null ? ratingGrade(perf.overallScore) : null;
       var nameParts = (d.fullName || d.name).split(' ');
       var rating = opts.showRating !== false ? careerRating(d, perf.overallScore) : null;
 
@@ -590,31 +616,34 @@
           + '<div class="dp-rating__meta">whole-career · series-weighted</div></div></div></div>';
       }
 
-      var tenure = '—';
+      var tenure = '&mdash;';
       var firstSeasonWithTeam = (d.history || []).find(function (h) { return h.series === d.series && h.team && h.team === d.team; });
       if (firstSeasonWithTeam) tenure = 'since ' + BTG.esc(firstSeasonWithTeam.season);
       html += '<div class="dp-card"><div class="dp-card__title">Contract</div>'
         + '<div class="dp-contract">'
         + '<div class="dp-contract__row"><span class="dp-contract__label">Team Tenure</span><span class="dp-contract__val">' + tenure + '</span></div>'
-        + '<div class="dp-contract__row"><span class="dp-contract__label">Contract Until</span><span class="dp-contract__val">—</span></div>'
-        + '<div class="dp-contract__row"><span class="dp-contract__label">Status</span><span class="dp-contract__val">—</span></div>'
+        + '<div class="dp-contract__row"><span class="dp-contract__label">Contract Until</span><span class="dp-contract__val">&mdash;</span></div>'
+        + '<div class="dp-contract__row"><span class="dp-contract__label">Status</span><span class="dp-contract__val">&mdash;</span></div>'
         + '</div></div>';
 
       html += '<div class="dp-card"><div class="dp-card__title">Season Position</div>'
-        + '<div class="dp-pos"><span class="dp-pos__rank">' + (d.standings ? 'P' + BTG.esc(d.standings.pos) : '—') + '</span><span class="dp-pos__pts">' + (d.standings ? BTG.esc(d.standings.pts) + ' pts' : '—') + '</span></div></div>';
+        + '<div class="dp-pos"><span class="dp-pos__rank">' + (d.standings ? 'P' + BTG.esc(d.standings.pos) : '&mdash;') + '</span><span class="dp-pos__pts">' + (d.standings ? BTG.esc(d.standings.pts) + ' pts' : '&mdash;') + '</span></div></div>';
 
       if (season != null) {
         var ls = (d.history || []).find(function (h) { return h.series === d.series && h.season === season - 1; });
-        html += '<div class="dp-card"><div class="dp-card__title">Last Season · ' + (season - 1) + '</div>'
-          + '<div class="dp-prev">'
-          + '<div class="dp-prev__row"><span>Position</span><span>' + (ls && ls.pos && ls.pos !== '—' ? 'P' + ls.pos : '—') + '</span></div>'
-          + '<div class="dp-prev__row"><span>Points</span><span>' + (ls && ls.points != null ? ls.points : '—') + '</span></div>'
-          + '<div class="dp-prev__row"><span>Wins</span><span>' + (ls && ls.wins ? ls.wins : '—') + '</span></div>'
-          + '<div class="dp-prev__row"><span>Podiums</span><span>' + (ls && ls.podiums ? ls.podiums : '—') + '</span></div>'
-          + '<div class="dp-prev__row"><span>DNFs</span><span>' + (ls && ls.dnfs ? ls.dnfs : '—') + '</span></div>'
-          + '<div class="dp-prev__row"><span>Avg Finish</span><span>' + (ls && ls.avgFinish && ls.avgFinish !== '—' ? 'P' + ls.avgFinish : '—') + '</span></div>'
-          + '<div class="dp-prev__row"><span>Races</span><span>' + (ls && ls.races ? ls.races : '—') + '</span></div>'
-          + '</div></div>';
+        var lsHasData = ls && (Number(ls.races) > 0 || Number(ls.points) > 0 || (ls.pos && ls.pos !== '—' && ls.pos !== '-'));
+        if (lsHasData) {
+          html += '<div class="dp-card"><div class="dp-card__title">Last Season &middot; ' + (season - 1) + '</div>'
+            + '<div class="dp-prev">'
+            + '<div class="dp-prev__row"><span>Position</span><span>' + (ls.pos && ls.pos !== '—' ? 'P' + ls.pos : '&mdash;') + '</span></div>'
+            + '<div class="dp-prev__row"><span>Points</span><span>' + (ls.points != null ? ls.points : '&mdash;') + '</span></div>'
+            + '<div class="dp-prev__row"><span>Wins</span><span>' + (ls.wins ? ls.wins : '&mdash;') + '</span></div>'
+            + '<div class="dp-prev__row"><span>Podiums</span><span>' + (ls.podiums ? ls.podiums : '&mdash;') + '</span></div>'
+            + '<div class="dp-prev__row"><span>DNFs</span><span>' + (ls.dnfs ? ls.dnfs : '&mdash;') + '</span></div>'
+            + '<div class="dp-prev__row"><span>Avg Finish</span><span>' + (ls.avgFinish && ls.avgFinish !== '—' ? 'P' + ls.avgFinish : '&mdash;') + '</span></div>'
+            + '<div class="dp-prev__row"><span>Races</span><span>' + (ls.races ? ls.races : '&mdash;') + '</span></div>'
+            + '</div></div>';
+        }
       }
 
       html += renderFavCard(d);
@@ -630,7 +659,9 @@
         { label: 'Reliability', val: perf.reliability, color: '#ef4444', score: perf.reliScore }
       ];
       html += '<div class="dp-card"><div class="dp-card__title">Season Performance</div>'
-        + '<div class="dp-grade__overall ' + gradeCls(overallGrade) + '" style="color:' + gradeColor(overallGrade) + '">' + overallGrade + '</div>'
+        + (overallGrade
+            ? '<div class="dp-grade__overall ' + gradeCls(overallGrade) + '" style="color:' + gradeColor(overallGrade) + '">' + overallGrade + '</div>'
+            : '<div class="dp-grade__overall" style="color:#71717a">&mdash;</div><div class="dp-card__subtitle" style="margin-top:6px;">No race data for this season yet</div>')
         + '<div class="dp-grade__bars">'
         + perfBars.map(function (p) { return gbar(p.label, p.val, p.color, ratingGrade(p.score)); }).join('')
         + '</div></div>';
@@ -640,39 +671,39 @@
 
       html += '<div class="dp-card"><div class="dp-card__title">Season Stats</div>'
         + '<div class="dp-stats-grid">'
-        + statCell(ss.races || '—', 'Races') + statCell(ss.avgFinish || '—', 'Avg Finish') + statCell(ss.wins || '—', 'Wins') + statCell(ss.avgGrid || '—', 'Avg Grid')
-        + statCell(ss.podiums || '—', 'Podiums') + statCell(ss.poles || '—', 'Poles') + statCell(ss.dnfs || '—', 'DNFs') + statCell('—', 'Pole→Win')
+        + statCell(ss.races || '&mdash;', 'Races') + statCell(ss.avgFinish || '&mdash;', 'Avg Finish') + statCell(ss.wins || '&mdash;', 'Wins') + statCell(ss.avgGrid || '&mdash;', 'Avg Grid')
+        + statCell(ss.podiums || '&mdash;', 'Podiums') + statCell(ss.poles || '&mdash;', 'Poles') + statCell(ss.dnfs || '&mdash;', 'DNFs') + statCell('&mdash;', 'Pole→Win')
         + '</div>'
         + '<div style="margin-top:10px"><div class="dp-card__subtitle">Sprint Races</div>'
         + '<div class="dp-stats-grid" style="grid-template-columns:repeat(4,1fr)">'
-        + statCell(ss.sprints || '—', 'Sprints') + statCell(ss.sprintWins || '—', 'Wins') + statCell(ss.sprintPodiums || '—', 'Podiums') + statCell(ss.sprintPts || '—', 'Points')
+        + statCell(ss.sprints || '&mdash;', 'Sprints') + statCell(ss.sprintWins || '&mdash;', 'Wins') + statCell(ss.sprintPodiums || '&mdash;', 'Podiums') + statCell(ss.sprintPts || '&mdash;', 'Points')
         + '</div></div></div>';
 
       html += '</div>'; // center
 
       html += '<div class="dp-right">';
-      var h2hScore = (perf.teammate != null) ? Math.round(perf.teammate) + '%' : '—';
+      var h2hScore = (perf.teammate != null) ? Math.round(perf.teammate) + '%' : '&mdash;';
       var teamPts = 0;
       for (var ti = 0; ti < allDrivers.length; ti++) {
         var td = allDrivers[ti];
         if (td.series === d.series && td.team === d.team && td.standings) teamPts += Number(td.standings.pts) || 0;
       }
       var myPts = d.standings ? (Number(d.standings.pts) || 0) : 0;
-      var ptsShare = teamPts > 0 ? Math.round(myPts / teamPts * 100) + '%' : '—';
+      var ptsShare = teamPts > 0 ? Math.round(myPts / teamPts * 100) + '%' : '&mdash;';
       html += '<div class="dp-card"><div class="dp-card__title">Verdict</div>'
-        + '<div class="dp-verdict__label">' + (d.standings ? seasonVerdict(d, ss) : '—') + '</div>'
+        + '<div class="dp-verdict__label">' + (d.standings ? seasonVerdict(d, ss) : '&mdash;') + '</div>'
         + '<div class="dp-verdict__stats">'
         + '<div class="dp-verdict__stat"><span class="dp-verdict__val">' + h2hScore + '</span><span class="dp-verdict__lbl">H2H</span></div>'
         + '<div class="dp-verdict__stat"><span class="dp-verdict__val">' + ptsShare + '</span><span class="dp-verdict__lbl">Pts Share</span></div>'
         + '</div>'
-        + '<div class="dp-verdict__bullets">—</div></div>';
+        + '<div class="dp-verdict__bullets">&mdash;</div></div>';
 
       var cr = d.careerRecord || {};
       html += '<div class="dp-card"><div class="dp-card__title">Career Race Record</div>'
         + '<div class="dp-career-grid">'
-        + statCell(cr.starts || '—', 'Starts') + statCell(cr.wins || '—', 'Wins') + statCell(cr.podiums || '—', 'Podiums') + statCell(cr.points || '—', 'Points')
-        + statCell(cr.dnfs || '—', 'DNFs') + statCell(cr.bestFinish || '—', 'Best Finish') + statCell(cr.avgFinish || '—', 'Avg Finish') + statCell(cr.yrs || '—', 'Yrs in ' + BTG.esc(d.series || 'Series'))
-        + statCell(cr.yrsAtTeam || '—', 'Yrs at Team')
+        + statCell(cr.starts || '&mdash;', 'Starts') + statCell(cr.wins || '&mdash;', 'Wins') + statCell(cr.podiums || '&mdash;', 'Podiums') + statCell(cr.points || '&mdash;', 'Points')
+        + statCell(cr.dnfs || '&mdash;', 'DNFs') + statCell(cr.bestFinish || '&mdash;', 'Best Finish') + statCell(cr.avgFinish || '&mdash;', 'Avg Finish') + statCell(cr.yrs || '&mdash;', 'Yrs in ' + BTG.esc(d.series || 'Series'))
+        + statCell(cr.yrsAtTeam || '&mdash;', 'Yrs at Team')
         + '</div></div>';
 
       if (d.history && d.history.length) {
@@ -682,14 +713,17 @@
             var hcolor = dbTeamRgb(h.team) || '100,100,100';
             var label = h.team && h.team !== 'Privateer' ? h.team : (h.series || '');
             var logo = h.team && h.team !== 'Privateer' ? BTG.teamLogoImg(h.team, h.series, 14) : '';
+            // The live season's row must agree with the Season Performance card.
+            var hGrade = (Number(h.season) === Number(season) && h.series === d.series && perf.overallScore != null)
+              ? ratingGrade(perf.overallScore) : h.grade;
             return '<div class="dp-past-row"><span class="yr">' + BTG.esc(h.season) + '</span>'
-              + '<span class="st">' + BTG.esc(h.series || '—') + '</span>'
-              + '<span class="tm">' + logo + BTG.esc(label) + (h.role === 'Reserve' ? '<span class="sx">Reserve</span>' : '') + '</span>'
+              + '<span class="st" title="' + BTG.esc(h.series || '') + '">' + (BTG.seriesLogoImg ? BTG.seriesLogoImg(h.series, 14) : BTG.esc(h.series || '-')) + '</span>'
+              + '<span class="tm" title="' + BTG.esc(label) + (h.role ? ' · ' + BTG.esc(h.role) : '') + '">' + (logo || BTG.esc(label)) + '</span>'
               + '<span class="px">' + (h.pos && h.pos !== '—' ? 'P' + BTG.esc(h.pos) : '—') + '</span>'
               + '<span class="px">' + (h.wins ? BTG.esc(h.wins) : '—') + '</span>'
               + '<span class="px">' + (h.podiums ? BTG.esc(h.podiums) : '—') + '</span>'
               + '<span class="px">' + (h.points != null ? BTG.esc(h.points) : '—') + '</span>'
-              + '<span class="ps"' + (h.grade ? ' style="color:' + BTG.esc(gradeColor(h.grade)) + '"' : '') + '>' + BTG.esc(h.grade || '—') + '</span></div>';
+              + '<span class="ps"' + (hGrade ? ' style="color:' + BTG.esc(gradeColor(hGrade)) + '"' : '') + '>' + BTG.esc(hGrade || '-') + '</span></div>';
           }).join('') + '</div>';
       }
 

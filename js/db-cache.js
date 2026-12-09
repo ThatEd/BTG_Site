@@ -187,9 +187,13 @@
     if(rows.length)return rows.filter(function(c){return (c.contract_role?String(c.contract_role).toLowerCase()==='driving':Number(c.seat)>=1&&Number(c.seat)<=2)&&c.from_year!=null&&c.till_year!=null&&Number(c.from_year)<=year&&Number(c.till_year)>=year;}).map(function(c){return {name:canonicalDriverName(c.driver_name),team_id:c.team_id};});
     return (D&&D.contract_history||[]).filter(function(h){return h.entity_type==='driver'&&h.role==='Driving'&&(h.series||seriesOfTeam(h.team_id))===series&&h.from_year!=null&&h.till_year!=null&&Number(h.from_year)<=year&&Number(h.till_year)>=year;}).map(function(h){return {name:canonicalDriverName(h.entity_name),team_id:h.team_id};});
   }
-  function profileTeam(name,year){
-    var contracts=(D&&D.driver_cars||[]).filter(function(c){return nameKey(canonicalDriverName(c.driver_name))===nameKey(name)&&c.from_year!=null&&c.till_year!=null&&Number(c.from_year)<=year&&Number(c.till_year)>=year;});
-    if(!contracts.length)return undefined;
+  function profileTeam(name,year,series){
+    var all=(D&&D.driver_cars||[]).filter(function(c){return nameKey(canonicalDriverName(c.driver_name))===nameKey(name)&&c.from_year!=null&&c.till_year!=null&&Number(c.from_year)<=year&&Number(c.till_year)>=year;});
+    if(!all.length)return undefined;
+    // Prefer the contract in the series being viewed (an F1 page shows the F1
+    // team, an F2 page the F2 team) instead of always the lowest seat.
+    var inSeries=series?all.filter(function(c){return str(c.series)===str(series);}):[];
+    var contracts=inSeries.length?inSeries:all;
     var real=contracts.filter(function(c){return c.team_id!=999&&!/^(?:none|no team|free agent)$/i.test(teamName(c.team_id));}).sort(function(a,b){return Number(a.seat)-Number(b.seat);});
     return real.length?teamName(real[0].team_id):null;
   }
@@ -1020,28 +1024,144 @@
       });
       var qualiMs = median(Object.keys(bestQualiByRace).map(function (k) { return bestQualiByRace[k]; }));
 
-      var history = [];
-      if (teamNameStr) {
-        history.push({
-          season: num(year), series: series,
-          team: normTeam(teamNameStr), car: null, className: null,
-          races: racesCount, points: sd ? num(sd.points) : 0,
-          pos: sd ? num(sd.position) : '—',
-          wins: wins, podiums: podiums, dnfs: dnfs,
-          avgFinish: finishes.length ? (finishSum / finishes.length).toFixed(1) : '—'
-        });
+      // ── Full career history: one row per season+series, with real stats ──
+      var allRacesById = {}, seasonById = {};
+      (D && D.races || []).forEach(function (r) { allRacesById[String(r.race_id)] = r; });
+      (D && D.race_seasons || []).forEach(function (s) { seasonById[String(s.season_id)] = s; });
+      function metaForRace(raceId) {
+        var r = allRacesById[String(raceId)];
+        if (!r) return null;
+        var s = seasonById[String(r.season_id)];
+        return s ? { series: str(s.series_id), season: num(s.year) } : null;
       }
-      // Reserve contracts appear in the career history (Past Seasons) too, but are
-      // kept out of the main timeline year blocks (they don't split a season).
-      resStints.forEach(function (st) {
-        st.seasons.forEach(function (sy) {
-          var rteam = normTeam(st.team);
-          var hs = seriesOfTeam(st.team) || '';
-          var dup = history.some(function (x) { return x.team === rteam && x.season === sy && x.role === 'Reserve'; });
-          if (dup) return;
-          history.push({ season: sy, series: hs, team: rteam, car: null, className: null, role: 'Reserve', races: 0, points: 0, pos: '—', wins: 0, podiums: 0, dnfs: 0, avgFinish: '—' });
-        });
+      var careerStats = {};
+      function statsFor(cSeries, cSeason) {
+        var k = num(cSeason) + '|' + str(cSeries);
+        if (!careerStats[k]) careerStats[k] = { races: 0, wins: 0, podiums: 0, dnfs: 0, points: 0, pos: '—', finishSum: 0, classified: 0, firstRound: null, firstDate: '' };
+        return careerStats[k];
+      }
+      (D && D.race_results || []).forEach(function (r) {
+        if (str(r.driver_name) !== name) return;
+        var meta = metaForRace(r.race_id); if (!meta) return;
+        var st = statsFor(meta.series, meta.season);
+        var raceMeta = allRacesById[String(r.race_id)];
+        var roundN = raceMeta ? num(raceMeta.round_number) : null;
+        var dateS = raceMeta ? str(raceMeta.race_date) : '';
+        if (roundN != null && (st.firstRound == null || roundN < st.firstRound)) st.firstRound = roundN;
+        if (dateS && (!st.firstDate || dateS < st.firstDate)) st.firstDate = dateS;
+        st.races++;
+        var p = num(r.finish_position);
+        if (p > 0) { st.finishSum += p; st.classified++; }
+        if (!isDsqResult(r) && p === 1) st.wins++;
+        if (!isDsqResult(r) && p >= 1 && p <= 3) st.podiums++;
+        if (num(r.dnf) === 1 || /dnf/i.test(str(r.status))) st.dnfs++;
+        st.points += num(r.points);
       });
+      (D && D.race_sprints || []).forEach(function (r) {
+        if (str(r.driver_name) !== name) return;
+        var meta = metaForRace(r.race_id); if (!meta) return;
+        if (!isDsqResult(r) && num(r.finish_position) === 1) statsFor(meta.series, meta.season).wins++;
+      });
+      (D && D.season_driver_standings || []).forEach(function (s) {
+        if (str(s.driver_name) !== name) return;
+        var season = seasonById[String(s.season_id)]; if (!season) return;
+        var st = statsFor(season.series_id, season.year);
+        if (num(s.position) > 0) st.pos = num(s.position);
+        st.points = num(s.points);
+        if (num(s.wins) > st.wins) st.wins = num(s.wins);
+        if (num(s.podiums) > st.podiums) st.podiums = num(s.podiums);
+      });
+
+      var careerMap = {};
+      function addCareer(cSeries, cSeason, cTeam, cRole) {
+        cSeason = num(cSeason);
+        if (!(cSeason > 0) || !str(cSeries)) return null;
+        var k = cSeason + '|' + str(cSeries);
+        if (!careerMap[k]) careerMap[k] = { season: cSeason, series: str(cSeries), team: '', car: null, className: null, role: '', races: 0, points: 0, pos: '—', wins: 0, podiums: 0, dnfs: 0, avgFinish: '—' };
+        var e = careerMap[k];
+        if (cRole === 'Driving') { e.role = 'Driving'; if (cTeam) e.team = cTeam; }
+        else {
+          if (cTeam && !e.team) e.team = cTeam;
+          if (cRole && e.role !== 'Driving' && !e.role) e.role = cRole;
+        }
+        return e;
+      }
+      function seatRole(cSeries, seat) {
+        var max = /^(GT3|GT4)$/i.test(cSeries) ? 8 : 2;
+        if (seat >= 1 && seat <= max) return 'Driving';
+        if (seat >= 3 && seat <= 5) return 'Reserve';
+        if (seat >= 6 && seat <= 16) return 'Junior';
+        if (seat >= 17) return 'Affiliate';
+        return '';
+      }
+      (D && D.contract_history || []).forEach(function (h) {
+        if (str(h.entity_type) !== 'driver' || str(h.entity_name) !== name) return;
+        var tk = str(h.team_key);
+        if (!tk || h.team_id == 999 || /^(?:none|no team|free agent)$/i.test(tk)) return;
+        var hSeries = str(h.series) || seriesOfTeam(tk) || '';
+        if (!hSeries) return;
+        var fy = num(h.from_year), ty = num(h.till_year);
+        if (!(fy > 0) && ty > 0) fy = ty;
+        if (!(ty > 0) && fy > 0) ty = fy;
+        if (!(fy > 0)) return;
+        var endYear = Math.min(ty, num(year));
+        if (endYear < fy) return;
+        for (var sy = fy; sy <= endYear; sy++) addCareer(hSeries, sy, normTeam(tk), str(h.role));
+      });
+      (D && D.driver_cars || []).forEach(function (c) {
+        if (str(c.driver_name) !== name) return;
+        var cSeries = str(c.series) || '';
+        var cTeam = str(c.team_name) || str(c.team_key);
+        if (!cSeries || !cTeam) return;
+        var cRole = seatRole(cSeries, num(c.seat));
+        var fy = num(c.from_year), ty = num(c.till_year);
+        if (!(fy > 0) && ty > 0) fy = ty;
+        if (!(ty > 0) && fy > 0) ty = fy;
+        if (!(fy > 0)) return;
+        var endYear = Math.min(ty, num(year));
+        if (endYear < fy) return;
+        for (var sy = fy; sy <= endYear; sy++) addCareer(cSeries, sy, normTeam(cTeam), cRole);
+      });
+      if (teamNameStr) addCareer(series, year, normTeam(teamNameStr), '');
+      acadStints.forEach(function (st) { (st.seasons || []).forEach(function (sy) { addCareer(seriesOfTeam(st.team) || '', sy, normTeam(st.team), 'Junior'); }); });
+      resStints.forEach(function (st) { (st.seasons || []).forEach(function (sy) { addCareer(seriesOfTeam(st.team) || '', sy, normTeam(st.team), 'Reserve'); }); });
+
+      function seasonGrade(pos, wins, podiums, dnfs, races) {
+        var p = num(pos), w = num(wins), pd = num(podiums), r = num(races);
+        var score;
+        if (!(p > 0)) return '';
+        if (p <= 1) {
+          if (r >= 10 && (w / r) >= 0.5) score = 20;
+          else if (r >= 10 && (w / r) >= 0.4) score = 19;
+          else if (w >= 5 || (r > 0 && pd >= Math.max(6, Math.round(r * 0.6)))) score = 18;
+          else score = 17;
+        }
+        else if (p <= 2) score = 16;
+        else if (p <= 3) score = 15;
+        else if (p <= 5) score = 14;
+        else if (p <= 7) score = 13;
+        else if (p <= 9) score = 12;
+        else if (p <= 11) score = 11;
+        else if (p <= 14) score = 9;
+        else if (p <= 17) score = 7;
+        else score = 5;
+        var grades = ['F-','F','F+','E-','E','E+','D-','D','D+','C-','C','C+','B-','B','B+','A-','A','A+','S-','S','S+'];
+        return grades[Math.max(0, Math.min(grades.length - 1, Math.round(score)))];
+      }
+
+      var history = Object.keys(careerMap).map(function (k) {
+        var e = careerMap[k], st = careerStats[k];
+        if (st) {
+          e.races = st.races; e.wins = st.wins; e.podiums = st.podiums; e.dnfs = st.dnfs;
+          e.points = st.points; e.pos = st.pos;
+          e.avgFinish = st.classified ? (st.finishSum / st.classified).toFixed(1) : '—';
+          e.firstRound = st.firstRound; e.firstDate = st.firstDate;
+        }
+        if (!e.role && e.races > 0) e.role = 'Driving';
+        e.grade = seasonGrade(e.pos, e.wins, e.podiums, e.dnfs, e.races);
+        e.rating = e.grade;
+        return e;
+      }).sort(function (a, b) { return a.season - b.season || (a.series < b.series ? -1 : a.series > b.series ? 1 : 0); });
 
       return {
         id: name.toLowerCase().replace(/\s+/g, '-'),

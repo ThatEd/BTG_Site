@@ -21,7 +21,7 @@
   function studioContext(){var series=$('series').value,c=BTG.LineupData.config(series,state&&state.settings||[]);return {series:series,settings:Object.assign({},c,{editor_config:editorConfigs[series]||c.editor_config||{},background:$('background').value,title:$('title').value,series_logo:$('logo').value,season_label_format:$('numbered').value,season_start_year:Number($('first-year').value),season_start_number:1,numbered_seasons:$('numbered').value!=='year'})};}
   async function openStudio(){
     if(!state)return;
-    if(!studioLoading)studioLoading=new Promise(function(resolve,reject){var script=document.createElement('script');script.src='js/lineup-studio-admin.js?v=20261117-studio';script.onload=resolve;script.onerror=function(){studioLoading=null;reject(Error('The lineup studio could not load.'));};document.body.appendChild(script);});
+    if(!studioLoading)studioLoading=new Promise(function(resolve,reject){var script=document.createElement('script');script.src='js/lineup-studio-admin.js?v=20261208-xgt-numbers-1';script.onload=resolve;script.onerror=function(){studioLoading=null;reject(Error('The lineup studio could not load.'));};document.body.appendChild(script);});
     try{await studioLoading;if(!studio){var holder=document.createElement('div');$('panel-lineup').appendChild(holder);studio=BTG.LineupStudio.mount(holder,{onChange:function(config){editorConfigs[$('series').value]=config;if(typeof config.title==='string'&&config.title.length<=80)$('title').value=config.title;$('dirty').textContent='Unsaved layout changes';}});$('layout').closest('.field-row').hidden=true;}
       studio.update(studioContext());
     }catch(e){notice(e.message);}
