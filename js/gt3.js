@@ -1574,7 +1574,7 @@ window.BTG = window.BTG || {};
       S = res.state;
       render();
     }).catch(function (e) {
-      app.innerHTML = '<div class="gt3-card"><div class="gt3-empty">Could not load the GT store.<br><br>Start the site with <strong>node server.js</strong>.<br><br><span class="gt3-note">' + esc(e.message) + '</span></div></div>';
+      app.innerHTML = '<div class="gt3-card"><div class="gt3-empty">The GT marketplace is not available right now.<br><br><span class="gt3-note">' + (window.location.protocol === 'file:' ? 'Run the site with <strong>node server.js</strong> for local testing.' : 'Please try again later.') + '</span></div></div>';
     });
   }
 
