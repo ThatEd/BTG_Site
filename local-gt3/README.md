@@ -1,0 +1,225 @@
+# BTG GT module
+
+The GT module runs on the local JSON store in `local-gt3/`. It does not read or
+write the live Supabase database.
+
+## Run it
+
+```powershell
+cd "E:\Downloads\BTG Site\Site DB"
+node server.js
+```
+
+Then open `http://localhost:8080/BTG_DriverAttributes.html`. After login there is
+a **GT Races** tab and **Facilities → GT Racing** for drivers, team principals
+and admins.
+
+## What is in the model
+
+- **69 GT-eligible people**: the 67 drivers in the public cache, one missing
+  free agent (Lukus Wright), and the Test Principal. Every one of them can race
+  and every one of them can create a team (be a TP in GT).
+- **No GT calendar yet.** The Races view is intentionally empty until the 2024
+  calendar is published. The 2024 F2 calendar is kept for the F2 travel rule.
+- Every car carries a **new-car specification sheet**: top speed, 0–100 km/h,
+  mass, power, torque, gears, aspiration, engine layout, wheelbase, rear weight
+  percentage and displacement. A **Specs** button on each car card opens it above
+  the current view.
+- **15 GT cars**, all using the supplied AMS2 CarViewer renders: Aston Martin,
+  Audi, BMW, Chevrolet, Ferrari 296, Ferrari 488, Ford, Lamborghini, Lexus,
+  McLaren, Mercedes-AMG, Porsche, Acura, Nissan and Bentley. See
+  `gt3/images/cars/README.md`.
+- **Unique car listings.** Each listing is one physical car and can only be
+  bought once. `Buy new` shows available new cars; `Buy used` shows available
+  used cars.
+- Used stock is scarce and weighted by price. The cheapest models usually have
+  two or three used cars in their pool; the dearest often have none. Only some of
+  that pool is on the market on any given day, so a model with no visible used
+  car is normal. Used prices and mileage also come from a **UTC daily seed**
+  stored in the local DB, so every user sees the same options for that day.
+- Selling a car returns it to the market as a **resale** listing. It re-enters as
+  new if it still has delivery mileage, otherwise as used.
+- The garage car picker is **two-pane**: pick a model on the left and its new/used
+  listings appear on the right as full car cards, each with that car's own livery
+  image, mileage and price. New and used are separate tabs. Clicking any car image
+  opens a full-size view.
+- The car grid adapts to the screen: 4 columns on a typical desktop and up to 5
+  on very wide screens.
+- **291 garage locations across 194 countries**, selected from a world map.
+  Every country has at least one location; larger markets have several.
+  Sizes: Single Bay, Double Bay, Triple Bay, Quad Bay and Team HQ (8 cars).
+- No teams are seeded. Users create and name their own teams.
+- Once you own a team, GT Racing switches between your **team entry** and your
+  **privateer entry** from a bar above the tabs. Teams are listed first, the
+  privateer second. Everything — wallet, garages, cars, entries, contracts —
+  follows the selected entry.
+- There is no identity switcher in the UI. The module always acts as the logged-in
+  user; admins get their own driver identity rather than an "acting as" control.
+- Labels use **GT** rather than a single class, so the same buying and garage
+  flows can serve other GT classes when they are added.
+- A **Team HQ** adds four junior slots. Juniors are team members but not race
+  seats; they can be promoted to a race seat.
+- The team owner can always drive their own car without a contract.
+
+## Facilities
+
+The dashboard has a **Facilities** tab with subtabs, in this order:
+
+- **F1** — stub.
+- **XGT** — stub.
+- **GT Racing** — garage map, My Garage, team signup and GT contracts.
+
+Drivers only see **GT Racing**. A TP sees their own series subtab(s) plus
+**GT Racing** (F1 and XGT if they run a team in both). Admins see all three.
+
+Race entries live separately under **GT Races**. Each entry uses the selected
+entry. Rounds whose report-by deadline has passed are shown as **Closed** and
+cannot be entered.
+
+In GT Racing:
+
+- Signing up as a team costs **€300,000** plus whatever team budget is deposited.
+- Team money only moves one way: you can add funds from your own wallet, but you
+  cannot withdraw team money back to yourself. Instead the team owner can draw a
+  **salary** paid monthly, capped at **15% of the team's racing income** (pay-for-seat
+  and prize money). The cap and the monthly payment are shown before saving.
+- The **Team HQ** is a headquarters building, not an eight-car workshop, and is priced accordingly (roughly €2M–€16M depending on location).
+- Garages can be **bought or rented**. Rent is paid upfront for 1, 3, 6 or 12 months and is roughly 0.6% of the purchase price per month.
+- Rented garages work like owned garages for car storage, but cannot be sold or transferred to a team. Rent includes running costs.
+- **Owned garages have annual running costs**: 3% of the unit price per year,
+  split into buildings and contents insurance, maintenance and repairs, utilities
+  and security, and compliance and inspections. The first year is charged at
+  purchase; later years are charged when due. The garage card shows the annual
+  figure and a **Costs** button opens the breakdown.
+- Cars are bought into an **empty garage slot** from My Garage.
+- GT car sales are temporarily limited to **free agents**. F1, F2 and XGT drivers
+  are blocked at checkout until they are released; the server rejects the
+  purchase and the UI hides the buy actions.
+- Personal garages can be moved to a team for a **20% transfer fee** (the garage must be empty).
+- Team garages cannot be handed out, but can be sold for **20% of their purchase price** (empty only).
+- Cars can be sold for **40% of their purchase price**. The sale records whether the car was new or used and its mileage.
+- New cars arrive with **50 km**. Used cars get a random **2,000–12,000 km**, which slightly shifts the used price.
+- Every owned car costs money whether or not it races. Annual running costs run
+  from about **€4,300** for the cheapest GT to **€7,850** for the dearest, split
+  into storage insurance (fire, theft, damage), preventive maintenance, fluids
+  and lubricants, battery maintenance and a safety-equipment renewal reserve.
+  The first year is charged when the car is bought; later years are charged when
+  they fall due. The My Garage row shows the annual figure and a **Costs** button
+  opens the full breakdown.
+- Only the **owner of the GT team** can move a personal car into it, for a **20% car transfer fee**.
+- If the team already has a free garage slot, only the car moves. If not, the
+  car's current personal garage moves with it too — **both 20% fees apply**.
+- Admins get an extra **Discounts** subtab. Each driver can be given **50% off
+  their first car and first garage**. Re-enabling a discount resets both uses.
+  The list is a compact searchable table with active/inactive filters and
+  pagination, so it stays usable with a full grid.
+
+
+## GT contracts
+
+A team signs a driver to a **season** contract or a **single-race** contract.
+Either can include a **pay-for-seat** payment from the driver to the team. The
+entry flow only offers drivers whose contract covers the selected round (plus
+the owner).
+
+## Permissions and F2
+
+- Drivers contracted to an **F1 or XGT** team need their main team principal's
+  permission before every GT entry. F2 has no TPs, so F2 drivers are exempt.
+- Permission requests appear in the Mail tab with a **Pending** tag, and can be
+  approved or denied there. Only the driver's main team can approve.
+- An **F2 driver** also has to fit the GT round between F2 rounds, including
+  travel time. The entry modal shows the F2 check and the server rejects a round
+  that cannot be reached in time.
+
+## Mail tags
+
+The dashboard Mail tab now shows tags and a tag filter:
+
+- **Team Mail** — mail from drivers who currently have a contract at the same
+  team for the selected season.
+- **Contract talks** — contract offers and contract-related mail.
+- **Pending** — offers or permission requests that still have an accept/deny
+  action.
+
+## Money model
+
+- Entry fee: €9,500 for a 2-day round, €6,500 for a 1-day round.
+- Transport is charged on every entry:
+  - If the car raced within the last **14 days**, the leg starts at the previous
+    circuit (race-to-race).
+  - Otherwise the leg starts at the car's home garage.
+  - You must **report by the arrival deadline**: the Thursday before a 2-day
+    weekend, or the Friday before a 1-day weekend.
+  - The cheapest feasible mode is chosen from **road, sea freight and air
+    freight** using the available days. Road is used when it can arrive in time;
+    sea is used when there is enough time; otherwise air freight is used.
+  - If even air freight cannot arrive before the deadline, the entry is blocked.
+  - **Island nations** use sea/air freight and add a **€3,500 island handling
+    surcharge**. Road-linked islands can still use the road: GB ↔ mainland
+    Europe via Eurotunnel, Singapore ↔ Malaysia, Hong Kong/Macau ↔ China and
+    Bahrain ↔ Saudi Arabia.
+  - Same-country island moves can still use the road network.
+- Optional race-support package uses the supplied running-cost table:
+  - 2-day: €28,400 total
+  - 1-day: €18,465 total
+- Team budgets and driver wallets are separate. Creating a team deposits money
+  from the owner's wallet into the team. Team entries are paid from the team
+  budget; privateer entries are paid from the driver wallet.
+- A full-season entry is priced at €83,500 (Pro) or €75,000 (Bronze) per car.
+  It covers entry fees only; transport and support remain per round.
+- Later rounds can be ordered early. Transport is recalculated in date order for
+  the car, and the difference is credited or charged automatically.
+
+## Local API
+
+`server/gt3-local.js` handles:
+
+- `GET  /api/gt3/state`
+- `POST /api/gt3/action` - `ensureIdentity`, `createTeam`, `depositTeam`,
+  `setTeamSalary`, `addTeamDriver`, `removeTeamDriver`, `addTeamJunior`,
+  `removeTeamJunior`, `promoteJunior`, `buyGarage`, `buyCar`,
+  `assignCarGarage`, `sellCar`, `moveCarToTeam`, `transferGarageToTeam`, `sellGarage`,
+  `setDriverDiscount`, `buySeasonEntry`, `signGt3Contract`, `cancelGt3Contract`,
+  `requestPermission`, `decidePermission`, `decideAllPermissions`,
+  `enterRace`, `withdrawEntry`
+
+There is no reset endpoint and no test top-up. To start over, stop the server and
+copy `local-gt3/gt3-seed.json` over `local-gt3/gt3-db.json`.
+
+Data is written atomically to `local-gt3/gt3-db.json`. That file is gitignored;
+`gt3-seed.json` is tracked.
+
+Car purchases use a `listingId`; each listing is one unique car. Actions are
+serialized so the same listing cannot be sold to two buyers at once.
+
+The world map uses the bundled [jsVectorMap](https://github.com/themustafaomar/jsvectormap)
+library under `vendor/jsvectormap/` (MIT).
+
+## Moving to Supabase later
+
+The JSON shapes map directly to future tables:
+
+| Local collection | Suggested table |
+| --- | --- |
+| `cars` | `gt3_car_catalog` |
+| `races` | `gt3_races` / `races` for the GT3 series |
+| `f2Races` | reuse the live `races` / `race_seasons` F2 data |
+| `garageLocations` | `gt3_garage_locations` |
+| `teams` | `gt3_teams` |
+| `gt3Contracts` | `gt3_contracts` |
+| `ownedCars` | `gt3_owned_cars` |
+| `ownedGarages` | `gt3_owned_garages` |
+| `entries` | `gt3_race_entries` |
+| `seasonEntries` | `gt3_season_entries` |
+| `permissionRequests` | `gt3_permission_requests` |
+| `transactions` | `gt3_transactions` |
+
+The server-side validation in `server/gt3-local.js` should move to Postgres RPCs
+so balances, garage capacity, contracts and entry uniqueness are enforced
+transactionally.
+
+The storage schema is in
+`supabase/migrations/20261209000000_gt_marketplace.sql`. It creates the `gt3_*`
+tables and closes them to `anon`/`authenticated`; the API must use the service
+role (or SECURITY DEFINER RPCs) until the action layer is ported.

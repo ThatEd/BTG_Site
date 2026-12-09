@@ -1163,7 +1163,7 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
     <div id="contracts-content"></div>
   </section>
 
-  <!-- 02H1 — GT3 OPERATIONS -->
+  <!-- 02H1 — GT OPERATIONS -->
   <section id="gt3-section" class="hidden">
     <div id="gt3-root"></div>
   </section>
@@ -1175,7 +1175,7 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
       <div class="section-head-body">
         <span class="section-head-num">Facilities</span>
         <h2>Facilities</h2>
-        <p class="muted" style="margin-top:6px;">Garages, cars and team set-up live here. Race entries are under GT3 Races.</p>
+        <p class="muted" style="margin-top:6px;">Garages, cars and team set-up live here. Race entries are under GT Races.</p>
       </div>
     </div>
     <div class="fac-subtabs" id="fac-subtabs">
@@ -1688,7 +1688,7 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
 <script src="js/notification-sounds.js"></script>
 <script src="js/parts-design.js"></script>
 <script src="js/contract-workflows.js"></script>
-<script src="js/gt3.js?v=20261209-gt3-17"></script>
+<script src="js/gt3.js?v=20261209-gt3-20"></script>
 <script>
 /* ============================================================
    CONFIG
@@ -2165,7 +2165,7 @@ const DASH_TABS = {
     { id: 'chat', label: 'Chat', sections: ['chat-section'] },
     { id: 'contracts', label: 'Contracts', sections: ['contracts-section'] },
     { id: 'facilities', label: 'Facilities', sections: ['facilities-section'] },
-    { id: 'gt3', label: 'GT3 Races', sections: ['gt3-section'] },
+    { id: 'gt3', label: 'GT Races', sections: ['gt3-section'] },
     { id: 'attributes', label: 'Attributes', sections: ['driver-section','perk-section','attr-section','aggr-section','submit-section'] },
     { id: 'account', label: 'Account', sections: ['account-section'] }
   ],
@@ -2175,7 +2175,7 @@ const DASH_TABS = {
     { id: 'chat', label: 'Chat', sections: ['chat-section'] },
     { id: 'contracts', label: 'Contracts', sections: ['contracts-section','scouting-section'] },
     { id: 'facilities', label: 'Facilities', sections: ['facilities-section'] },
-    { id: 'gt3', label: 'GT3 Races', sections: ['gt3-section'] },
+    { id: 'gt3', label: 'GT Races', sections: ['gt3-section'] },
     { id: 'partorders', label: 'Part Orders', sections: ['partorders-section'] },
     { id: 'partsallocation', label: 'Parts allocation', sections: ['partsallocation-section'] },
     { id: 'carorders', label: 'Car Orders', sections: ['carorders-section'] },
@@ -2194,7 +2194,7 @@ const DASH_TABS = {
     { id: 'mail', label: 'Mail', sections: ['mailbox-section'] },
     { id: 'contracts', label: 'Contracts', sections: ['contracts-section'] },
     { id: 'facilities', label: 'Facilities', sections: ['facilities-section'] },
-    { id: 'gt3', label: 'GT3 Races', sections: ['gt3-section'] },
+    { id: 'gt3', label: 'GT Races', sections: ['gt3-section'] },
     { id: 'sponsors', label: 'Sponsors', sections: ['sponsors-section'] },
     { id: 'partorders', label: 'Part Orders', sections: ['partorders-section'] },
     { id: 'partsallocation', label: 'Parts allocation', sections: ['partsallocation-section'] },
@@ -3309,14 +3309,15 @@ function gt3MountOptions() {
   var role = CURRENT_USER && CURRENT_USER.role;
   if (role === 'driver') {
     var name = (DASH && DASH.driver && DASH.driver.driver) || CURRENT_USER.driver_name || CURRENT_USER.username || '';
-    return { identityKind: 'driver', identityName: name, allowIdentitySwitch: false, compact: true };
+    return { identityKind: 'driver', identityName: name, compact: true };
   }
   if (role === 'tp') {
     var name = (DASH && DASH.tp && DASH.tp.name) || CURRENT_USER.username || '';
     var teamKeys = ((DASH && DASH.tp && DASH.tp.teams) || []).map(function (t) { return t.key; });
-    return { identityKind: 'tp', identityName: name, teamKeys: teamKeys, allowIdentitySwitch: false, compact: true };
+    return { identityKind: 'tp', identityName: name, teamKeys: teamKeys, compact: true };
   }
-  return { allowIdentitySwitch: true, compact: true, isAdmin: true };
+  var adminName = (DASH && DASH.driver && DASH.driver.driver) || CURRENT_USER.driver_name || CURRENT_USER.username || 'Admin';
+  return { identityKind: 'driver', identityName: adminName, compact: true, isAdmin: true };
 }
 
 function renderRoleContent(role) {
@@ -6268,7 +6269,7 @@ function renderMailbox() {
     html += '<div class="read-subj">' + BTG.esc(sel.subject) + '</div>'
       + '<div class="read-meta"><div class="read-avatar">' + BTG.esc((sel.from || '?').charAt(0)) + '</div>'
       + '<div><div style="font-weight:600;color:var(--copy)">' + BTG.esc(sel.from) + ' → ' + BTG.esc(sel.to) + '</div>'
-      + '<div style="font-size:12px;color:var(--copy-faint)">' + (sel.kind === 'offer' ? 'Contract offer' : sel.kind === 'gt3permission' ? 'GT3 permission request' : 'Message') + '</div></div></div>'
+      + '<div style="font-size:12px;color:var(--copy-faint)">' + (sel.kind === 'offer' ? 'Contract offer' : sel.kind === 'gt3permission' ? 'GT permission request' : 'Message') + '</div></div></div>'
       + ((sel.tags || []).length ? '<div class="read-tags">' + sel.tags.map(function (t) { return '<span class="mail-tag-chip">' + BTG.esc(t) + '</span>'; }).join('') + '</div>' : '')
       + '<div class="read-body">' + BTG.esc(sel.body) + '</div>';
     if (sel.kind === 'offer') {
@@ -6276,7 +6277,7 @@ function renderMailbox() {
       html += offerActionsHtml(selOffer || offers[sel.idx], role);
     } else if (sel.kind === 'gt3permission') {
       html += '<div class="read-actions">' + (sel.status === 'pending' && (role === 'tp' || role === 'admin')
-        ? '<button class="action action-lead action-compact" onclick="decideGt3PermissionMail(\'' + BTG.esc(sel.requestId) + '\',\'approve\')"><span>Approve GT3 entry</span></button>'
+        ? '<button class="action action-lead action-compact" onclick="decideGt3PermissionMail(\'' + BTG.esc(sel.requestId) + '\',\'approve\')"><span>Approve GT entry</span></button>'
           + '<button class="action action-quiet action-compact" onclick="decideGt3PermissionMail(\'' + BTG.esc(sel.requestId) + '\',\'deny\')"><span>Deny</span></button>'
         : '<span class="tag-pill">' + BTG.esc(sel.status) + '</span>') + '</div>';
     } else if (sel.kind === 'mail' || sel.kind === 'sent') {

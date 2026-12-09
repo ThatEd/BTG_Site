@@ -19,3 +19,7 @@ node_modules/
 game-mod/dist/
 docs/
 supabase/.temp/
+
+# Local GT3 test store: the seed is tracked, the mutable test DB is not.
+local-gt3/gt3-db.json
+local-gt3/gt3-db.json.tmp

@@ -51,6 +51,12 @@ const server = http.createServer((req, res) => {
   }
   if (urlPath === '/' || urlPath === '') urlPath = '/index.html';
 
+  // BTG GT API. JSON file store under local-gt3/, no live DB access.
+  if (urlPath === '/api/gt3/state' || urlPath === '/api/gt3/action') {
+    require('./server/gt3-local').handle(req, res, urlPath);
+    return;
+  }
+
   if (urlPath === '/api/number-sheets') {
     try {
       const sheets = require('./scripts/build-number-manifest').discover(path.join(ROOT, 'driver-numbers'));
