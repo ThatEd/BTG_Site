@@ -49,6 +49,17 @@ function uniqueDriverId(db, name) {
 
 function now() { return new Date().toISOString(); }
 
+/*
+ * GT has its own in-universe clock, independent of F1, F2 and XGT. Everything
+ * dated inside the GT module uses this date, not the wall clock.
+ */
+function universeToday(db) {
+  return String((db && db.meta && db.meta.currentDate) || new Date().toISOString().slice(0, 10)).slice(0, 10);
+}
+function universeNow(db) {
+  return universeToday(db) + 'T12:00:00.000Z';
+}
+
 /* ── Lookups ─────────────────────────────────────────────────────────────── */
 function findRace(db, id) { return db.races.find((r) => r.id === id); }
 function findCar(db, id) { return db.cars.find((c) => c.id === id); }
@@ -102,7 +113,7 @@ function logTransaction(db, ownerType, ownerId, type, label, amount, balanceAfte
   const id = nextId(db, 'transaction', 'txn');
   db.transactions.unshift({
     id,
-    at: now(),
+    at: universeNow(db),
     ownerType,
     ownerId,
     ownerName: labelOfOwner(db, ownerType, ownerId),
@@ -160,7 +171,7 @@ function salaryCap(db, team) {
  * until the team is funded again.
  */
 function payTeamSalaries(db) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = universeToday(db);
   let changed = false;
   (db.teams || []).forEach(function (team) {
     const monthly = num(team.salaryMonthly);
@@ -287,7 +298,7 @@ function ensureDailyListings(db) {
 function renewAssetCost(db, row, txType, label) {
   const annual = num(row.runningCostAnnual);
   if (!annual || !row.runningCostsPaidUntil) return false;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = universeToday(db);
   let paidUntil = String(row.runningCostsPaidUntil).slice(0, 10);
   let years = 0;
   while (paidUntil <= today && years < 30) {
@@ -587,7 +598,7 @@ const actions = {
       signupFee: signupFee,
       driverIds: [],
       juniorIds: [],
-      createdAt: now()
+      createdAt: universeNow(db)
     };
     db.teams.push(team);
     return { team };
@@ -617,7 +628,7 @@ const actions = {
     }
     team.salaryAnnual = annual;
     team.salaryMonthly = annual > 0 ? Math.round(annual / 12) : 0;
-    if (annual > 0 && !team.salaryPaidThrough) team.salaryPaidThrough = new Date().toISOString().slice(0, 10);
+    if (annual > 0 && !team.salaryPaidThrough) team.salaryPaidThrough = universeToday(db);
     return { team, cap: cap };
   },
 
@@ -747,10 +758,10 @@ const actions = {
       ownerType,
       ownerId,
       ownerName: labelOfOwner(db, ownerType, ownerId),
-      purchasedAt: now(),
+      purchasedAt: universeNow(db),
       runningCosts: garageRunningCosts,
       runningCostAnnual: garageRunningAnnual,
-      runningCostsPaidUntil: garageRunningAnnual > 0 ? addMonths(now().slice(0, 10), 12) : null
+      runningCostsPaidUntil: garageRunningAnnual > 0 ? addMonths(universeNow(db).slice(0, 10), 12) : null
     };
     // Store the continent used by transport. The location list has a region
     // field; for transport we only need the broad continent.
@@ -864,14 +875,14 @@ const actions = {
       ownerId,
       ownerName: labelOfOwner(db, ownerType, ownerId),
       homeGarageId: garage.id,
-      purchasedAt: now(),
+      purchasedAt: universeNow(db),
       runningCosts: runningCosts,
       runningCostAnnual: runningCostAnnual,
-      runningCostsPaidUntil: runningCostAnnual > 0 ? addMonths(now().slice(0, 10), 12) : null
+      runningCostsPaidUntil: runningCostAnnual > 0 ? addMonths(universeNow(db).slice(0, 10), 12) : null
     };
     if (listing) {
       listing.status = 'sold';
-      listing.soldAt = now();
+      listing.soldAt = universeNow(db);
       listing.soldToType = ownerType;
       listing.soldToId = ownerId;
       listing.soldToName = labelOfOwner(db, ownerType, ownerId);
@@ -972,7 +983,7 @@ const actions = {
       currentGarage.ownerType = 'team';
       currentGarage.ownerId = team.id;
       currentGarage.ownerName = team.name;
-      currentGarage.transferredAt = now();
+      currentGarage.transferredAt = universeNow(db);
       currentGarage.transferFee = garageFee;
     }
 
@@ -980,7 +991,7 @@ const actions = {
     car.ownerId = team.id;
     car.ownerName = team.name;
     car.homeGarageId = targetGarage.id;
-    car.transferredAt = now();
+    car.transferredAt = universeNow(db);
     car.transferFee = carFee;
     return { car: car, fee: carFee, garageFee: garageFee, garageTransferred: garageTransfer };
   },
@@ -1000,7 +1011,7 @@ const actions = {
     garage.ownerType = 'team';
     garage.ownerId = team.id;
     garage.ownerName = team.name;
-    garage.transferredAt = now();
+    garage.transferredAt = universeNow(db);
     garage.transferFee = fee;
     return { garage: garage, fee: fee };
   },
@@ -1042,7 +1053,7 @@ const actions = {
       productLabel: product.label,
       price: price,
       status: 'active',
-      purchasedAt: now()
+      purchasedAt: universeNow(db)
     };
     db.seasonEntries.push(row);
 
@@ -1089,7 +1100,7 @@ const actions = {
       targetEntrantName: entrantName,
       message: String(p.message || ''),
       status: 'pending',
-      requestedAt: now(),
+      requestedAt: universeNow(db),
       decidedAt: null,
       decidedBy: null
     };
@@ -1110,7 +1121,7 @@ const actions = {
     if (p.decision === 'approve') req.status = 'approved';
     else if (p.decision === 'deny') req.status = 'denied';
     else fail('bad_decision');
-    req.decidedAt = now();
+    req.decidedAt = universeNow(db);
     req.decidedBy = who.name;
     return { request: req };
   },
@@ -1124,7 +1135,7 @@ const actions = {
       if (r.status !== 'pending') return;
       if (tpTeams.length && !tpTeams.some(function (t) { return teamKeyNorm(t) === teamKeyNorm(r.baseTeam); })) return;
       r.status = 'approved';
-      r.decidedAt = now();
+      r.decidedAt = universeNow(db);
       r.decidedBy = who.name;
       n++;
     });
@@ -1170,7 +1181,7 @@ const actions = {
       paySeat: paySeat,
       seatFee: seatFee,
       status: 'active',
-      createdAt: now()
+      createdAt: universeNow(db)
     };
     db.gt3Contracts.push(contract);
     if (!team.driverIds.includes(driver.id)) team.driverIds.push(driver.id);
@@ -1181,7 +1192,7 @@ const actions = {
     const c = (db.gt3Contracts || []).find(function (x) { return x.id === p.contractId; });
     if (!c) fail('contract_not_found');
     c.status = 'cancelled';
-    c.cancelledAt = now();
+    c.cancelledAt = universeNow(db);
     return { contract: c };
   },
 
@@ -1254,7 +1265,7 @@ const actions = {
       transport: null,
       total: 0,
       status: 'entered',
-      createdAt: now()
+      createdAt: universeNow(db)
     };
 
     // Recompute the car's whole transport chain in date order. This is what
@@ -1322,7 +1333,7 @@ const actions = {
     const ownerType = entry.entrantType === 'team' ? 'team' : 'driver';
     credit(db, ownerType, entry.entrantId, num(entry.total), 'entry_refund', 'Refund · ' + entry.raceName);
     entry.status = 'withdrawn';
-    entry.withdrawnAt = now();
+    entry.withdrawnAt = universeNow(db);
     db.entries.splice(idx, 1);
     return { entry };
   },

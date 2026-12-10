@@ -21,6 +21,10 @@ and admins.
   and every one of them can create a team (be a TP in GT).
 - **No GT calendar yet.** The Races view is intentionally empty until the 2024
   calendar is published. The 2024 F2 calendar is kept for the F2 travel rule.
+- **GT has its own in-universe date**, separate from F1, F2 and XGT:
+  `meta.currentDate` is **1 June 2024**. Purchases, contracts, entries, payroll
+  and running-cost renewals are dated from the GT clock, and the date is shown in
+  the header.
 - Every car carries a **new-car specification sheet**: top speed, 0–100 km/h,
   mass, power, torque, gears, aspiration, engine layout, wheelbase, rear weight
   percentage and displacement. A **Specs** button on each car card opens it above
@@ -109,9 +113,10 @@ In GT Racing:
 - Only the **owner of the GT team** can move a personal car into it, for a **20% car transfer fee**.
 - If the team already has a free garage slot, only the car moves. If not, the
   car's current personal garage moves with it too — **both 20% fees apply**.
-- Admins get a **Car Ownership** view: every owned car with its owner (privateer or team),
-  garage, condition, mileage, price, annual running cost and purchase date. It is
-  searchable, filterable and paged.
+- Admins get a **Car Ownership** view: every owned car with its livery image,
+  owner (privateer or team), garage, condition, mileage, price, annual running
+  cost and purchase date. Dates use the GT in-world clock. It is searchable,
+  filterable, paged, and clicking a thumbnail opens the full image.
 - Admins get an extra **Discounts** subtab. Each driver can be given **50% off
   their first car and first garage**. Re-enabling a discount resets both uses.
   The list is a compact searchable table with active/inactive filters and

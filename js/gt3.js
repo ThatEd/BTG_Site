@@ -444,7 +444,7 @@ window.BTG = window.BTG || {};
       + '<div class="gt3-hero__main"><div class="gt3-kicker">BTG GT · ' + esc(S ? S.meta.season : '2024') + ' SEASON</div>'
       + '<h1 class="gt3-title">Global GT <span>Marketplace</span></h1>'
       + '<p class="gt3-sub">Buy a GT car, set up a garage anywhere in the world, create a team or race as a privateer — then pay your entry and transport for every round you want to drive.</p>'
-      + '<div class="gt3-hero__chips"><span class="gt3-chip">' + esc(S ? S.races.length : 13) + ' rounds</span></div></div>'
+      + '<div class="gt3-hero__chips"><span class="gt3-chip" id="gt3-rounds-chip">0 rounds</span><span class="gt3-chip" id="gt3-date-chip">GT date · 1 Jun 2024</span></div></div>'
       + '<div class="gt3-hero__side"><div class="gt3-wallet"><span class="gt3-wallet__label">Available budget</span><strong id="gt3-wallet">—</strong><span id="gt3-wallet-note" class="gt3-wallet__note"></span></div>'
       + '<div class="gt3-hero__actions"><button class="btn btn-ghost btn-compact" id="gt3-refresh" type="button">Refresh</button></div>'
       + '</div></header>'
@@ -476,6 +476,10 @@ window.BTG = window.BTG || {};
         entryBar.innerHTML = '';
       }
     }
+    var roundsChip = rootEl.querySelector('#gt3-rounds-chip');
+    if (roundsChip) roundsChip.textContent = (S ? S.races.length : 0) + ' rounds';
+    var dateChip = rootEl.querySelector('#gt3-date-chip');
+    if (dateChip) dateChip.textContent = 'GT date · ' + (S && S.meta ? fmtDate(S.meta.currentDate) : '1 Jun 2024');
     walletEl.textContent = money(entry ? entry.wallet : (m ? m.wallet : 0));
     walletNoteEl.textContent = entry ? (entry.ownerType === 'team' ? 'Team budget' : 'Privateer wallet') : (m ? 'Wallet' : '');
   }
@@ -864,7 +868,7 @@ window.BTG = window.BTG || {};
     var privateer = all.filter(function (c) { return c.ownerType === 'driver'; }).length;
     var teamCars = all.length - privateer;
     var filters = [['all', 'All', all.length], ['driver', 'Privateer', privateer], ['team', 'Team', teamCars]];
-    return '<div class="gt3-section__head"><div><div class="gt3-section__title">Car ownership</div><div class="gt3-section__note">Every car in the GT marketplace and who holds it. Admins only.</div></div><span class="gt3-tag">' + all.length + ' cars</span></div>'
+    return '<div class="gt3-section__head"><div><div class="gt3-section__title">Car ownership</div><div class="gt3-section__note">Every car in the GT marketplace and who holds it. Admins only. In-world date: ' + esc(S.meta ? fmtDate(S.meta.currentDate) : '1 Jun 2024') + '</div></div><span class="gt3-tag">' + all.length + ' cars</span></div>'
       + '<div class="gt3-card gt3-discounts">'
       + '<div class="gt3-discounts__bar"><input class="gt3-input gt3-discounts__search" id="gt3-ownership-search" type="search" placeholder="Search car, owner or garage" value="' + esc(ownerCarQuery) + '">'
       + '<div class="gt3-discounts__filters">' + filters.map(function (f) {
@@ -873,7 +877,9 @@ window.BTG = window.BTG || {};
       + (pageRows.length ? '<div class="gt3-table-wrap"><table class="gt3-table"><thead><tr><th>Car</th><th>Owner</th><th>Garage</th><th>Condition</th><th>KM</th><th>Paid</th><th>Running</th><th>Purchased</th></tr></thead><tbody>'
         + pageRows.map(function (c) {
           var g = findGarage(c.homeGarageId);
-          return '<tr><td><div class="gt3-table__strong">' + esc(c.make + ' ' + c.model) + '</div></td>'
+          var model = findCar(c.carId) || {};
+          var img = c.image || model.image || '';
+          return '<tr><td><div class="gt3-own-car">' + (img ? '<img class="gt3-own-thumb" src="' + esc(img) + '" alt="' + esc(c.make + ' ' + c.model) + '" loading="lazy" title="Click to enlarge" onerror="this.style.display=\'none\'">' : '<div class="gt3-own-thumb gt3-own-thumb--empty" aria-hidden="true"></div>') + '<div class="gt3-table__strong">' + esc(c.make + ' ' + c.model) + '</div></div></td>'
             + '<td>' + (c.ownerType === 'team' ? '<span class="gt3-pill">Team</span> ' : '<span class="gt3-pill gt3-pill--muted">Privateer</span> ') + '<span class="gt3-table__strong">' + esc(ownerLabelOf(c)) + '</span></td>'
             + '<td class="gt3-table__muted">' + (g ? esc(g.city + ', ' + g.country) : '—') + '</td>'
             + '<td>' + esc(c.condition) + '</td>'
@@ -1537,7 +1543,7 @@ window.BTG = window.BTG || {};
 
   /* ── Mount / load ──────────────────────────────────────────────────────── */
   function onRootClick(e) {
-    var zoom = e.target.closest('.gt3-car__img');
+    var zoom = e.target.closest('.gt3-car__img') || e.target.closest('.gt3-own-thumb');
     if (zoom && zoom.tagName === 'IMG') { openLightbox(zoom.src, zoom.alt); return; }
     var ownerFilterBtn = e.target.closest('[data-owner-filter]');
     if (ownerFilterBtn) { ownerCarFilter = ownerFilterBtn.dataset.ownerFilter; ownerCarPage = 0; render(); return; }

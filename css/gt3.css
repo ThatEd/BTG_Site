@@ -402,3 +402,8 @@ body[data-page="gt3"] { background: var(--gt3-bg); color: var(--gt3-text); }
 .gt3-spec-pop__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--gt3-edge); position: sticky; top: 0; background: var(--gt3-card); z-index: 1; }
 .gt3-spec-pop__title { font-family: var(--head-face, sans-serif); font-size: 18px; font-weight: 800; text-transform: uppercase; margin-top: 2px; }
 .gt3-spec-pop__body { padding: 14px 16px 16px; }
+
+/* Admin car ownership thumbnails */
+.gt3-own-car { display: flex; align-items: center; gap: 10px; }
+.gt3-own-thumb { width: 72px; height: 40px; object-fit: cover; border: 1px solid var(--gt3-edge); border-radius: 4px; background: var(--gt3-card-2); cursor: zoom-in; flex: 0 0 auto; }
+.gt3-own-thumb--empty { cursor: default; }
