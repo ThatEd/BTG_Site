@@ -288,6 +288,66 @@ body::before {
     }
   };
 
+  function cssRgb(value) {
+    var str = String(value || '').trim();
+    var m = str.match(/rgba?\(([^)]+)\)/);
+    if (m) {
+      var parts = m[1].split(',').map(Number);
+      if (parts.length >= 3 && parts.slice(0, 3).every(function (n) { return isFinite(n); })) return parts.slice(0, 3);
+    }
+    var hex = str.replace('#', '');
+    if (hex.length === 3) hex = hex.split('').map(function (c) { return c + c; }).join('');
+    var n = parseInt(hex, 16);
+    if (!isNaN(n) && hex.length === 6) return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    return null;
+  }
+  function rgbDistance(a, b) {
+    return Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2));
+  }
+  function logoAverage(img) {
+    try {
+      var size = 28, canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      var ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.clearRect(0, 0, size, size);
+      ctx.drawImage(img, 0, 0, size, size);
+      var data = ctx.getImageData(0, 0, size, size).data;
+      var r = 0, g = 0, b = 0, n = 0;
+      for (var i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 40) continue;
+        var rr = data[i], gg = data[i + 1], bb = data[i + 2];
+        var max = Math.max(rr, gg, bb), min = Math.min(rr, gg, bb);
+        if (max - min < 10 && max > 238) continue; // transparent-ish white padding
+        if (max - min < 10 && max < 18) continue;  // black outline
+        r += rr; g += gg; b += bb; n++;
+      }
+      return n ? [r / n, g / n, b / n] : null;
+    } catch (e) { return null; }
+  }
+  function applyLogoGradientFlip(root) {
+    if (!root) return;
+    root.querySelectorAll('[data-g-from][data-g-to]').forEach(function (el) {
+      var img = el.querySelector('img');
+      if (!img) return;
+      function run() {
+        if (!img.naturalWidth) return;
+        var from = cssRgb(el.getAttribute('data-g-from'));
+        var to = cssRgb(el.getAttribute('data-g-to'));
+        var avg = logoAverage(img);
+        if (!from || !to || !avg) return;
+        var dFrom = rgbDistance(avg, from), dTo = rgbDistance(avg, to);
+        // The logo sits on the left end of the gradient. If it is too close to
+        // that end, reverse the direction (same two colours) so it stands out.
+        if (dFrom < 58 || dFrom + 10 < dTo) {
+          el.style.backgroundImage = 'linear-gradient(90deg,' + el.getAttribute('data-g-to') + ',' + el.getAttribute('data-g-from') + ')';
+          el.setAttribute('data-g-flipped', 'true');
+        }
+      }
+      if (img.complete && img.naturalWidth) run();
+      else img.addEventListener('load', run, { once: true });
+    });
+  }
+
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
   function str(v) { return v == null ? '' : String(v); }
   function esc(v) { return (window.BTG && BTG.esc) ? BTG.esc(str(v)) : String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -478,6 +538,7 @@ body::before {
     renderSidebar();
     if (selectedTeamId == null && teamList.length) selectTeam(teamList[0].team_id);
     else if (selectedTeamId != null) renderDetail();
+    applyLogoGradientFlip(document.getElementById('detail-panel'));
   }
 
   function buildTeamList() {
@@ -570,13 +631,14 @@ body::before {
         return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2] > 0.4;
       });
       html += '<button class="dp-picker__chip' + (String(t.team_id) === String(selectedTeamId) ? ' dp-picker__chip--active' : '') + '" '
-        + 'data-tid="' + t.team_id + '" title="' + esc(t.name) + '" aria-pressed="' + (String(t.team_id) === String(selectedTeamId)) + '"' + (band ? ' style="background:linear-gradient(90deg,' + band.from + ',' + band.to + ');color:' + (darkText ? '#18181b' : '#fff') + ';text-shadow:' + (darkText ? 'none' : '0 1px 2px rgb(0 0 0 / 0.35)') + ';"' : '') + '>'
+        + 'data-tid="' + t.team_id + '" title="' + esc(t.name) + '" aria-pressed="' + (String(t.team_id) === String(selectedTeamId)) + '"' + (band ? ' data-g-from="' + esc(band.from) + '" data-g-to="' + esc(band.to) + '" style="background:linear-gradient(90deg,' + band.from + ',' + band.to + ');color:' + (darkText ? '#18181b' : '#fff') + ';text-shadow:' + (darkText ? 'none' : '0 1px 2px rgb(0 0 0 / 0.35)') + ';"' : '') + '>'
         + '<span class="dp-picker__logo">' + (t.logo && /^logos\//i.test(t.logo) ? '<img src="' + esc(t.logo) + '" alt="" style="width:30px;height:30px;object-fit:contain">' : (BTG.teamLogoImg ? BTG.teamLogoImg(t.key, activeSeries, 30) : '')) + '</span>'
         + '<span class="dp-picker__name">' + esc(label) + '</span>'
         + (country && BTG.flagImg ? BTG.flagImg(country, 19, 13, 'dp-picker__team-flag') : '')
         + '</button>';
     });
     sb.innerHTML = html;
+    applyLogoGradientFlip(sb);
     sb.querySelectorAll('.dp-picker__chip').forEach(function (btn) {
       btn.onclick = function () { selectTeam(btn.getAttribute('data-tid')); };
     });
@@ -588,6 +650,7 @@ body::before {
     selectedTeamId = tid;
     renderSidebar();
     renderDetail();
+    applyLogoGradientFlip(document.getElementById('detail-panel'));
     if (restoreFocus) {
       var selected = sidebar.querySelector('.dp-picker__chip--active');
       if (selected) selected.focus();
@@ -980,7 +1043,7 @@ body::before {
       /* ===== FULL-WIDTH TEAM INFO BAR (BorderGlow) ===== */
       '<div style="grid-column:1 / -1;">'
       + glow(
-          '<div style="display:flex;align-items:center;gap:14px;padding:14px 20px;border-radius:8px;' + (bandDetail ? 'background:linear-gradient(90deg,' + bandDetail.from + ',' + bandDetail.to + ');color:' + (darkTextDetail ? '#18181b' : '#fff') + ';' : 'background:#161618;') + '">'
+          '<div style="display:flex;align-items:center;gap:14px;padding:14px 20px;border-radius:8px;' + (bandDetail ? 'background:linear-gradient(90deg,' + bandDetail.from + ',' + bandDetail.to + ');color:' + (darkTextDetail ? '#18181b' : '#fff') + ';' : 'background:#161618;') + '"' + (bandDetail ? ' data-g-from="' + esc(bandDetail.from) + '" data-g-to="' + esc(bandDetail.to) + '"' : '') + '>'
           + (t && t.logo && /^logos\//i.test(t.logo) ? '<img src="' + esc(t.logo) + '" alt="" style="width:40px;height:40px;object-fit:contain;flex:none">' : (BTG.teamLogoImg ? BTG.teamLogoImg(teamKey(tid), activeSeries, 40) : ''))
           + (t && t.nation && BTG.flagImg ? BTG.flagImg(t.nation, 24, 16) : '')
           + '<span style="color:' + (bandDetail ? (darkTextDetail ? '#18181b' : '#fff') : teamColor) + ';font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:-0.02em;text-shadow:' + (bandDetail && !darkTextDetail ? '0 1px 2px rgb(0 0 0 / 0.35)' : 'none') + ';">' + esc(name) + '</span>'
