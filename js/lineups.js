@@ -91,7 +91,8 @@
     var seasonLabel=data.lineup_seasons.find(function(s){return s.series===series&&Number(s.year)===year;}).display_name;
     var rounds=mod&&mod.rounds?mod.rounds:(BTG.DBCache.getRaces?BTG.DBCache.getRaces(series,year):[]).map(function(r){return {round:r.round_number,name:String(r.name||r.circuit||r.city||'').trim()};}).filter(function(r){return r.name;});
     lastPayload={series:series,seriesName:((data.series||[]).find(function(s){return s.series_id===series;})||{}).name||series,year:year,settings:cfg,seasonLabel:seasonLabel,logo:cfg.series_logo,teams:teams,rounds:rounds};send();
-    status.textContent=year>BTG.LineupData.currentYear(data,series)?year+' · '+total+' signed drivers. Remaining seats are unconfirmed.':year+' · '+teams.length+' teams · '+total+' drivers';
+    var teamCount=mod&&Array.isArray(mod.teams)?mod.teams.length:teams.length;
+    status.textContent=year>BTG.LineupData.currentYear(data,series)?year+' · '+total+' signed drivers. Remaining seats are unconfirmed.':year+' · '+teamCount+' teams · '+total+' drivers';
     // Paint immediately; asset discovery must not hold up series/season input.
     Promise.all(jobs).then(function(){if(id===renderId)send();}).catch(console.error);
   }
