@@ -667,6 +667,7 @@ const actions = {
     const team = {
       id: nextId(db, 'team', 'team'),
       name,
+      series: 'GT3',
       ownerType: who.kind,
       ownerId: who.id,
       ownerName: who.name,

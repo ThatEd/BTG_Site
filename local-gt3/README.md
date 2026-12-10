@@ -88,6 +88,11 @@ In GT Racing:
   (budget, cars, garages, contracts and entries). Bids are held immediately and
   refunded when outbid, team assets are locked while listed, and the sale cannot
   be cancelled once a bid exists.
+- Every GT team carries a **series marker** (GT3 today). The create form has a
+  GT series selector and the team card shows the series tag; GT4 and other GT
+  series will appear in that list when those grids open.
+- GT3 is a first-class series in the site series table (tier 2), alongside
+  F1, F2 and XGT.
 - Team owners can upload a **team logo** (PNG/JPEG/WebP/GIF/SVG, max 300 KB).
   Logos always display in a square 1:1 frame and are contained, never stretched
   or cropped.
