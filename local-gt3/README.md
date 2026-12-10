@@ -49,7 +49,7 @@ and admins.
   opens a full-size view.
 - The car grid adapts to the screen: 4 columns on a typical desktop and up to 5
   on very wide screens.
-- **306 garage locations across 194 countries**, selected from a world map.
+- **305 garage locations across 193 countries**, selected from a world map.
   Every country has at least one location; larger markets have several.
   Sizes: Single Bay, Double Bay, Triple Bay, Quad Bay and Team HQ (8 cars).
 - No teams are seeded. Users create and name their own teams.
@@ -96,9 +96,9 @@ In GT Racing:
   **salary** paid monthly, capped at **15% of the team's racing income** (pay-for-seat
   and prize money). The cap and the monthly payment are shown before saving.
 - The **Team HQ** is a headquarters building, not an eight-car workshop, and is priced accordingly (roughly €2M–€16M depending on location).
-- Garages can be **bought or rented**. Rent is paid upfront for 1, 3, 6 or 12 months and is roughly 0.6% of the purchase price per month.
+- Garages can be **bought or rented**. Rent is paid upfront for 1, 3, 6 or 12 months and is roughly 0.5% of the purchase price per month.
 - Rented garages work like owned garages for car storage, but cannot be sold or transferred to a team. Rent includes running costs.
-- **Owned garages have annual running costs**: 3% of the unit price per year,
+- **Owned garages have annual running costs**: 2.5% of the unit price per year,
   split into buildings and contents insurance, maintenance and repairs, utilities
   and security, and compliance and inspections. The first year is charged at
   purchase; later years are charged when due. The garage card shows the annual

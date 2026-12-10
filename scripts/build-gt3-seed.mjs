@@ -247,7 +247,7 @@ const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 
 
 /* ── Garage network ───────────────────────────────────────────────────────── */
-const BASE_GARAGE_PRICE = { 1: 250000, 2: 400000, 3: 540000, 4: 700000, 8: 3500000 };
+const BASE_GARAGE_PRICE = { 1: 250000, 2: 410000, 3: 590000, 4: 800000, 8: 3000000 };
 
 const REGION_INDEX = {
   'Europe': 1.15,
@@ -276,7 +276,7 @@ const REGION_INDEX = {
 };
 
 const COUNTRY_INDEX = {
-  MC: 4.50, CH: 3.10, LI: 2.90, HK: 3.60, SG: 3.10, LU: 2.40, GB: 2.10,
+  MC: 2.40, CH: 2.20, LI: 2.10, HK: 2.40, SG: 2.20, LU: 1.90, GB: 1.90,
   DE: 1.75, FR: 1.70, NL: 1.75, AT: 1.60, DK: 1.65, SE: 1.55, NO: 1.65,
   FI: 1.50, IE: 1.60, BE: 1.55, IT: 1.55, ES: 1.40, PT: 1.25, JP: 1.85,
   KR: 1.65, US: 1.85, CA: 1.65, AU: 1.60, NZ: 1.45, AE: 1.90, QA: 2.00,
@@ -457,6 +457,7 @@ async function main() {
 
   const locations = [];
   for (const c of countries) {
+    if (c.code === 'VA') continue;
     const curated = CITY_MAP[c.code];
     const baseIndex = Number(COUNTRY_INDEX[c.code] || REGION_INDEX[c.region] || REGION_INDEX[c.subregion] || 0.8);
     const entries = curated
@@ -476,13 +477,13 @@ async function main() {
     }
 
     entries.forEach((e, idx) => {
-      const index = Math.round(baseIndex * e.premium * 100) / 100;
+      const index = Math.round(Math.max(0.90, Math.min(2.40, baseIndex * e.premium)) * 100) / 100;
       const units = {};
       const rents = {};
       for (const [size, base] of Object.entries(BASE_GARAGE_PRICE)) {
         const price = round500(base * index);
         units[size] = price;
-        rents[size] = Math.max(750, Math.round((price * 0.006) / 50) * 50);
+        rents[size] = Math.max(750, Math.round((price * 0.005) / 50) * 50);
       }
       locations.push({
         id: c.code + '-' + slug(e.city),
@@ -595,7 +596,7 @@ async function main() {
       },
       garageRunningCosts: {
         renewalMonths: 12,
-        rate: 0.03,
+        rate: 0.025,
         items: [
           { key: 'buildingsInsurance', label: 'Buildings and contents insurance', share: 0.4 },
           { key: 'maintenance', label: 'Maintenance and repairs', share: 0.3 },
