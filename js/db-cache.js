@@ -605,8 +605,8 @@
    *  or standings/results rows). Used to hide empty series tabs (GT3/GT4/GT
    *  Class One currently have no drivers). */
   function seriesHasDrivers(series) {
-    // GT3 is a live series even before its first contracted grid is loaded.
-    if (String(series).toUpperCase() === 'GT3') return true;
+    // A series with its own lineup settings is live even before the main grid loads.
+    if ((D && D.lineup_series_settings || []).some(function (c) { return String(c.series) === String(series); })) return true;
     if ((D && D.drivers || []).some(function (dd) { return seriesOfTeam(dd.team_id) === series; })) return true;
     // Membership by current Driving seat (contract_history) — a driver can be
     // an F1 reserve while their racing seat is in another series, and their
@@ -1253,7 +1253,8 @@
         .then(async function (d) {
           D = d;
           function applyBranding(live){
-            (D.teams||[]).forEach(function(t){var fresh=live.teams.find(function(x){return String(x.team_id)===String(t.team_id);});if(fresh)Object.assign(t,fresh);});
+            D.teams=D.teams||[];var seen={};D.teams.forEach(function(t){seen[String(t.team_id)]=true;});
+            (live.teams||[]).forEach(function(fresh){var t=D.teams.find(function(x){return String(x.team_id)===String(fresh.team_id);});if(t)Object.assign(t,fresh);else if(!seen[String(fresh.team_id)]){seen[String(fresh.team_id)]=true;D.teams.push(fresh);}});
             D.lineup_series_settings=live.settings;
             D.number_sheets=live.number_sheets||[];
             if(BTG.registerNumberSheets)BTG.registerNumberSheets(D.number_sheets);

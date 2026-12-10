@@ -1527,3 +1527,49 @@ clip-path:polygon(0 0,61.5% 0,73.5% 21%,100% 21%,100% 100%,0 100%)}
 .board.gt500 .sf-data .f{color:#ff6b6b;}
 .board.gt500 .sf-emblem{color:#fff;}
 .board.gt500 .sf-slot .rk{background:#e10600;}
+
+/* GT3: series name + logo mark, readable numbers/flags */
+.board.gt500 .sf-logo-mark--brand{display:flex;align-items:center;gap:1cqw;max-width:44%;}
+.board.gt500 .sf-logo-mark--brand:before{content:none;}
+.board.gt500 .sf-series-logo{width:4.2cqw;height:4.2cqw;object-fit:contain;background:#0a0a0a;border:.12cqw solid #e10600;border-radius:.3cqw;padding:.25cqw;flex:none;}
+.board.gt500 .sf-logo-mark--brand span{font:900 2.4cqw/.95 'Archivo Black',Impact,sans-serif;text-transform:uppercase;color:#fff;letter-spacing:.02em;}
+.board.gt500 .sf-num{left:.5cqw;top:.5cqw;width:4.4cqw;height:4.4cqw;font:900 2.3cqw/1 'Barlow Condensed',sans-serif;background:#e10600;color:#fff;border:.16cqw solid #fff;box-shadow:0 .15cqw .3cqw #0008;z-index:6;}
+.board.gt500 .sf-face{margin-left:5.2cqw;height:150%;}
+.board.gt500 .sf-flag{left:auto;right:.6cqw;top:.5cqw;width:2.6cqw;height:1.7cqw;background:#0008;border-radius:.15cqw;}
+.board.gt500 .sf-data{margin-left:.8cqw;}
+.board.gt500 .sf-data .t{font-size:1.55cqw;line-height:1.05;}
+.board.gt500 .sf-data .f{font-size:1.05cqw;color:#ff8a8a;}
+.board.gt500 .sf-card{height:86%;}
+.board.gt500.gt-adaptive .sf-top{height:24%;}
+.board.gt500.gt-adaptive .sf24-opening{height:100%;padding-top:.8cqw;}
+.board.gt500.gt-adaptive .sf-roster{inset:26% 2% 2.2%;gap:.45cqw .7cqw;}
+
+/* ---------- GT3 black/red: SF24 geometry, readable number/flag/calendar ---------- */
+.board.gt500 .sf-num{left:-.55cqw!important;top:0!important;width:3.9cqw!important;height:3.9cqw!important;flex:none!important;background:#fff!important;color:#111!important;border:.14cqw solid #e10600!important;border-radius:50%!important;font:900 2.6cqw/1 'Barlow Condensed',sans-serif!important;box-shadow:0 .12cqw .26cqw #000a!important;z-index:6!important;}
+.board.gt500 .sf-card{height:82%!important;box-shadow:0 .18cqw .4cqw #000b!important;border:.08cqw solid #ffffff14!important;}
+.board.gt500 .sf-face{margin-left:2.9cqw!important;height:158%!important;}
+.board.gt500 .sf-data{margin-left:.55cqw!important;gap:.02cqw!important;}
+.board.gt500 .sf-data .t{font-size:1.5cqw!important;line-height:1.1!important;font-weight:800!important;color:#fff!important;}
+.board.gt500 .sf-data .f{font-size:1.02cqw!important;line-height:1.15!important;color:#ff8a8a!important;}
+.board.gt500 .sf-flag{display:none!important;}
+.board.gt500 .sf-flag-inline{display:inline-block!important;width:1.6cqw!important;height:1.08cqw!important;margin-right:.4cqw!important;vertical-align:-.08cqw!important;border-radius:.08cqw!important;overflow:hidden!important;background:#000a!important;box-shadow:0 0 0 .07cqw #ffffff55!important;line-height:0!important;cursor:pointer;flex:none!important;}
+.board.gt500 .sf-flag-inline img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;}
+.board.gt500 .sf-emblem{color:#fff!important;}
+
+/* Calendar: chips that wrap instead of running off the poster */
+.board.gt500 .sf24-opening{padding:1.1cqw 4cqw 0!important;gap:.2cqw!important;}
+.board.gt500 .sf24-opening .ttl{font-size:3.1cqw!important;white-space:nowrap!important;}
+.board.gt500 .sf-rounds{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:.18cqw .85cqw!important;white-space:normal!important;max-width:94%!important;margin:.3cqw auto 0!important;font-size:.78cqw!important;line-height:1.3!important;color:#ff3b3b!important;}
+.board.gt500 .sf-rounds .r{white-space:nowrap!important;display:inline-flex!important;align-items:center!important;gap:.22cqw!important;}
+.board.gt500 .sf-rounds .r i{font-style:normal!important;color:#e10600!important;font-size:.68cqw!important;}
+.board.gt500.gt-adaptive .sf-top{height:26%!important;}
+.board.gt500.gt-adaptive .sf24-opening{height:100%!important;padding-top:.55cqw!important;justify-content:center!important;}
+.board.gt500.gt-adaptive .sf-roster{inset:27.5% 2% 2.2%!important;}
+
+/* GT3: keep type legible when the poster is rendered small */
+.board.gt500 .sf-num{width:max(3.9cqw,25px)!important;height:max(3.9cqw,25px)!important;font-size:max(2.6cqw,15px)!important;}
+.board.gt500 .sf-data .t{font-size:max(1.5cqw,11px)!important;}
+.board.gt500 .sf-data .f{font-size:max(1.02cqw,8.5px)!important;}
+.board.gt500 .sf-flag-inline{width:max(1.6cqw,13px)!important;height:max(1.08cqw,9px)!important;}
+.board.gt500 .sf24-opening .ttl{font-size:max(3.1cqw,19px)!important;}
+.board.gt500 .sf-rounds{font-size:max(.78cqw,8.5px)!important;}

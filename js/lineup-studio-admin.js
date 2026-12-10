@@ -6,7 +6,7 @@
     var frame=container.querySelector('iframe'),year=container.querySelector('select'),status=container.querySelector('[role=status]'),ready=false,current,revision=0,lastPayload,dataPromise;
     function getData(){if(!dataPromise)dataPromise=(async function(){
       var data=await BTG.DBCache.init();if(!data)throw Error('Lineup data could not be loaded.');
-      try{var response=await fetch(EDGE_URL+'?data=lineups',{cache:'no-store',signal:AbortSignal.timeout(12000)}),live=await response.json();if(!response.ok||!live.ok)throw Error();['teams','drivers','driver_cars','app_state','series'].forEach(function(key){if(Array.isArray(live[key]))data[key]=live[key];});BTG.registerNumberSheets(live.number_sheets||[]);}catch(e){status.textContent='Previewing the cached roster.';}
+      try{var response=await fetch(EDGE_URL+'?data=lineups',{cache:'no-store',signal:AbortSignal.timeout(12000)}),live=await response.json();if(!response.ok||!live.ok)throw Error();['teams','drivers','driver_cars','app_state','series','module'].forEach(function(key){if(Array.isArray(live[key]))data[key]=live[key];});BTG.registerNumberSheets(live.number_sheets||[]);}catch(e){status.textContent='Previewing the cached roster.';}
       await BTG.loadLogoManifest();await BTG.discoverNumberSheets();return data;
     })();return dataPromise;}
     function send(){if(ready&&lastPayload)frame.contentWindow.postMessage({type:'btg-studio-load',revision:revision,payload:lastPayload},location.origin);}
@@ -24,7 +24,9 @@
               return {first:driver.vacant?'':parts.slice(0,-1).join(' '),name:driver.vacant?'TBA':parts.slice(-1)[0],img:driver.vacant?'logos/drivers/TBA.png':photo(driver.name,season),flag:match&&match[1],num:number,numberImage:image,numberHidden:style==='hidden',numberColour:custom.ink||null,vacant:!!driver.vacant};}))};}));
         if(request!==revision)return;
         var label=BTG.LineupData.seasonLabel?BTG.LineupData.seasonLabel(season,cfg):String(season);
-        lastPayload={series:context.series,year:season,settings:cfg,seasonLabel:label,logo:cfg.series_logo,teams:teams};send();
+        var mod=(data.module||{})[context.series];
+        var rounds=mod&&mod.rounds?mod.rounds:(BTG.DBCache.getRaces?BTG.DBCache.getRaces(context.series,season):[]).map(function(r){return {round:r.round_number,name:String(r.name||r.circuit||r.city||'').trim()};}).filter(function(r){return r.name;});
+        lastPayload={series:context.series,seriesName:context.series,year:season,settings:cfg,seasonLabel:label,logo:cfg.series_logo,teams:teams,rounds:rounds};send();
       }catch(e){status.textContent=e.message;}
     }
     window.addEventListener('message',function(event){

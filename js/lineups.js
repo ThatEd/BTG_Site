@@ -4,7 +4,7 @@
   var seriesEl=document.getElementById('series-bar'),seasonEl=document.getElementById('lineup-seasons'),status=document.getElementById('lineup-status'),activeSeries='F1',activeYear;
   var data=await BTG.DBCache.init(),lastPayload=null,renderId=0;
   if(!data){status.textContent='Lineup data is unavailable. Please reload to retry.';return;}
-  try{var res=await fetch(api+'?data=lineups',{cache:'no-store',signal:AbortSignal.timeout(15000)});var live=await res.json();if(!res.ok||!live.ok||!Array.isArray(live.settings)||!Array.isArray(live.seasons))throw Error();data.teams=live.teams.filter(function(t){return BTG.seriesIsVisible(t.series);});BTG.registerNumberSheets(live.number_sheets||[]);data.series=live.series.filter(function(s){return BTG.seriesIsVisible(s.series_id);});if(Array.isArray(live.drivers))data.drivers=live.drivers;data.lineup_seasons=live.seasons.filter(function(s){return BTG.seriesIsVisible(s.series);});data.lineup_series_settings=live.settings.filter(function(s){return BTG.seriesIsVisible(s.series);});data.driver_cars=live.driver_cars;data.app_state=live.app_state;}catch(e){status.textContent='Using the last saved database snapshot; recent contracts or branding changes may be unavailable.';}
+  try{var res=await fetch(api+'?data=lineups',{cache:'no-store',signal:AbortSignal.timeout(15000)});var live=await res.json();if(!res.ok||!live.ok||!Array.isArray(live.settings)||!Array.isArray(live.seasons))throw Error();data.teams=live.teams.filter(function(t){return BTG.seriesIsVisible(t.series);});BTG.registerNumberSheets(live.number_sheets||[]);data.series=live.series.filter(function(s){return BTG.seriesIsVisible(s.series_id);});if(Array.isArray(live.drivers))data.drivers=live.drivers;data.lineup_seasons=live.seasons.filter(function(s){return BTG.seriesIsVisible(s.series);});data.lineup_series_settings=live.settings.filter(function(s){return BTG.seriesIsVisible(s.series);});data.driver_cars=live.driver_cars;data.app_state=live.app_state;data.module=live.module;}catch(e){status.textContent='Using the last saved database snapshot; recent contracts or branding changes may be unavailable.';}
   if(!data.lineup_seasons||!data.lineup_series_settings){status.textContent='Lineup settings are not available yet. Please reload shortly.';return;}
   var choices=(data.series||[]).filter(function(s){return BTG.seriesIsVisible(s.series_id) && (data.teams||[]).some(function(t){return t.series===s.series_id;})&&data.lineup_series_settings.some(function(c){return c.series===s.series_id;});}).sort(function(a,b){return a.sort_order-b.sort_order;});
   await BTG.loadLogoManifest();
@@ -69,7 +69,9 @@
           return result;
         })};});
     var seasonLabel=data.lineup_seasons.find(function(s){return s.series===series&&Number(s.year)===year;}).display_name;
-    lastPayload={series:series,year:year,settings:cfg,seasonLabel:seasonLabel,logo:cfg.series_logo,teams:teams};send();
+    var mod=(data.module||{})[series];
+    var rounds=mod&&mod.rounds?mod.rounds:(BTG.DBCache.getRaces?BTG.DBCache.getRaces(series,year):[]).map(function(r){return {round:r.round_number,name:String(r.name||r.circuit||r.city||'').trim()};}).filter(function(r){return r.name;});
+    lastPayload={series:series,seriesName:((data.series||[]).find(function(s){return s.series_id===series;})||{}).name||series,year:year,settings:cfg,seasonLabel:seasonLabel,logo:cfg.series_logo,teams:teams,rounds:rounds};send();
     status.textContent=year>BTG.LineupData.currentYear(data,series)?year+' · '+total+' signed drivers. Remaining seats are unconfirmed.':year+' · '+groups.length+' teams · '+total+' drivers';
     // Paint immediately; asset discovery must not hold up series/season input.
     Promise.all(jobs).then(function(){if(id===renderId)send();}).catch(console.error);

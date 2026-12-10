@@ -269,15 +269,18 @@ const MOTO26=[
 ];
 
 const sfEntry=(i,j)=>{
- const t=S.teams[i],p=t.dr[j],num=p.num??i*4+j+1,indiv=p.teamName||t.team||'TEAM';
+ const t=S.teams[i],p=t.dr[j],num=p.num??i*4+j+1,indiv=p.teamName||t.team||'TEAM',gt=S.preset==='gt500';
+ const flag=S.opts.flag?(gt
+  ?`<span class="sf-flag-inline" role="button" tabindex="0" data-k="flag" data-t="${i}" data-d="${j}" aria-label="Upload flag">${p.flag?`<img src="${p.flag}" alt="">`:esc(p.nation||'')}</span>`
+  :`<div class="sf-flag" role="button" tabindex="0" data-k="flag" data-t="${i}" data-d="${j}" aria-label="Upload flag">${p.flag?`<img src="${p.flag}" alt="">`:esc(p.nation||'🇯🇵')}</div>`):'';
  return `<div class="sf-slot" data-team-index="${i}" data-driver-index="${j}"><div class="sf-card" style="--c:${t.c}">
  <div class="sf-num num" contenteditable="true" spellcheck="false" data-t="${i}" data-d="${j}">${esc(num)}</div>
  <div class="sf-face" role="button" tabindex="0" data-k="img" data-t="${i}" data-d="${j}" aria-label="Upload portrait for ${esc(p.name)}">${p.img?`<img src="${p.img}" alt="">`:SIL}</div>
- ${S.opts.flag?`<div class="sf-flag" role="button" tabindex="0" data-k="flag" data-t="${i}" data-d="${j}" aria-label="Upload flag">${p.flag?`<img src="${p.flag}" alt="">`:esc(p.nation||'🇯🇵')}</div>`:''}
- <div class="sf-data"><span class="t" contenteditable="true" spellcheck="false" data-t="${i}" data-d="${j}">${esc(p.name)}</span><span class="f" contenteditable="true" spellcheck="false" data-t="${i}" data-d="${j}">${esc(p.first||'')}</span></div>
+ ${gt?'':flag}
+ <div class="sf-data">${gt?flag:''}<span class="t" contenteditable="true" spellcheck="false" data-t="${i}" data-d="${j}">${esc(p.name)}</span><span class="f" contenteditable="true" spellcheck="false" data-t="${i}" data-d="${j}">${esc(p.first||'')}</span></div>
  <div class="sf-emblem lg" role="button" tabindex="0" data-k="driverlogo" data-t="${i}" data-d="${j}" aria-label="Upload driver's team logo">${p.logo?`<img src="${p.logo}" alt="">`:`<span class="box">${LOGO}<span class="drvteam" contenteditable="true" spellcheck="false" data-t="${i}" data-d="${j}">${esc(indiv)}</span></span>`}</div>
  <input class="cp" type="color" value="${t.c}" data-t="${i}" aria-label="Team color"></div>${rook(i,j,p)}</div>`;
-};
+}
 function renderSF(b){
  const gt500=S.preset==='gt500',is26=S.preset==='sf26',cls=gt500?'sf24 gt500':is26?'sf26':'sf24';
  b.className=`board ${cls}${S.pv?' pv':''}`;b.style.removeProperty('--tw');b.style.removeProperty('--s');
@@ -291,9 +294,13 @@ function renderSF(b){
  const posterHeight=is26?Math.round(341+88*Math.max(rows,6)):Math.round(246+54*Math.max(rows,5));
  b.style.aspectRatio=is26?`1100 / ${posterHeight}`:`1024 / ${posterHeight}`;
  b.style.setProperty('--density','1');
+ const mark=gt500
+  ? '<div class="sf-logo-mark sf-logo-mark--brand"><img class="sf-series-logo" src="'+esc(S.slogo||'')+'" alt=""><span>'+esc(S.seriesName||'')+'</span></div>'
+  : '${mark}';
+ const roundsText=gt500?(S.rounds||[]).map(function(r,i){var n=(r&&r.round)||i+1,nm=(r&&r.name)||r;return '<span class="r"><i>◉</i>Rd.'+esc(n)+' '+esc(nm)+'</span>';}).join(''):'<span class="r"><i>◉</i>Rd.1 SUZUKA</span><span class="r"><i>◉</i>Rd.2 AUTOPOLIS</span><span class="r"><i>◉</i>Rd.3 SUGO</span><span class="r"><i>◉</i>Rd.4 FUJI</span><span class="r"><i>◉</i>Rd.5 MOTEGI</span><span class="r"><i>◉</i>Rd.6 FUJI</span>';
  const top=is26?
- `<div class="sf-top"><div class="sf-banner"><div class="sf-logo-mark">SUPER<br>FORMULA</div><div class="sf-divider"></div><div><div class="ttl" id="ttl" contenteditable="true" spellcheck="false">${esc(S.title)}</div><div class="sub" id="sub" contenteditable="true" spellcheck="false">${esc(S.sub)}</div></div></div></div><div class="sf26-caption"><div class="ttl" id="year" contenteditable="true" spellcheck="false">${esc(S.year||'2026 DRIVER LINE-UP')}</div></div>`:
- `<div class="sf-top"><div class="sf-banner"><div class="sf-logo-mark">SUPER<br>FORMULA</div><div class="sf-divider"></div><div><div class="ttl" id="ttl" contenteditable="true" spellcheck="false">${esc(S.title)}</div><div class="sub" id="sub" contenteditable="true" spellcheck="false">${esc(S.sub)}</div></div></div><div class="sf24-opening"><div class="ttl" id="year" contenteditable="true" spellcheck="false">${esc(S.year||'2024 SUZUKA CIRCUIT')}</div><div class="sf-rounds">Rd.1 SUZUKA　 ◉ Rd.2 AUTOPOLIS　 ◉ Rd.3 SUGO　 ◉ Rd.4 FUJI　 ◉ Rd.5 MOTEGI　 ◉ Rd.6 FUJI</div></div></div>`;
+ `<div class="sf-top"><div class="sf-banner">${mark}<div class="sf-divider"></div><div><div class="ttl" id="ttl" contenteditable="true" spellcheck="false">${esc(S.title)}</div><div class="sub" id="sub" contenteditable="true" spellcheck="false">${esc(S.sub)}</div></div></div></div><div class="sf26-caption"><div class="ttl" id="year" contenteditable="true" spellcheck="false">${esc(S.year||'2026 DRIVER LINE-UP')}</div></div>`:
+ `<div class="sf-top"><div class="sf-banner">${mark}<div class="sf-divider"></div><div><div class="ttl" id="ttl" contenteditable="true" spellcheck="false">${esc(S.title)}</div><div class="sub" id="sub" contenteditable="true" spellcheck="false">${esc(S.sub)}</div></div></div><div class="sf24-opening"><div class="ttl" id="year" contenteditable="true" spellcheck="false">${esc(S.year||'2024 SUZUKA CIRCUIT')}</div>${roundsText?'<div class="sf-rounds">'+roundsText+'</div>':''}</div></div>`;
  b.innerHTML=(S.opts.hero&&S.hero?`<img class="style-bg-image" src="${S.hero}" alt="">`: '')+top+`<div class="sf-roster" style="grid-template-rows:repeat(${rows},minmax(0,1fr))">${entries.join('')}</div>`+(is26?`<div class="sf-footer">Deloitte.　 HRC　 TOYOTA GAZOO RACING　 YOKOHAMA　 AUTOBACS　 MUGEN　 NAKAJIMA RACING</div>`:'')+`<button type="button" class="style-bg-action" data-k="hero">${S.hero?'Change':'Upload'} background</button>`;
 }
 function motoCard(i){

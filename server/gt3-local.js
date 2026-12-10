@@ -373,6 +373,160 @@ function addMonths(dateStr, months) {
   return d.toISOString().slice(0, 10);
 }
 
+/* Fleet discount: moving or maintaining several cars together costs less per car. */
+function fleetFactor(count) {
+  const n = Math.max(1, Number(count) || 1);
+  if (n >= 5) return 0.62;
+  if (n === 4) return 0.72;
+  if (n === 3) return 0.8;
+  if (n === 2) return 0.9;
+  return 1;
+}
+
+function addDays(dateStr, days) {
+  const d = new Date((dateStr || new Date().toISOString().slice(0, 10)) + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + Math.max(0, Number(days) || 0));
+  return d.toISOString().slice(0, 10);
+}
+
+function pickLocationForId(db, id) {
+  const all = db.garageLocations || [];
+  // Cars are sold in major markets, not every village with a garage.
+  const major = all.filter(function (l) {
+    return l && (l.premiumLocation || (l.units && Number(l.units['8']) > 0));
+  });
+  const locs = major.length ? major : all;
+  if (!locs.length) return null;
+  return locs[hashSeed(String(id)) % locs.length];
+}
+
+/* Cars are listed for sale in a real city, not abstractly. */
+function listingSeller(db, listing) {
+  if (!listing) return null;
+  if (listing.locationId) {
+    const found = (db.garageLocations || []).find(function (l) { return l.id === listing.locationId; });
+    if (found) return found;
+  }
+  const loc = pickLocationForId(db, listing.id);
+  if (!loc) return null;
+  listing.locationId = loc.id;
+  listing.city = loc.city;
+  listing.country = loc.country;
+  listing.countryCode = loc.countryCode;
+  listing.lat = loc.lat;
+  listing.lng = loc.lng;
+  listing.continent = continentOf(loc.countryCode);
+  return listing;
+}
+
+function shippingQuote(db, from, to) {
+  if (!from || !to) return null;
+  const directKm = Math.round(haversineKm(from, to));
+  const fromCode = String(from.countryCode || '').toUpperCase();
+  const toCode = String(to.countryCode || '').toUpperCase();
+  const sameCountry = !!fromCode && !!toCode && fromCode === toCode;
+  const fromCont = from.continent || continentOf(fromCode);
+  const toCont = to.continent || continentOf(toCode);
+  const sameContinent = !!fromCont && !!toCont && fromCont === toCont;
+  const roadKm = Math.round(directKm * num(db.meta.transport.roadFactor));
+  let mode = 'air';
+  if (sameCountry && directKm <= num(db.meta.transport.road.maxKm || 4000)) mode = 'road';
+  else if (sameContinent && directKm <= 8000) mode = 'sea';
+  const cfg = db.meta.transport[mode] || {};
+  const distanceKm = mode === 'road' ? roadKm : directKm;
+  const cost = Math.round(num(cfg.fixed) + distanceKm * num(cfg.perKm));
+  const speeds = db.meta.transport.speeds || {};
+  const days = mode === 'road'
+    ? Math.max(1, Math.ceil(roadKm / num(speeds.roadKmPerDay || 750)) + num(speeds.roadBaseDays == null ? 1 : speeds.roadBaseDays))
+    : mode === 'sea'
+      ? num(speeds.seaBaseDays == null ? 10 : speeds.seaBaseDays) + Math.ceil(directKm / num(speeds.seaKmPerDay || 700))
+      : (directKm > 8000 ? num(speeds.airLongDays || 4) : num(speeds.airBaseDays || 2));
+  return {
+    mode: mode, cost: cost, baseCost: cost, days: days, distanceKm: distanceKm,
+    fromLabel: (from.city || '') + (from.country ? ', ' + from.country : ''),
+    toLabel: (to.city || '') + (to.country ? ', ' + to.country : '')
+  };
+}
+
+function carInTransit(car) {
+  if (!car || !car.transit) return false;
+  if (car.transit.readyAt) return Date.parse(car.transit.readyAt) > Date.now();
+  return String(car.transit.arriveAt) > new Date().toISOString().slice(0, 10);
+}
+
+function moveCarsToGarage(db, carIds, garageId) {
+  const garage = findOwnedGarage(db, garageId);
+  if (!garage) fail('garage_not_found');
+  const ids = Array.isArray(carIds) ? carIds.slice(0, 20) : [];
+  if (!ids.length) fail('no_cars');
+  const moving = [], seen = {};
+  ids.forEach(function (id) {
+    if (seen[id]) return;
+    seen[id] = true;
+    const car = findOwnedCar(db, id);
+    if (!car) fail('owned_car_not_found');
+    if (car.ownerType !== garage.ownerType || car.ownerId !== garage.ownerId) fail('garage_not_owned');
+    if (String(car.homeGarageId) === String(garage.id)) return;
+    if (car.transit && carInTransit(car)) {
+      fail('car_in_transit', car.make + ' ' + car.model + ' is already in transit.');
+    }
+    const from = findOwnedGarage(db, car.homeGarageId);
+    if (!from) fail('car_has_no_garage', car.make + ' ' + car.model + ' has no home garage.');
+    moving.push({ car: car, from: from });
+  });
+  if (!moving.length) fail('no_move', 'Those cars are already in that garage.');
+  const staying = (db.ownedCars || []).filter(function (c) {
+    return c.ownerType === garage.ownerType && c.ownerId === garage.ownerId && String(c.homeGarageId) === String(garage.id);
+  }).length;
+  if (staying + moving.length > num(garage.size)) fail('garage_full');
+  const factor = fleetFactor(moving.length);
+  const depart = universeToday(db);
+  let total = 0;
+  const moves = moving.map(function (m) {
+    const q = shippingQuote(db, m.from, garage);
+    const cost = Math.round(q.cost * factor);
+    total += cost;
+    return { car: m.car, q: q, cost: cost, arriveAt: addDays(depart, q.days) };
+  });
+  if (total > 0) {
+    charge(db, garage.ownerType, garage.ownerId, total, 'car_move',
+      moving.length + ' car' + (moving.length > 1 ? 's' : '') + ' to ' + garage.city +
+      (factor < 1 ? ' · fleet rate ' + Math.round(factor * 100) + '%' : ''));
+  }
+  moves.forEach(function (m) {
+    m.car.homeGarageId = garage.id;
+    m.car.transit = {
+      fromLabel: m.q.fromLabel, toLabel: m.q.toLabel, departAt: depart, arriveAt: m.arriveAt,
+      days: m.q.days, mode: m.q.mode, distanceKm: m.q.distanceKm, cost: m.cost,
+      readyAt: new Date(Date.now() + m.q.days * 86400000).toISOString()
+    };
+  });
+  return { moved: moves.length, total: total, factor: factor, arriveAt: moves[0].arriveAt, days: moves[0].q.days };
+}
+
+/* Several cars entered in the same race share one transport operation. */
+function recomputeRaceFleet(db, ownerType, ownerId, raceId) {
+  const entrant = ownerType === 'team' ? 'team' : 'privateer';
+  const rows = db.entries.filter(function (e) {
+    return e.raceId === raceId && e.status !== 'withdrawn' && e.entrantType === entrant
+      && e.entrantId === ownerId && e.transport;
+  });
+  const factor = fleetFactor(rows.length);
+  let delta = 0;
+  rows.forEach(function (e) {
+    const base = num(e.transport.baseCost || e.transport.cost);
+    const next = Math.round(base * factor);
+    const change = next - num(e.transport.cost);
+    if (!change) return;
+    e.transport.cost = next;
+    e.transport.fleetFactor = factor;
+    e.transport.fleetCars = rows.length;
+    e.total = num(e.total) + change;
+    delta += change;
+  });
+  return delta;
+}
+
 function hashSeed(str) {
   let h = 2166136261;
   for (let i = 0; i < String(str).length; i++) {
@@ -391,8 +545,24 @@ function seededRng(seed) {
 }
 
 function ensureDailyListings(db) {
+  let changed = false;
+  const locs = db.garageLocations || [];
+  (db.carListings || []).forEach(function (listing) {
+    if (listing.locationId && listing.city) return;
+    if (!locs.length) return;
+    const loc = pickLocationForId(db, listing.id);
+    if (!loc) return;
+    listing.locationId = loc.id;
+    listing.city = loc.city;
+    listing.country = loc.country;
+    listing.countryCode = loc.countryCode;
+    listing.lat = loc.lat;
+    listing.lng = loc.lng;
+    listing.continent = continentOf(loc.countryCode);
+    changed = true;
+  });
   const today = new Date().toISOString().slice(0, 10);
-  if (db.carListingsDate === today) return false;
+  if (db.carListingsDate === today) return changed;
   (db.carListings || []).forEach(function (listing) {
     if (listing.status !== 'available') return;
     if (listing.source === 'resale') return;
@@ -423,7 +593,16 @@ function ensureDailyListings(db) {
  * mandatory, so a wallet can go into the red rather than skipping the charge.
  */
 function renewAssetCost(db, row, txType, label) {
-  const annual = num(row.runningCostAnnual);
+  let annual = num(row.runningCostAnnual);
+  if (row && row.carId) {
+    if (!row.runningCostBaseAnnual) row.runningCostBaseAnnual = num(row.runningCostAnnual);
+    const base = num(row.runningCostBaseAnnual);
+    const fleet = (db.ownedCars || []).filter(function (c) {
+      return c.ownerType === row.ownerType && c.ownerId === row.ownerId && c.carId === row.carId;
+    }).length || 1;
+    annual = Math.round(base * fleetFactor(fleet));
+    row.runningCostAnnual = annual;
+  }
   if (!annual || !row.runningCostsPaidUntil) return false;
   const today = universeToday(db);
   let paidUntil = String(row.runningCostsPaidUntil).slice(0, 10);
@@ -556,6 +735,7 @@ function computeTransportFrom(db, car, race, prev) {
     airDays,
     travelDays,
     cost,
+    baseCost: cost,
     gapDays,
     raceToRace: fromType === 'circuit'
   };
@@ -1082,6 +1262,12 @@ const actions = {
       if (!garage) fail('no_garage_capacity');
     }
 
+    let shipping = null;
+    if (listing) {
+      const seller = listingSeller(db, listing);
+      if (seller) shipping = shippingQuote(db, seller, garage);
+    }
+
     let discountApplied = null;
     if (ownerType === 'driver') {
       const buyer = findDriver(db, ownerId);
@@ -1093,8 +1279,18 @@ const actions = {
     }
 
     charge(db, ownerType, ownerId, price, 'car_purchase', condition + ' ' + car.make + ' ' + car.model + ' · ' + km + ' km');
+    if (shipping && shipping.cost > 0) {
+      charge(db, ownerType, ownerId, shipping.cost, 'car_shipping',
+        'Shipping ' + car.make + ' ' + car.model + ' · ' + shipping.fromLabel + ' \u2192 ' + garage.city);
+    }
     const runningCosts = car.runningCosts || null;
-    const runningCostAnnual = runningCosts ? num(runningCosts.total) : 0;
+    const runningCostBaseAnnual = runningCosts ? num(runningCosts.total) : 0;
+    const sameModel = (db.ownedCars || []).filter(function (c) {
+      return c.ownerType === ownerType && c.ownerId === ownerId && c.carId === car.id;
+    }).length;
+    const runningCostAnnual = runningCostBaseAnnual > 0
+      ? Math.round(runningCostBaseAnnual * fleetFactor(sameModel + 1))
+      : 0;
     if (runningCostAnnual > 0) {
       charge(
         db,
@@ -1124,7 +1320,15 @@ const actions = {
       homeGarageId: garage.id,
       purchasedAt: universeNow(db),
       runningCosts: runningCosts,
+      runningCostBaseAnnual: runningCostBaseAnnual,
       runningCostAnnual: runningCostAnnual,
+      shippingCost: shipping ? shipping.cost : 0,
+      transit: shipping ? {
+        fromLabel: shipping.fromLabel, toLabel: shipping.toLabel,
+        departAt: universeToday(db), arriveAt: addDays(universeToday(db), shipping.days),
+        days: shipping.days, mode: shipping.mode, distanceKm: shipping.distanceKm, cost: shipping.cost,
+        readyAt: new Date(Date.now() + shipping.days * 86400000).toISOString()
+      } : null,
       runningCostsPaidUntil: runningCostAnnual > 0 ? addMonths(universeNow(db).slice(0, 10), 12) : null
     };
     if (listing) {
@@ -1136,17 +1340,15 @@ const actions = {
       listing.ownedCarId = rowId;
     }
     db.ownedCars.push(row);
-    return { ownedCar: row };
+    return { ownedCar: row, shipping: shipping };
+  },
+
+  moveCars(db, p) {
+    return moveCarsToGarage(db, p.carIds, p.garageId);
   },
 
   assignCarGarage(db, p) {
-    const car = findOwnedCar(db, p.ownedCarId);
-    if (!car) fail('owned_car_not_found');
-    const garage = findOwnedGarage(db, p.garageId);
-    if (!garage || garage.ownerType !== car.ownerType || garage.ownerId !== car.ownerId) fail('garage_not_owned');
-    if (garage.id !== car.homeGarageId && garageFreeSlots(db, garage.id) < 1) fail('garage_full');
-    car.homeGarageId = garage.id;
-    return { ownedCar: car };
+    return moveCarsToGarage(db, [p.ownedCarId], p.garageId);
   },
 
   sellCar(db, p) {
@@ -1173,6 +1375,16 @@ const actions = {
         listing.km = km;
         listing.price = price;
         listing.source = 'resale';
+        const home = findOwnedGarage(db, car.homeGarageId);
+        if (home) {
+          listing.locationId = home.locationId;
+          listing.city = home.city;
+          listing.country = home.country;
+          listing.countryCode = home.countryCode;
+          listing.lat = home.lat;
+          listing.lng = home.lng;
+          listing.continent = home.continent || continentOf(home.countryCode);
+        }
         listing.soldAt = null;
         listing.soldToType = null;
         listing.soldToId = null;
@@ -1456,6 +1668,9 @@ const actions = {
     if (!race) fail('race_not_found');
     const car = findOwnedCar(db, p.ownedCarId);
     if (!car) fail('owned_car_not_found');
+    if (car.transit && carInTransit(car)) {
+      fail('car_in_transit', 'This car is in transit and arrives on ' + car.transit.arriveAt + '.');
+    }
     const driver = findDriver(db, p.driverId);
     if (!driver) fail('driver_not_found');
     if (race.arrivalDeadline && race.arrivalDeadline < db.meta.currentDate) {
@@ -1577,7 +1792,10 @@ const actions = {
 
     charge(db, ownerType, ownerId, entry.total, 'race_entry', race.name + ' \u00b7 ' + driver.name);
     db.entries.push(entry);
-    return { entry: entry, recalculated: recalculated };
+    const fleet = recomputeRaceFleet(db, ownerType, ownerId, race.id);
+    if (fleet < 0) credit(db, ownerType, ownerId, -fleet, 'transport_fleet', 'Fleet shipping \u00b7 ' + race.name);
+    else if (fleet > 0) charge(db, ownerType, ownerId, fleet, 'transport_fleet', 'Fleet shipping \u00b7 ' + race.name);
+    return { entry: entry, recalculated: recalculated, fleet: fleet };
   },
 
   withdrawEntry(db, p) {
@@ -1590,6 +1808,8 @@ const actions = {
     entry.status = 'withdrawn';
     entry.withdrawnAt = universeNow(db);
     db.entries.splice(idx, 1);
+    const fleet = recomputeRaceFleet(db, ownerType, entry.entrantId, entry.raceId);
+    if (fleet > 0) charge(db, ownerType, entry.entrantId, fleet, 'transport_fleet', 'Fleet shipping \u00b7 ' + entry.raceName);
     return { entry };
   },
 

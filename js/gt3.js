@@ -92,6 +92,46 @@ window.BTG = window.BTG || {};
     return 2 * R * Math.asin(Math.sqrt(h));
   }
 
+  function fleetFactorLocal(n) {
+    n = Math.max(1, Number(n) || 1);
+    if (n >= 5) return 0.62;
+    if (n === 4) return 0.72;
+    if (n === 3) return 0.8;
+    if (n === 2) return 0.9;
+    return 1;
+  }
+  function addDaysLocal(dateStr, days) {
+    var d = parseDate(dateStr || new Date().toISOString().slice(0, 10));
+    d.setUTCDate(d.getUTCDate() + Math.max(0, Number(days) || 0));
+    return d.toISOString().slice(0, 10);
+  }
+  function carInTransitLocal(car) {
+    if (!car || !car.transit) return false;
+    if (car.transit.readyAt) return Date.parse(car.transit.readyAt) > Date.now();
+    return String(car.transit.arriveAt) > new Date().toISOString().slice(0, 10);
+  }
+  function shippingQuoteLocal(from, to) {
+    if (!from || !to || from.lat == null || to.lat == null) return null;
+    var direct = Math.round(haversineKm(from, to));
+    var fromCode = String(from.countryCode || '').toUpperCase();
+    var toCode = String(to.countryCode || '').toUpperCase();
+    var sameCountry = !!fromCode && !!toCode && fromCode === toCode;
+    var sameContinent = from.continent && to.continent ? from.continent === to.continent : true;
+    var roadKm = Math.round(direct * Number(S.meta.transport.roadFactor));
+    var mode = 'air';
+    if (sameCountry && direct <= Number(S.meta.transport.road.maxKm || 4000)) mode = 'road';
+    else if (sameContinent && direct <= 8000) mode = 'sea';
+    var cfg = S.meta.transport[mode] || {};
+    var km = mode === 'road' ? roadKm : direct;
+    var speeds = S.meta.transport.speeds || {};
+    var days = mode === 'road'
+      ? Math.max(1, Math.ceil(roadKm / Number(speeds.roadKmPerDay || 750)) + Number(speeds.roadBaseDays == null ? 1 : speeds.roadBaseDays))
+      : mode === 'sea'
+        ? Number(speeds.seaBaseDays == null ? 10 : speeds.seaBaseDays) + Math.ceil(direct / Number(speeds.seaKmPerDay || 700))
+        : (direct > 8000 ? Number(speeds.airLongDays || 4) : Number(speeds.airBaseDays || 2));
+    return { mode: mode, cost: Math.round(Number(cfg.fixed) + km * Number(cfg.perKm)), days: days, distanceKm: km };
+  }
+
   /* ── Store lookups ─────────────────────────────────────────────────────── */
   function identities() {
     if (!S) return [];
@@ -455,7 +495,7 @@ window.BTG = window.BTG || {};
   function visibleTabs() {
     var mode = options.mode || 'full';
     if (mode === 'facilities') {
-      var tabs = [['garages', 'Garage Network'], ['garage', 'My Garage'], ['teams', 'Teams']];
+      var tabs = [['garages', 'Garage Network'], ['garage', 'My Garage'], ['teams', 'My Team']];
       if (options.isAdmin) { tabs.push(['ownership', 'Car Ownership']); tabs.push(['discounts', 'Discounts']); }
       return tabs;
     }
@@ -469,7 +509,6 @@ window.BTG = window.BTG || {};
   function shellHtml() {
     return '<header class="gt3-hero' + (options.compact ? ' gt3-hero--compact' : '') + '">'
       + '<div class="gt3-hero__main"><div class="gt3-kicker">BTG GT · ' + esc(S ? S.meta.season : '2024') + ' SEASON</div>'
-      + '<img class="gt3-series-logo" src="logos/GT3.png" alt="GT3" onerror="this.style.display=\'none\'">'
       + '<h1 class="gt3-title">Global GT <span>Marketplace</span></h1>'
       + '<p class="gt3-sub">Buy a GT car as a privateer, set up a garage anywhere in the world and race — team car sales open later, then pay your entry and transport for every round you want to drive.</p>'
       + '<div class="gt3-hero__chips"><span class="gt3-chip" id="gt3-rounds-chip">0 rounds</span><span class="gt3-chip" id="gt3-date-chip">GT date · 1 Jun 2024</span></div></div>'
@@ -808,12 +847,24 @@ window.BTG = window.BTG || {};
   }
 
   /* ── Teams ─────────────────────────────────────────────────────────────── */
+  function teamHome(t) {
+    var gs = (S.ownedGarages || []).filter(function (g) { return g.ownerType === 'team' && g.ownerId === t.id; });
+    gs.sort(function (a, b) {
+      return (Number(b.size) || 0) - (Number(a.size) || 0)
+        || (Number(b.unitPrice) || 0) - (Number(a.unitPrice) || 0);
+    });
+    return gs[0] || null;
+  }
+
   function viewTeams() {
     var m = me();
-    return '<div class="gt3-section__head"><div><div class="gt3-section__title">GT teams</div><div class="gt3-section__note">Users create and name their own teams. A team has its own budget, garage, cars and drivers — but GT car sales are privateer-only for now.</div></div><span class="gt3-tag">' + S.teams.length + ' teams</span></div>'
-      + '<div class="gt3-card gt3-section"><div class="gt3-card__head"><span class="gt3-card__title">Create a team</span><span class="gt3-card__sub">Funded from ' + esc(m ? m.name : 'your wallet') + '</span></div><div class="gt3-card__body"><form class="gt3-form" id="gt3-create-team"><div class="gt3-form__row"><div class="gt3-field"><label>Team name</label><input class="gt3-input" name="name" maxlength="48" placeholder="e.g. Apex Endurance" required></div><div class="gt3-field"><label>Initial team budget</label><input class="gt3-input" name="deposit" type="number" min="0" step="50000" value="500000" required></div></div><div class="gt3-form__row"><div class="gt3-field"><label>GT series</label><select class="gt3-select" name="series"><option value="GT3">GT3</option></select></div><div class="gt3-field"><label>Primary colour</label><input class="gt3-input" name="colorPrimary" type="color" value="#dc2626"></div><div class="gt3-field"><label>Secondary colour</label><input class="gt3-input" name="colorSecondary" type="color" value="#f59e0b"></div></div><div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" type="submit">Create team</button><span class="gt3-note">Signup fee <strong>' + esc(money(S.meta.teamSignupFee || 300000)) + '</strong> + deposit. Your wallet: <strong>' + esc(money(m ? m.wallet : 0)) + '</strong></span></div><div class="gt3-note" style="color:var(--gt3-warn)">' + esc(carBuyingBlockedMessage() || CAR_BUYING_RESTRICTED) + ' Creating a team does not unlock car buying yet. GT4 and other GT series will appear in the series list when those grids open.</div></form></div></div>'
-      + (S.teams.length ? '<div class="gt3-grid gt3-grid--2">' + S.teams.map(function (t) {
+    var dashboard = (options.mode || 'full') === 'facilities';
+    var list = dashboard ? S.teams.filter(function (t) { return m && t.ownerId === m.id; }) : S.teams;
+    return '<div class="gt3-section__head"><div><div class="gt3-section__title">' + (dashboard ? 'My GT team' : 'GT teams') + '</div><div class="gt3-section__note">' + (dashboard ? 'Your team, its budget, garage and the drivers and juniors you have hired. Other teams are listed on the public Teams page.' : 'Every GT team in the series. Open a team on the public Teams page for its full profile.') + '</div></div><span class="gt3-tag">' + list.length + (list.length === 1 ? ' team' : ' teams') + '</span></div>'
+      + (dashboard && list.length ? '' : '<div class="gt3-card gt3-section"><div class="gt3-card__head"><span class="gt3-card__title">Create a team</span><span class="gt3-card__sub">Funded from ' + esc(m ? m.name : 'your wallet') + '</span></div><div class="gt3-card__body"><form class="gt3-form" id="gt3-create-team"><div class="gt3-form__row"><div class="gt3-field"><label>Team name</label><input class="gt3-input" name="name" maxlength="48" placeholder="e.g. Apex Endurance" required></div><div class="gt3-field"><label>Initial team budget</label><input class="gt3-input" name="deposit" type="number" min="0" step="50000" value="500000" required></div></div><div class="gt3-form__row"><div class="gt3-field"><label>GT series</label><select class="gt3-select" name="series"><option value="GT3">GT3</option></select></div><div class="gt3-field"><label>Primary colour</label><input class="gt3-input" name="colorPrimary" type="color" value="#dc2626"></div><div class="gt3-field"><label>Secondary colour</label><input class="gt3-input" name="colorSecondary" type="color" value="#f59e0b"></div></div><div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" type="submit">Create team</button><span class="gt3-note">Signup fee <strong>' + esc(money(S.meta.teamSignupFee || 300000)) + '</strong> + deposit. Your wallet: <strong>' + esc(money(m ? m.wallet : 0)) + '</strong></span></div><div class="gt3-note" style="color:var(--gt3-warn)">' + esc(carBuyingBlockedMessage() || CAR_BUYING_RESTRICTED) + ' Creating a team does not unlock car buying yet. GT4 and other GT series will appear in the series list when those grids open.</div></form></div></div>')
+      + (list.length ? '<div class="gt3-grid gt3-grid--2">' + list.map(function (t) {
         var isOwner = t.ownerId === m.id;
+        var home = teamHome(t);
         var cars = carsFor('team', t.id);
         var garages = garagesFor('team', t.id);
         var drivers = t.driverIds.map(findDriver).filter(Boolean);
@@ -821,7 +872,7 @@ window.BTG = window.BTG || {};
         var hasHq = teamHasHq(t.id);
         var contracts = (S.gt3Contracts || []).filter(function (c) { return c.teamId === t.id && c.status === 'active'; });
         var auction = t.auction && t.auction.status === 'live' ? t.auction : null;
-        return '<article class="gt3-card gt3-team" style="border-top:3px solid ' + esc(t.colorPrimary) + '"><div class="gt3-team__top"><div class="gt3-team__badge' + (t.logo ? ' gt3-team__badge--logo' : '') + '" style="' + (t.logo ? '' : 'background:' + esc(t.colorPrimary)) + '">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="' + esc(t.name) + '">' : esc(t.name.slice(0, 1).toUpperCase())) + '</div><div><div class="gt3-team__name">' + esc(t.name) + '</div><div class="gt3-team__owner">Owner: ' + esc(t.ownerName) + '</div></div><div class="gt3-team__money"><strong>' + esc(money(t.budget)) + '</strong><span>Team budget</span></div></div><div class="gt3-team__meta"><span class="gt3-tag gt3-tag--accent">' + esc(t.series || 'GT3') + '</span><span class="gt3-tag">' + drivers.length + ' drivers</span><span class="gt3-tag">' + juniors.length + ' juniors</span><span class="gt3-tag">' + cars.length + ' cars</span><span class="gt3-tag">' + garages.reduce(function (n, g) { return n + Number(g.size); }, 0) + ' slots</span>' + (isOwner ? '<span class="gt3-tag gt3-tag--good">Your team</span>' : '') + '</div><div class="gt3-team__drivers">' + (drivers.length ? drivers.map(function (d) {
+        return '<article class="gt3-card gt3-team" style="border-top:3px solid ' + esc(t.colorPrimary) + '"><div class="gt3-team__top"><div class="gt3-team__badge' + (t.logo ? ' gt3-team__badge--logo' : '') + '" style="' + (t.logo ? '' : 'background:' + esc(t.colorPrimary)) + '">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="' + esc(t.name) + '">' : esc(t.name.slice(0, 1).toUpperCase())) + '</div><div><div class="gt3-team__name">' + esc(t.name) + (home && BTG.flagImg ? ' ' + BTG.flagImg(home.countryCode, 18, 12) : '') + '</div><div class="gt3-team__owner">Owner: ' + esc(t.ownerName) + (home ? ' · Home: ' + esc(home.city) + ', ' + esc(home.country) : '') + '</div></div><div class="gt3-team__money"><strong>' + esc(money(t.budget)) + '</strong><span>Team budget</span></div></div><div class="gt3-team__meta"><span class="gt3-tag gt3-tag--accent">' + esc(t.series || 'GT3') + '</span><span class="gt3-tag">' + drivers.length + ' drivers</span><span class="gt3-tag">' + juniors.length + ' juniors</span><span class="gt3-tag">' + cars.length + ' cars</span><span class="gt3-tag">' + garages.reduce(function (n, g) { return n + Number(g.size); }, 0) + ' slots</span>' + (isOwner ? '<span class="gt3-tag gt3-tag--good">Your team</span>' : '') + '</div><div class="gt3-team__drivers">' + (drivers.length ? drivers.map(function (d) {
           return '<span class="gt3-team__driver">' + esc(d.name) + (isOwner ? ' <button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="removeDriver" data-team="' + esc(t.id) + '" data-driver="' + esc(d.id) + '">✕</button>' : '') + '</span>';
         }).join('') : '<span class="gt3-note">No drivers signed yet.</span>') + '</div>'
           + '<div class="gt3-team__drivers">' + (juniors.length ? juniors.map(function (d) {
@@ -942,6 +993,7 @@ window.BTG = window.BTG || {};
         var free = Math.max(0, Number(g.size) - used);
         var actions = '';
         if (free > 0 && !carBuyingBlocked()) actions += '<button class="gt3-btn gt3-btn--sm gt3-btn--primary" data-act="buyCarForGarage" data-garage="' + esc(g.id) + '">Buy car · ' + free + ' free</button>';
+        if (used > 0 && garages.some(function (x) { return x.id !== g.id && freeSlots(x) > 0; })) actions += '<button class="gt3-btn gt3-btn--sm" data-act="moveCars" data-garage="' + esc(g.id) + '">Move cars</button>';
         if (g.ownership !== 'rented' && g.runningCosts) actions += '<button class="gt3-btn gt3-btn--sm" data-act="garageCosts" data-garage="' + esc(g.id) + '">Costs</button>';
         if (g.ownerType === 'driver' && g.ownership !== 'rented' && used === 0 && teams.length) actions += '<button class="gt3-btn gt3-btn--sm" data-act="transferGarage" data-garage="' + esc(g.id) + '">Move to team (20%)</button>';
         if (g.ownerType === 'team' && g.ownership !== 'rented' && used === 0) actions += '<button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="sellGarage" data-garage="' + esc(g.id) + '">Sell (20%)</button>';
@@ -954,7 +1006,7 @@ window.BTG = window.BTG || {};
           var full = free < 1 && g.id !== c.homeGarageId;
           return '<option value="' + esc(g.id) + '"' + (g.id === c.homeGarageId ? ' selected' : '') + (full ? ' disabled' : '') + '>' + esc(g.city) + ' (' + (g.size - garageOccupancy(g.id)) + ' free)</option>';
         }).join('');
-        return '<div class="gt3-row"><div class="gt3-row__main"><div class="gt3-row__title">' + esc(c.make + ' ' + c.model) + '</div><div class="gt3-row__sub">' + esc(c.condition) + ' · ' + esc((c.km || 0).toLocaleString('en-GB')) + ' km · paid ' + esc(money(c.price)) + ' · ' + esc(o.label) + (c.runningCostAnnual ? ' · running ' + esc(money(c.runningCostAnnual)) + '/yr' : '') + '</div></div><div class="gt3-row__right"><div class="gt3-inline"><select class="gt3-select" data-assign-car="' + esc(c.id) + '">' + garageOpts + '</select>' + (c.ownerType === 'driver' && teams.length ? '<button class="gt3-btn gt3-btn--sm" data-act="moveCarToTeam" data-car="' + esc(c.id) + '">Move to team (20%)</button>' : '') + (c.runningCosts ? '<button class="gt3-btn gt3-btn--sm" data-act="carCosts" data-car="' + esc(c.id) + '">Costs</button>' : '') + '<button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="sellCar" data-car="' + esc(c.id) + '">Sell (40%)</button></div></div></div>';
+        return '<div class="gt3-row"><div class="gt3-row__main"><div class="gt3-row__title">' + esc(c.make + ' ' + c.model) + '</div><div class="gt3-row__sub">' + esc(c.condition) + ' · ' + esc((c.km || 0).toLocaleString('en-GB')) + ' km · paid ' + esc(money(c.price)) + ' · ' + esc(o.label) + (c.runningCostAnnual ? ' · running ' + esc(money(c.runningCostAnnual)) + '/yr' : '') + (c.transit ? ' · in transit to ' + esc(c.transit.toLabel) + ' · arrives ' + esc(c.transit.arriveAt) + ' (' + esc(c.transit.days) + 'd)' : '') + '</div></div><div class="gt3-row__right"><div class="gt3-inline"><select class="gt3-select" data-assign-car="' + esc(c.id) + '">' + garageOpts + '</select>' + (c.ownerType === 'driver' && teams.length ? '<button class="gt3-btn gt3-btn--sm" data-act="moveCarToTeam" data-car="' + esc(c.id) + '">Move to team (20%)</button>' : '') + (c.runningCosts ? '<button class="gt3-btn gt3-btn--sm" data-act="carCosts" data-car="' + esc(c.id) + '">Costs</button>' : '') + '<button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="sellCar" data-car="' + esc(c.id) + '">Sell (40%)</button></div></div></div>';
       }).join('') + '</div>' : '<div class="gt3-card"><div class="gt3-empty">No cars yet. Use an empty garage slot above to buy one.</div></div>');
   }
 
@@ -990,7 +1042,12 @@ window.BTG = window.BTG || {};
     if (tab === 'garage') {
       rootEl.querySelectorAll('[data-assign-car]').forEach(function (sel) {
         sel.addEventListener('change', function () {
-          act('assignCarGarage', { ownedCarId: sel.dataset.assignCar, garageId: sel.value }, 'Car moved to ' + ((findGarage(sel.value) || {}).city || 'garage') + '.');
+          var target = findGarage(sel.value), car = findOwnedCar(sel.dataset.assignCar);
+          if (!target || !car || String(car.homeGarageId) === String(target.id)) return;
+          if (!confirm('Move this car to ' + target.city + '? Transport is charged and the car is in transit on arrival.')) { sel.value = car.homeGarageId; return; }
+          act('assignCarGarage', { ownedCarId: car.id, garageId: target.id }, null).then(function (res) {
+            if (res.ok && res.result) toast('Moved to ' + target.city + ' · ' + money(res.result.total) + ' · ' + res.result.days + 'd transit · arrives ' + res.result.arriveAt, 'good');
+          });
         });
       });
     }
@@ -1050,11 +1107,14 @@ window.BTG = window.BTG || {};
         + (disc ? '<div class="gt3-tag gt3-tag--good" style="margin-bottom:6px">50% first-car discount will be applied</div>' : '')
         + '<div class="gt3-listing-grid">' + listings.map(function (l) {
           var price = disc ? Math.round(l.price * 0.5) : l.price;
+          var ship = shippingQuoteLocal(l, garage);
           return '<article class="gt3-card gt3-listing-card">'
             + (l.image ? '<img class="gt3-car__img" src="' + esc(l.image) + '" alt="' + esc(car.make + ' ' + car.model) + '" onerror="this.style.display=\'none\'">' : '<div class="gt3-car__img gt3-car__img--empty"></div>')
             + '<div class="gt3-car__body"><div class="gt3-car__make">' + esc(l.condition) + '</div><div class="gt3-car__model">' + esc(car.make + ' ' + car.model) + '</div>'
             + '<div class="gt3-car__specs"><span class="gt3-car__spec">' + esc((l.km || 0).toLocaleString('en-GB')) + ' km</span>' + (car.runningCosts ? '<span class="gt3-car__spec">' + esc(money(car.runningCosts.total)) + '/yr</span>' : '') + '</div>'
             + '<div class="gt3-car__prices"><div class="gt3-price"><div class="gt3-price__k">Price</div><div class="gt3-price__v">' + esc(money(price)) + '</div></div></div>'
+            + '<div class="gt3-note">Sold in ' + esc((l.city || '') + (l.country ? ', ' + l.country : '')) + '</div>'
+            + (ship ? '<div class="gt3-note">Shipping ' + esc(money(ship.cost)) + ' · ' + ship.days + 'd ' + esc(ship.mode) + '</div>' : '')
             + '<button class="gt3-btn gt3-btn--primary" data-buy-listing="' + esc(l.id) + '"' + (canStore && !blocked ? '' : ' disabled') + '>Buy this car</button></div></article>';
         }).join('') + '</div>'
         + '<div class="gt3-inline"><button class="gt3-btn" type="button" data-close>Cancel</button></div></div>';
@@ -1109,9 +1169,12 @@ window.BTG = window.BTG || {};
         var disc = discountAvailable(ownerType, ownerId, 'car');
         var listingCards = listings.map(function (l) {
           var price = disc ? Math.round(l.price * 0.5) : l.price;
+          var ship = shippingQuoteLocal(l, garage);
           return '<article class="gt3-card gt3-listing-card"><img class="gt3-car__img" src="' + esc(l.image || car.image || '') + '" alt="' + esc(car.make + ' ' + car.model) + '" title="Click to enlarge" onerror="this.style.display=\'none\'">'
             + '<div class="gt3-car__body"><div class="gt3-car__make">' + esc(l.condition) + '</div><div class="gt3-car__model">' + esc(car.make + ' ' + car.model) + '</div>'
             + '<div class="gt3-car__prices"><div class="gt3-price"><div class="gt3-price__k">Price</div><div class="gt3-price__v">' + esc(money(price)) + '</div></div></div>'
+            + '<div class="gt3-note">Sold in ' + esc((l.city || '') + (l.country ? ', ' + l.country : '')) + '</div>'
+            + (ship ? '<div class="gt3-note">Shipping ' + esc(money(ship.cost)) + ' · ' + ship.days + 'd ' + esc(ship.mode) + '</div>' : '')
             + '<button class="gt3-btn gt3-btn--primary" data-buy-listing="' + esc(l.id) + '" type="button"' + (freeSlots(garage) > 0 && !carBuyingBlocked() ? '' : ' disabled') + '>Buy this car</button></div></article>';
         }).join('');
         right.innerHTML = '<div class="gt3-slot-right__title">' + esc(car.make + ' ' + car.model) + '</div>'
@@ -1124,8 +1187,13 @@ window.BTG = window.BTG || {};
         });
         right.querySelectorAll('[data-buy-listing]').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            act('buyCar', { ownerType: ownerType, ownerId: ownerId, listingId: btn.dataset.buyListing, garageId: garage.id }, 'Car bought.')
-              .then(function (res) { if (res.ok) closeModal(); });
+            act('buyCar', { ownerType: ownerType, ownerId: ownerId, listingId: btn.dataset.buyListing, garageId: garage.id }, null)
+              .then(function (res) {
+                if (!res.ok) return;
+                var sh = res.result && res.result.shipping, tr = res.result && res.result.ownedCar && res.result.ownedCar.transit;
+                toast('Car bought' + (sh ? ' · shipping ' + money(sh.cost) + ' · ' + sh.days + 'd transit' : '') + (tr ? ' · arrives ' + tr.arriveAt : ''), 'good');
+                closeModal();
+              });
           });
         });
         right.querySelectorAll('.gt3-listing-card .gt3-car__img').forEach(function (imgEl) {
@@ -1243,6 +1311,42 @@ window.BTG = window.BTG || {};
       bodyEl.querySelector('[data-close]').addEventListener('click', closeModal);
       bodyEl.querySelector('#gt3-transfer-confirm').addEventListener('click', function () {
         act('transferGarageToTeam', { garageId: garage.id, teamId: bodyEl.querySelector('#gt3-transfer-team').value }, 'Garage moved to the team.').then(function (res) { if (res.ok) closeModal(); });
+      });
+    });
+  }
+
+  function openMoveCars(garageId) {
+    var garage = findGarage(garageId);
+    if (!garage) return toast('Garage not found.', 'bad');
+    var cars = S.ownedCars.filter(function (c) {
+      return c.ownerType === garage.ownerType && c.ownerId === garage.ownerId
+        && String(c.homeGarageId) === String(garage.id) && !carInTransitLocal(c);
+    });
+    if (!cars.length) return toast('No cars available to move from ' + garage.city + '.', 'bad');
+    var targets = S.ownedGarages.filter(function (g) {
+      return g.id !== garage.id && g.ownerType === garage.ownerType && g.ownerId === garage.ownerId && freeSlots(g) > 0;
+    });
+    if (!targets.length) return toast('No other garage has free space.', 'bad');
+    var body = '<div class="gt3-form">'
+      + '<div class="gt3-note">Move several cars together and each one costs less: 2 cars 10% off, 3 cars 20% off, 4 cars 28% off, 5+ 38% off. Transport is charged and every car is in transit until it arrives.</div>'
+      + '<div class="gt3-field"><label>Destination garage</label><select class="gt3-select" id="gt3-move-target">'
+      + targets.map(function (g) { return '<option value="' + esc(g.id) + '">' + esc(g.city) + ', ' + esc(g.country) + ' \u00b7 ' + freeSlots(g) + ' free</option>'; }).join('')
+      + '</select></div>'
+      + '<div class="gt3-field"><label>Cars in ' + esc(garage.city) + '</label>'
+      + cars.map(function (c, i) {
+          return '<label class="gt3-inline" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="gt3-move-car" value="' + esc(c.id) + '"' + (i === 0 ? ' checked' : '') + '> ' + esc(c.make + ' ' + c.model) + '</label>';
+        }).join('')
+      + '</div>'
+      + '<button class="gt3-btn gt3-btn--primary" type="button" id="gt3-move-go">Move selected</button></div>';
+    openModal('Move cars from ' + garage.city, body, function (bodyEl) {
+      bodyEl.querySelector('#gt3-move-go').addEventListener('click', function () {
+        var ids = Array.prototype.slice.call(bodyEl.querySelectorAll('.gt3-move-car:checked')).map(function (x) { return x.value; });
+        if (!ids.length) return toast('Select at least one car.', 'bad');
+        act('moveCars', { carIds: ids, garageId: bodyEl.querySelector('#gt3-move-target').value }, null).then(function (res) {
+          if (!res.ok) return;
+          toast('Moved ' + res.result.moved + ' car' + (res.result.moved > 1 ? 's' : '') + ' \u00b7 ' + money(res.result.total) + ' \u00b7 ' + res.result.days + 'd transit', 'good');
+          closeModal();
+        });
       });
     });
   }
@@ -1577,9 +1681,14 @@ window.BTG = window.BTG || {};
     var km = mode === 'road' ? roadKm : Math.round(direct);
     var cfg = S.meta.transport[mode];
     var handlingFee = islandMove && mode !== 'road' ? Number(S.meta.transport.islandHandling || 0) : 0;
-    var cost = Math.round(Number(cfg.fixed) + km * Number(cfg.perKm) + handlingFee);
+    var baseCost = Math.round(Number(cfg.fixed) + km * Number(cfg.perKm) + handlingFee);
+    var fleetCars = 1 + S.entries.filter(function (e) {
+      return e.raceId === race.id && e.status !== 'withdrawn'
+        && e.entrantType === (car.ownerType === 'team' ? 'team' : 'privateer') && e.entrantId === car.ownerId;
+    }).length;
+    var cost = Math.round(baseCost * fleetFactorLocal(fleetCars));
     var travelDays = mode === 'road' ? roadDays : (mode === 'sea' ? seaDays : airDays);
-    return { fromType: fromType, fromLabel: fromType === 'circuit' ? from.circuit + ' (' + from.city + ')' : garage.city + ' (' + garage.country + ')', toLabel: race.circuit + ' (' + race.city + ')', reportBy: reportBy, distanceKm: km, mode: mode, island: islandMove, roadLinkedIsland: roadLinkedIsland, handlingFee: handlingFee, availableDays: availableDays, roadDays: roadDays, seaDays: seaDays, airDays: airDays, travelDays: travelDays, cost: cost, gapDays: gapDays };
+    return { fleetCars: fleetCars, baseCost: baseCost, fromType: fromType, fromLabel: fromType === 'circuit' ? from.circuit + ' (' + from.city + ')' : garage.city + ' (' + garage.country + ')', toLabel: race.circuit + ' (' + race.city + ')', reportBy: reportBy, distanceKm: km, mode: mode, island: islandMove, roadLinkedIsland: roadLinkedIsland, handlingFee: handlingFee, availableDays: availableDays, roadDays: roadDays, seaDays: seaDays, airDays: airDays, travelDays: travelDays, cost: cost, gapDays: gapDays };
   }
 
   function openEntry(raceId, presetTeamId) {
@@ -1632,7 +1741,7 @@ window.BTG = window.BTG || {};
 
           preview.innerHTML = '<div class="gt3-breakdown" style="margin-top:2px"><div class="gt3-breakdown__row"><span>Entry fee</span><strong>' + (season ? '\u20ac0 \u00b7 season covered' : esc(money(race.entryFee))) + '</strong></div>'
             + (season ? '<div class="gt3-breakdown__note">Covered by ' + esc(season.productLabel) + '.</div>' : '')
-            + (t ? '<div class="gt3-breakdown__row"><span>Transport \u00b7 ' + esc(t.mode === 'air' ? 'air freight' : t.mode === 'sea' ? 'sea freight' : 'road') + ' \u00b7 ' + esc(t.distanceKm.toLocaleString('en-GB')) + ' km</span><strong>' + esc(money(t.cost)) + '</strong></div><div class="gt3-breakdown__note">' + esc(t.fromType === 'circuit' ? 'Race-to-race (gap ' + t.gapDays + ' days): ' : 'From garage: ') + esc(t.fromLabel) + ' → ' + esc(t.toLabel) + ' \u00b7 Report by ' + esc(t.reportBy) + ' \u00b7 ' + esc(t.travelDays) + 'd transit / ' + esc(t.availableDays) + 'd available' + (t.roadLinkedIsland ? ' \u00b7 island road link' : '') + '</div>' : '<div class="gt3-breakdown__note">No home garage on this car \u2014 assign one in My Garage first.</div>')
+            + (t ? '<div class="gt3-breakdown__row"><span>Transport \u00b7 ' + esc(t.mode === 'air' ? 'air freight' : t.mode === 'sea' ? 'sea freight' : 'road') + ' \u00b7 ' + esc(t.distanceKm.toLocaleString('en-GB')) + ' km</span><strong>' + esc(money(t.cost)) + '</strong></div><div class="gt3-breakdown__note">' + esc(t.fromType === 'circuit' ? 'Race-to-race (gap ' + t.gapDays + ' days): ' : 'From garage: ') + esc(t.fromLabel) + ' → ' + esc(t.toLabel) + ' \u00b7 Report by ' + esc(t.reportBy) + ' \u00b7 ' + esc(t.travelDays) + 'd transit / ' + esc(t.availableDays) + 'd available' + (t.fleetCars > 1 ? ' \u00b7 fleet rate ' + Math.round(fleetFactorLocal(t.fleetCars) * 100) + '% for ' + t.fleetCars + ' cars' : '') + (t.roadLinkedIsland ? ' \u00b7 island road link' : '') + '</div>' : '<div class="gt3-breakdown__note">No home garage on this car \u2014 assign one in My Garage first.</div>')
             + (t && t.handlingFee ? '<div class="gt3-breakdown__row"><span>Island freight handling</span><strong>' + esc(money(t.handlingFee)) + '</strong></div>' : '')
             + (sup ? '<div class="gt3-breakdown__row"><span>Race support package (total)</span><strong>' + esc(money(sup)) + '</strong></div>' : '')
             + '<div class="gt3-breakdown__row gt3-breakdown__total"><span>Total</span><span>' + esc(money(total)) + '</span></div><div class="gt3-breakdown__row"><span>Balance after entry</span><span>' + esc(money(wallet - total)) + '</span></div>'
@@ -1699,6 +1808,7 @@ window.BTG = window.BTG || {};
     else if (a === 'buyGarage') openBuyGarage(b.dataset.location, Number(b.dataset.size));
     else if (a === 'buyCarForGarage') openBuyCarForGarage(b.dataset.garage);
     else if (a === 'transferGarage') openTransferGarage(b.dataset.garage);
+    else if (a === 'moveCars') openMoveCars(b.dataset.garage);
     else if (a === 'moveCarToTeam') openMoveCarToTeam(b.dataset.car);
     else if (a === 'sellGarage') {
       var sg = findGarage(b.dataset.garage);

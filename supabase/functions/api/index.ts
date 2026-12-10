@@ -13,6 +13,7 @@
      supabase functions deploy api --no-verify-jwt
    â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
+
 const SUPABASE_URL = (Deno.env.get('SUPABASE_URL') || 'https://jocmjietuviegelluiev.supabase.co').replace(/\/+$/, '');
 const BASE = SUPABASE_URL + '/rest/v1/';
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
@@ -189,6 +190,48 @@ function weightedOvr(d) {
   var w = 0;
   SKILL_KEYS.forEach(function (k) { w += num(d[k]) * SKILL_WEIGHTS[k]; });
   return Math.max(0, Math.min(99, Math.round(w)));
+}
+
+/** Live average driver profile per tier, used as the new-driver baseline. */
+function driverStartingRatingOptions(drivers, teams, seriesRows) {
+  var seriesById = {}, teamById = {}, tiers = {};
+  (seriesRows || []).forEach(function (s) {
+    var id = str(s.series_id);
+    if (id && s.tier != null) seriesById[id] = { id: id, name: str(s.name) || id, tier: num(s.tier) };
+  });
+  (teams || []).forEach(function (t) { teamById[String(t.team_id)] = t; });
+  (drivers || []).forEach(function (d) {
+    var team = teamById[String(d.team_id)];
+    var series = team && seriesById[str(team.series)];
+    if (!series) return;
+    var acc = tiers[series.id] || (tiers[series.id] = { series: series, drivers: [] });
+    acc.drivers.push(d);
+  });
+  var activeTiers = Object.keys(tiers).map(function (k) { return tiers[k].series.tier; });
+  var minTier = Math.min.apply(null, activeTiers);
+  if (!Number.isFinite(minTier)) return [];
+  function median(values) {
+    values = values.filter(function (v) { return Number.isFinite(v); }).sort(function (a, b) { return a - b; });
+    if (!values.length) return 0;
+    var middle = Math.floor(values.length / 2);
+    return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
+  }
+  return Object.keys(tiers).map(function (id) {
+    var acc = tiers[id], series = acc.series, rows = acc.drivers;
+    var baselineOvr = median(rows.map(function (d) { return num(d.ovr); }));
+    var baselineTargetOvr = median(rows.map(function (d) { return num(d.target_ovr); }));
+    var attributes = {};
+    SKILL_KEYS.forEach(function (key) { attributes[key] = median(rows.map(function (d) { return num(d[key]); })); });
+    // Keep the live median skill shape while aligning its weighted OVR to the
+    // actual median OVR shown on the roster (F1 80, XGT 75 in current data).
+    var correction = baselineOvr - weightedOvr(attributes);
+    SKILL_KEYS.forEach(function (key) { attributes[key] = Math.max(0, Math.min(99, attributes[key] + correction)); });
+    return {
+      seriesId: series.id, name: series.name, tier: series.tier, drivers: rows.length,
+      baselineOvr: baselineOvr, baselineTargetOvr: baselineTargetOvr,
+      attributes: attributes, maxOffset: series.tier === minTier ? 10 : 5
+    };
+  }).filter(Boolean).sort(function (a, b) { return a.tier - b.tier || a.name.localeCompare(b.name); });
 }
 
 function hexToRgb(hex) {
@@ -741,6 +784,8 @@ async function sessionPayload(user, token) {
       if (u.driver_name) hasSet.add('n:' + normName(u.driver_name));
     });
     var teams = await pg('GET', 'Teams', { select: '*' });
+    var ratingSeriesRows = await pg('GET', 'series', { select: 'series_id,name,tier' });
+    var ratingSeries = driverStartingRatingOptions(drivers, teams, ratingSeriesRows);
     var tps = await pg('GET', 'Team Principals', { select: '*' });
     var tpAcct = await pg('GET', 'Users', { role: 'eq.tp', select: 'tp_id' });
     var tpSet = new Set();
@@ -787,6 +832,7 @@ async function sessionPayload(user, token) {
       ok: true, role: 'admin', username: str(user.username), token: token,
       drivers: drivers.map(function (d) { return driverFromRow(d, byId, hasSet, true); }),
       teams: teams.map(teamFromRow),
+      ratingSeries: ratingSeries,
       usernames: accounts.map(function (a) { return a.username; }),
       accounts: accounts,
       month: state.month, year: state.year,
@@ -1565,19 +1611,27 @@ async function adminCreateDriver(p) {
   if (!p.driverName) return { ok: false, error: 'missing_driver_name' };
   var dup = await pg('GET', 'Drivers', { full_name: 'eq.' + p.driverName });
   if (dup.length) return { ok: false, error: 'driver_already_exists' };
-  var presets = { standard: [70, 85], junior: [60, 80], experienced: [80, 90] };
-  var presetName = p.preset == null ? 'standard' : String(p.preset);
-  if (!Object.prototype.hasOwnProperty.call(presets, presetName)) return { ok: false, error: 'invalid_driver_preset' };
-  var preset = presets[presetName];
+  var currentDrivers = await pg('GET', 'Drivers', { select: '*' });
+  var currentTeams = await pg('GET', 'Teams', { select: '*' });
+  var currentSeries = await pg('GET', 'series', { select: 'series_id,name,tier' });
+  var profiles = driverStartingRatingOptions(currentDrivers, currentTeams, currentSeries);
+  var profile = profiles.filter(function (x) { return x.seriesId === str(p.seriesId); })[0];
+  if (!profile) return { ok: false, error: 'invalid_starting_series' };
+  var offset = Math.round(num(p.ovrOffset));
+  if (Math.abs(offset) > profile.maxOffset) return { ok: false, error: 'invalid_ovr_offset', maxOffset: profile.maxOffset };
+  var starting = {};
+  SKILL_KEYS.forEach(function (k) { starting[k] = Math.max(0, Math.min(99, Math.round(num(profile.attributes[k]) + offset))); });
+  var startingOvr = weightedOvr(starting);
+  var targetOvr = Math.max(0, Math.min(99, Math.round(profile.baselineTargetOvr + offset)));
   var fields = { full_name: p.driverName, nation: p.nation || '' };
-  SKILL_KEYS.forEach(function (k) { fields[k] = preset[0]; });
-  fields.ovr = preset[0]; fields.target_ovr = preset[1];
+  SKILL_KEYS.forEach(function (k) { fields[k] = starting[k]; });
+  fields.ovr = startingOvr; fields.target_ovr = targetOvr;
   var rows = await pg('POST', 'Drivers', null, fields);
   // seed driver finances (2M starting capital)
   try { await pg('POST', 'Driver Finances', null, { driver_name: p.driverName, amount: 2000000 }); } catch (e) {}
   var d = rows[0] ? rows[0] : (await findDriver(p.driverName));
-  await logAdmin(ctx, 'adminCreateDriver | created ' + p.driverName + ' | nation=' + (p.nation || '') + ' | preset=' + presetName + ' | ovr=' + preset[0] + ' target=' + preset[1]);
-  return { ok: true, presetApplied: presetName, driver: driverFromRow(d, (await teamsCache()).byId, {}, true) };
+  await logAdmin(ctx, 'adminCreateDriver | created ' + p.driverName + ' | nation=' + (p.nation || '') + ' | series=' + profile.seriesId + ' tier=' + profile.tier + ' offset=' + offset + ' | ovr=' + startingOvr + ' target=' + targetOvr);
+  return { ok: true, startingSeries: profile.seriesId, startingOvr: startingOvr, targetOvr: targetOvr, driver: driverFromRow(d, (await teamsCache()).byId, {}, true) };
 }
 
 async function adminSetDriverNumber(p) {
@@ -1752,6 +1806,58 @@ async function validNumberStyle(value) {
   if(typeof value!=='string'||value.length>180||!/^[\w /.-]+:[\w .-]+$/.test(value)||value.includes('..'))return false;
   return (await pg('GET','number_sheet_catalog',{select:'id',id:'eq.'+value,kind:'eq.discovered',limit:'1'})).length===1;
 }
+/* Teams that live in their own module (currently the GT engine) still have to
+   appear in the shared team/lineup views. Read that state and project it into
+   the same rows the main DB exposes, so nothing downstream needs a special case. */
+async function moduleTeams() {
+  try {
+    var rows = await pg('GET','gt3_state',{id:'eq.default',select:'data'});
+    var db = rows && rows[0] && rows[0].data;
+    if (!db || !Array.isArray(db.teams)) return null;
+    var drivers = Array.isArray(db.drivers) ? db.drivers : [];
+    var garages = Array.isArray(db.ownedGarages) ? db.ownedGarages : [];
+    var byId = {}; drivers.forEach(function (d) { if (d && d.id) byId[d.id] = d; });
+    var year = Number(String((db.meta && db.meta.currentDate) || '2024').slice(0,4)) || 2024;
+    function homeFor(id) {
+      // Nationality is the location of the team's biggest garage.
+      var list = garages.filter(function (g) { return g && g.ownerType === 'team' && g.ownerId === id; });
+      list.sort(function (a, b) {
+        return (Number(b.size) || 0) - (Number(a.size) || 0)
+          || (Number(b.unitPrice) || 0) - (Number(a.unitPrice) || 0);
+      });
+      return list[0] || null;
+    }
+    var teams = [], contracts = [], extraDrivers = [];
+    db.teams.forEach(function (t) {
+      if (!t || !t.id) return;
+      var tid = 'gt3-' + t.id, home = homeFor(t.id);
+      teams.push({
+        team_id: tid, team_key: tid, team_name: String(t.name || tid), series: 'GT3',
+        color_primary: t.colorPrimary || t.color || '#c8102e',
+        color_secondary: t.colorSecondary || '#111111',
+        logo: t.logo || null, number_style: 'auto', number_customization: {},
+        nation: home ? String(home.countryCode || '').toUpperCase() : '',
+        home_city: home ? home.city : null,
+        home_country: home ? home.country : null,
+        home_garage: home ? (home.name || '') : null,
+        module_team_id: t.id
+      });
+      (t.driverIds || []).forEach(function (id, i) {
+        var d = byId[id]; if (!d) return;
+        contracts.push({ driver_name: d.name, team_id: tid, seat: i + 1, contract_role: 'driving', from_year: year, till_year: year });
+        if (!extraDrivers.some(function (x) { return x.full_name === d.name; })) {
+          extraDrivers.push({ driver_id: d.id, full_name: d.name, nation: d.nation || '', driver_number: d.number || null, team_id: null });
+        }
+      });
+    });
+    var rounds = (db.races || []).slice()
+      .sort(function (a, b) { return (Number(a.round) || 0) - (Number(b.round) || 0); })
+      .map(function (r) { return { round: r.round, name: String(r.name || r.circuit || r.city || '') }; })
+      .filter(function (r) { return r.name; });
+    return { year: year, teams: teams, contracts: contracts, drivers: extraDrivers, rounds: rounds };
+  } catch (e) { return null; }
+}
+
 async function publicBranding(withContracts) {
   var teams = await pg('GET','Teams',{select:'team_id,team_key,team_name,series,color_primary,color_secondary,logo,number_style,number_customization'});
   var settings = await pg('GET','lineup_series_settings',{select:'*'});
@@ -1763,6 +1869,29 @@ async function publicBranding(withContracts) {
     out.drivers = await pg('GET','Drivers',{select:'driver_id,full_name,nation,driver_number,team_id'});
     out.driver_cars = await pg('GET','Contracts',{select:'driver_name,team_id,seat,contract_role,from_year,till_year',seat:'gte.1'});
     out.app_state = await pg('GET','app_state',{select:'series,year'});
+  }
+  var mod = await moduleTeams();
+  if (mod) {
+    out.teams = out.teams.concat(mod.teams);
+    if (!out.series.some(function (x) { return String(x.series_id) === 'GT3'; })) {
+      out.series.push({ series_id: 'GT3', name: 'GT3', tier: 2, color: '#c8102e', sort_order: 55 });
+    }
+    if (!out.seasons.some(function (x) { return String(x.series) === 'GT3'; })) {
+      out.seasons.push({ series: 'GT3', year: mod.year, season_number: 1, display_name: 'Season 1: ' + mod.year });
+    }
+    if (!out.settings.some(function (x) { return String(x.series) === 'GT3'; })) {
+      out.settings.push({ series: 'GT3', layout: 'gt500', background: 'dark', accent: '#c8102e',
+        title: 'DRIVER LINE-UP', season_start_year: mod.year, season_start_number: 1,
+        numbered_seasons: true, number_style: 'auto', series_logo: 'logos/GT3.png',
+        editor_config: {}, season_label_format: 'number_year' });
+    }
+    out.module = { GT3: { year: mod.year, rounds: mod.rounds } };
+    if (withContracts) {
+      out.driver_cars = out.driver_cars.concat(mod.contracts);
+      mod.drivers.forEach(function (d) {
+        if (!out.drivers.some(function (x) { return String(x.full_name) === d.full_name; })) out.drivers.push(d);
+      });
+    }
   }
   return out;
 }
@@ -4969,8 +5098,20 @@ async function teamDesignContext(teamId) {
 async function designContextForBase(teamId, partId, designId) {
   var ctx = await teamDesignContext(teamId);
   if (!num(designId)) return ctx;
-  var base = await pg('GET', 'team_part_stats', { team_id: 'eq.' + teamId, part_type: 'eq.' + partId, design_id: 'eq.' + num(designId), select: 'design_id' });
-  if (base.length) return ctx;
+  var base = await pg('GET', 'team_part_stats', { team_id: 'eq.' + teamId, part_type: 'eq.' + partId, design_id: 'eq.' + num(designId), select: PART_STAT_SELECT + ',design_id,day_completed' });
+  if (base.length) {
+    var team = teamById((await teamsCache()).byId, teamId);
+    var today = await partsToday(team ? team.series : 'F1');
+    var completedDay = num(base[0].day_completed);
+    if (!(completedDay > 0) || completedDay > serialDay(today)) return null;
+    // A fitted/imported design is a valid base, but it must replace that part
+    // in the context. Returning the current fitted context here made every
+    // base selection produce the same estimate.
+    var baseStats = {};
+    PART_STAT_COLUMNS.forEach(function (column) { baseStats[column[1]] = base[0][column[0]]; });
+    ctx.fitted = substitutePart(ctx.fitted, partId, baseStats);
+    return ctx;
+  }
   var rows = await pg('GET', 'part_designs', { team_id: 'eq.' + teamId, design_id: 'eq.' + num(designId), select: '*' });
   var d = rows[0];
   if (!d || (num(d.part_id) !== partId && num(d.part_type) !== partId)
@@ -5333,13 +5474,14 @@ async function partsCatalog(p) {
   var tpsRows = [];
   try { tpsRows = await pg('GET', 'team_part_stats', { team_id: 'eq.' + team.teamId, select: '*' }); } catch (e) { /* table not present */ }
   var year = num(String(today || '').slice(0, 4)) || 2024;
+  var completedThrough = serialDay(today);
   var catNames = {};
   catalog.forEach(function (c) { catNames[num(c.part_id)] = str(c.name); });
   var designsList = [];
   tpsRows.forEach(function (r) {
     var pt = num(r.part_type);
     if (pt < 3 || pt > 8) return; // engine/ERS/gearbox aren't designed parts
-    if (num(r.day_completed) <= 0) return; // still in development â€” not manufacturable yet
+    if (num(r.day_completed) <= 0 || num(r.day_completed) > completedThrough) return; // only designs that have actually completed
     designsList.push({ design_id: num(r.design_id), part_id: pt, part_name: str(r.part_name), name: partDesignName(team.teamKey, pt, 1, year), status: 'designed', introduced: true, quantity: num(r.quantity) || 0, note: str(r.note) || null, source: 'fitted' });
   });
   // Developed designs (finished + ready dev programs) are also manufacturable:
@@ -6401,7 +6543,10 @@ async function moneyLog(p) {
   var rows = [];
   try {
     if (ctx.role === 'driver') {
-      rows = await pg('GET', 'money_log', { driver_id: 'eq.' + ctx.driverId, select: '*', order: 'log_id.desc', limit: 300 });
+      // Salary outflows are team expenses. They retain driver_id for audit and
+      // team-payee attribution, but are not transactions against the driver's
+      // wallet. Only rows without team_id belong in the driver's personal log.
+      rows = await pg('GET', 'money_log', { driver_id: 'eq.' + ctx.driverId, team_id: 'is.null', select: '*', order: 'log_id.desc', limit: 300 });
     } else if (ctx.role === 'tp') {
       var ids = (ctx.teamIds || []).filter(function (id) { return id > 0; });
       rows = ids.length ? await pg('GET', 'money_log', { team_id: 'in.(' + ids.join(',') + ')', select: '*', order: 'log_id.desc', limit: 300 }) : [];
@@ -6501,7 +6646,16 @@ async function partsAllocationView(p) {
     if (num(r.day_completed) <= 0) return;        // only developed parts
     var baseDesign = num(r.design_id);
     var baseQty = Math.max(0, num(r.quantity) || 0);
-    var designs = [{ design_id: baseDesign, name: partDesignName(team.teamKey, pt, 1, year), source: 'fitted', quantity: baseQty,
+    var car1Design = r.car1_design_id != null ? num(r.car1_design_id) : baseDesign;
+    var car2Design = r.car2_design_id != null ? num(r.car2_design_id) : baseDesign;
+    function stockFor(designId, quantity) {
+      var installed = (car1Design === num(designId) ? 1 : 0) + (car2Design === num(designId) ? 1 : 0);
+      return { quantity: Math.max(0, num(quantity) || 0), installed: installed,
+        available: Math.max(0, (num(quantity) || 0) - installed) };
+    }
+    var baseStock = stockFor(baseDesign, baseQty);
+    var designs = [{ design_id: baseDesign, name: partDesignName(team.teamKey, pt, 1, year), source: 'fitted',
+      quantity: baseStock.quantity, installed: baseStock.installed, available: baseStock.available,
       performance: allocationPerformance(r, false, designLaps.laps[pt + ':' + baseDesign] || 0, configs[pt] || {}, meta) }];
     desRows.forEach(function (d) {
       if (num(d.part_type) !== pt && num(d.part_id) !== pt) return;
@@ -6512,14 +6666,16 @@ async function partsAllocationView(p) {
       var ready = d.introduced !== false || st === 'designed' || st === 'tested';
       if (!ready) return;
       var nm = devNameFor(pt, d.design_id) || ('Design #' + num(d.design_id));
-      designs.push({ design_id: num(d.design_id), name: nm, source: 'developed', quantity: Math.max(0, num(d.quantity) || 0),
+      var stock = stockFor(d.design_id, d.quantity);
+      designs.push({ design_id: num(d.design_id), name: nm, source: 'developed', quantity: stock.quantity,
+        installed: stock.installed, available: stock.available,
         performance: allocationPerformance(d, true, designLaps.laps[pt + ':' + num(d.design_id)] || 0, configs[pt] || {}, meta) });
     });
     parts.push({
       part_id: pt, part_name: str(r.part_name), catalog_name: names[pt] || ('Part ' + pt),
       quantity: baseQty,
-      car1_design_id: r.car1_design_id != null ? num(r.car1_design_id) : baseDesign,
-      car2_design_id: r.car2_design_id != null ? num(r.car2_design_id) : baseDesign,
+      car1_design_id: car1Design,
+      car2_design_id: car2Design,
       designs: designs
     });
   });
@@ -6666,6 +6822,10 @@ Deno.serve(async (req) => {
 /* Shared authorization and canonical radio payload; caller supplies a verified actor. */
 (function(root){'use strict';
 const norm=v=>String(v||'').trim().toLowerCase();
+const swear=new Set(('arse arses ass asshole assholes bastard bastards bitch bitches bitching bitchy bollocks bugger bullshit horseshit shit shits shitty shitting shithead shitheads dumbass dumbasses jackass jackasses smartass smartasses cunt cunts crap crapped crappy crapping damn damned dammit damnit goddamn goddammit dick dicks dickhead dickheads fuck fucked fucker fuckers fucking fucks fuckup fuckups fuckwit fuckwits motherfucker motherfuckers motherfucking hell piss pissed pissing pisses prick pricks slut sluts twat twats wanker wankers whore whores').split(/\s+/));
+const swearPattern=Array.from(swear).sort((a,b)=>b.length-a.length).join('|');
+let swearRe;try{swearRe=new RegExp('(^|[^\\p{L}\\p{N}_])('+swearPattern+')(?=$|[^\\p{L}\\p{N}_])','giu');}catch(e){swearRe=new RegExp('(^|[^A-Za-z0-9_])('+swearPattern+')(?=$|[^A-Za-z0-9_])','gi');}
+function censor(text){return String(text==null?'':text).replace(swearRe,(all,prefix,word)=>prefix+word.charAt(0)+'*'.repeat(Math.max(0,word.length-1)));}
 function roster(data,actor){
  if(!actor||!['driver','tp','admin'].includes(actor.role))return [];
  const teams=data.teams||[],people=data.drivers||[],states=data.app_state||[];
@@ -6694,13 +6854,20 @@ function prepare(data,actor,request){
  if(!target.series)return {ok:false,error:'no_active_series'};
  const from=actor.role==='driver'?'driver':actor.role==='tp'?'engineer':request.from==='driver'?'driver':'engineer';
  const sender=actor.role==='admin'?(from==='driver'?target.fullName:'ENGINEER'):actor.role==='driver'?actor.driverName:actor.identity;
+ const raceRaw=request.raceId==null||String(request.raceId).trim()===''?null:Number(request.raceId),raceId=raceRaw;
+ if(raceId!==null){const race=raceOptions(data).find(r=>Number(r.raceId)===raceId);if(!Number.isSafeInteger(raceId)||!race||race.series!==target.series)return {ok:false,error:'invalid_race'};}
+ const sessionRaw=String(request.session||'').trim(),session=sessionRaw||null;
+ if(session!==null&&!['Practice','Qualifying','Sprint','Race','Feature Race'].includes(session))return {ok:false,error:'invalid_session'};
+ const lapRaw=request.lap==null||String(request.lap).trim()===''?null:Number(request.lap),lap=lapRaw==null?null:lapRaw;
+ if(lap!==null&&(!Number.isInteger(lap)||lap<0||lap>1000))return {ok:false,error:'invalid_lap'};
+ const lapSource=lap===null?'unknown':request.lapSource==='timing'?'timing':'sender';
  if(!Array.isArray(request.lines))return {ok:false,error:'bad_payload'};
- const lines=request.lines.map(l=>({from,label:from==='engineer'?sender.slice(0,24).toUpperCase():'',text:String(l.text||'').replace(/[\u0000-\u001f\u007f]/g,' ').trim()}));
+ const lines=request.lines.map(l=>({from,label:from==='engineer'?sender.slice(0,24).toUpperCase():'',text:censor(String(l.text||'').replace(/[\u0000-\u001f\u007f]/g,' ').trim())}));
  if(!lines.length||lines.length>4||lines.some(l=>!l.text||l.text.length>140))return {ok:false,error:'bad_payload'};
  const payload={name:target.fullName.split(/\s+/).pop().toUpperCase(),number:String(target.number||''),team:target.team.toUpperCase(),colour:target.colour,textColour:'#ffffff',logo:target.logo,lines};
- return {ok:true,series:target.series,driverId:target.driverId,teamId:target.teamId,raceId:null,session:null,lap:null,senderName:sender,payload};
+ return {ok:true,series:target.series,driverId:target.driverId,teamId:target.teamId,raceId,session,lap,lapSource,senderName:sender,payload};
 }
-const policy={roster,prepare,raceOptions};if(typeof module!=='undefined')module.exports=policy;root.BTGRadioPolicy=policy;
+const policy={roster,prepare,raceOptions,censor};if(typeof module!=='undefined')module.exports=policy;root.BTGRadioPolicy=policy;
 })(typeof globalThis!=='undefined'?globalThis:this);
 // END SHARED RADIO POLICY
 

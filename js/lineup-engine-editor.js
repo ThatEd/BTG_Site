@@ -2,7 +2,7 @@
   'use strict';
   var payload,applying=false,revision=0;
   var originalRender=render;
-  function liveTeams(){if(!payload)return;var copy=JSON.parse(JSON.stringify(payload.teams));copy.forEach(function(team){while(team.dr.length<4)team.dr.push({first:'',name:'TBA',num:null,img:'logos/drivers/TBA.png',vacant:true});});while(copy.length<14)copy.push({team:'',c:'#777777',cnt:2,dr:Array.from({length:4},function(){return {first:'',name:'TBA',vacant:true};})});S.teams=copy;S.n=payload.teams.length;S.selected=Math.min(S.selected||0,Math.max(0,S.n-1));S.slogo=payload.logo;S.year=payload.seasonLabel;S.sub=payload.seasonLabel;}
+  function liveTeams(){if(!payload)return;var copy=JSON.parse(JSON.stringify(payload.teams));copy.forEach(function(team){while(team.dr.length<4)team.dr.push({first:'',name:'TBA',num:null,img:'logos/drivers/TBA.png',vacant:true});});while(copy.length<14)copy.push({team:'',c:'#777777',cnt:2,dr:Array.from({length:4},function(){return {first:'',name:'TBA',vacant:true};})});S.teams=copy;S.n=payload.teams.length;S.selected=Math.min(S.selected||0,Math.max(0,S.n-1));S.slogo=payload.logo;S.year=payload.seasonLabel;S.sub=payload.seasonLabel;S.rounds=payload.rounds||[];S.seriesName=payload.seriesName||payload.series||'';}
   render=function(){liveTeams();originalRender();if(!payload)return;
     var board=document.getElementById('board');board.style.visibility='visible';
     board.querySelectorAll('[contenteditable]').forEach(function(el){if(el.id!=='ttl')el.removeAttribute('contenteditable');});

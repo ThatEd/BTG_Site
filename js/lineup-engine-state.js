@@ -20,6 +20,8 @@
   function snapshot(){var out={version:1};keys.forEach(function(key){if(S[key]!==undefined)out[key]=copy(S[key]);});out.teamIds=S.teams.slice(0,S.n).map(function(team){return team.id;});return out;}
   function numbers(payload){
     var board=document.getElementById('board');
+    var gt=board.classList.contains('gt500');
+    if(gt){board.querySelectorAll('[data-k="img"][data-t][data-d]').forEach(function(el){var team=payload.teams[Number(el.dataset.t)],driver=team&&team.dr[Number(el.dataset.d)];el.classList.toggle('btg-vacancy',!!(driver&&driver.vacant));});return;}
     board.querySelectorAll('[data-k="img"][data-t][data-d]').forEach(function(el){var team=payload.teams[Number(el.dataset.t)],driver=team&&team.dr[Number(el.dataset.d)];el.classList.toggle('btg-vacancy',!!(driver&&driver.vacant));});
     var enabled=!!(payload.settings.editor_config&&payload.settings.editor_config.opts&&payload.settings.editor_config.opts.num);
     board.querySelectorAll('.num').forEach(function(el){el.style.display='none';});

@@ -257,7 +257,7 @@ body::before {
 <script src="js/border-glow.js"></script>
 <script src="teams/f1.js?v=20261117-lineups-photos"></script>
 <script src="js/roster.js"></script>
-<script src="js/db-cache.js?v=20261209-chrono-1"></script>
+<script src="js/db-cache.js?v=20261210-module-teams-1"></script>
 <script>
 (function() {
   'use strict';
@@ -458,7 +458,7 @@ body::before {
     var withTeams = {};
     (D.teams || []).forEach(function (t) { if (t.series) withTeams[t.series] = true; });
     seriesList = (D.series || [])
-      .filter(function (s) { return withTeams[s.series_id] || String(s.series_id).toUpperCase() === 'GT3'; })
+      .filter(function (s) { return withTeams[s.series_id]; })
       .sort(function (a, b) {
         var oa = order[a.series_id] != null ? order[a.series_id] : 99;
         var ob = order[b.series_id] != null ? order[b.series_id] : 99;
@@ -498,6 +498,9 @@ body::before {
         team_id: t.team_id,
         key: t.team_key,
         name: teamFullName(t.team_id, activeSeason),
+        nation: t.nation || null,
+        home: t.home_city ? String(t.home_city) + (t.home_country ? ', ' + t.home_country : '') : null,
+        logo: t.logo || null,
         pos: posByTeam[String(t.team_id)] != null ? posByTeam[String(t.team_id)] : null
       };
     });
@@ -551,7 +554,7 @@ body::before {
       var identity = (D.team_identity || []).filter(function (row) { return String(row.team_id) === String(t.team_id) && Number(row.Season) === Number(activeSeason); })[0];
       var label = identity && identity['Short Name'] || t.name;
       var countryKey = String(t.key || '').replace(/_/g, ' ').toLowerCase();
-      var country = countries[Object.keys(countries).filter(function (key) { return key.toLowerCase() === countryKey; })[0]];
+      var country = t.nation || countries[Object.keys(countries).filter(function (key) { return key.toLowerCase() === countryKey; })[0]];
       if (countryKey === 'stake sauber') country = 'SUI';
       // Preserve the saved team colours while matching the reference card treatment.
       var tRgb = teamRgb(t.team_id);
@@ -568,7 +571,7 @@ body::before {
       });
       html += '<button class="dp-picker__chip' + (String(t.team_id) === String(selectedTeamId) ? ' dp-picker__chip--active' : '') + '" '
         + 'data-tid="' + t.team_id + '" title="' + esc(t.name) + '" aria-pressed="' + (String(t.team_id) === String(selectedTeamId)) + '"' + (band ? ' style="background:linear-gradient(90deg,' + band.from + ',' + band.to + ');color:' + (darkText ? '#18181b' : '#fff') + ';text-shadow:' + (darkText ? 'none' : '0 1px 2px rgb(0 0 0 / 0.35)') + ';"' : '') + '>'
-        + '<span class="dp-picker__logo">' + (BTG.teamLogoImg ? BTG.teamLogoImg(t.key, activeSeries, 30) : '') + '</span>'
+        + '<span class="dp-picker__logo">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="" style="width:30px;height:30px;object-fit:contain">' : (BTG.teamLogoImg ? BTG.teamLogoImg(t.key, activeSeries, 30) : '')) + '</span>'
         + '<span class="dp-picker__name">' + esc(label) + '</span>'
         + (country && BTG.flagImg ? BTG.flagImg(country, 19, 13, 'dp-picker__team-flag') : '')
         + '</button>';
@@ -967,7 +970,9 @@ body::before {
       + glow(
           '<div style="display:flex;align-items:center;gap:14px;padding:14px 20px;background:#161618;border-radius:8px;">'
           + (BTG.teamLogoImg ? BTG.teamLogoImg(teamKey(tid), activeSeries, 40) : '')
+          + (t && t.nation && BTG.flagImg ? BTG.flagImg(t.nation, 24, 16) : '')
           + '<span style="color:' + teamColor + ';font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:-0.02em;">' + esc(name) + '</span>'
+          + (t && t.home_city ? '<span style="color:#a1a1aa;font-size:11px;font-weight:600;">' + esc(t.home_city) + (t.home_country ? ', ' + esc(t.home_country) : '') + '</span>' : '')
           + '</div>')
       + '</div>'
 
