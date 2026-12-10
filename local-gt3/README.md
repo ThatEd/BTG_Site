@@ -109,6 +109,9 @@ In GT Racing:
 - Only the **owner of the GT team** can move a personal car into it, for a **20% car transfer fee**.
 - If the team already has a free garage slot, only the car moves. If not, the
   car's current personal garage moves with it too — **both 20% fees apply**.
+- Admins get a **Car Ownership** view: every owned car with its owner (privateer or team),
+  garage, condition, mileage, price, annual running cost and purchase date. It is
+  searchable, filterable and paged.
 - Admins get an extra **Discounts** subtab. Each driver can be given **50% off
   their first car and first garage**. Re-enabling a discount resets both uses.
   The list is a compact searchable table with active/inactive filters and

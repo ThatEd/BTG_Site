@@ -30,6 +30,9 @@ window.BTG = window.BTG || {};
   var discountQuery = '';
   var discountFilter = 'all';
   var discountPage = 0;
+  var ownerCarQuery = '';
+  var ownerCarFilter = 'all';
+  var ownerCarPage = 0;
   var selectedGarageLocation = null;
   var mapLibPromise = null;
   var mapInstance = null;
@@ -426,7 +429,7 @@ window.BTG = window.BTG || {};
     var mode = options.mode || 'full';
     if (mode === 'facilities') {
       var tabs = [['garages', 'Garage Network'], ['garage', 'My Garage'], ['teams', 'Teams']];
-      if (options.isAdmin) tabs.push(['discounts', 'Discounts']);
+      if (options.isAdmin) { tabs.push(['ownership', 'Car Ownership']); tabs.push(['discounts', 'Discounts']); }
       return tabs;
     }
     if (mode === 'racing') {
@@ -492,6 +495,7 @@ window.BTG = window.BTG || {};
     else if (tab === 'garages') app.innerHTML = viewGarages();
     else if (tab === 'entries') app.innerHTML = viewEntries();
     else if (tab === 'teams') app.innerHTML = viewTeams();
+    else if (tab === 'ownership') app.innerHTML = viewOwnership();
     else if (tab === 'discounts') app.innerHTML = viewDiscounts();
     else if (tab === 'garage') app.innerHTML = viewGarage();
     bindView();
@@ -832,6 +836,57 @@ window.BTG = window.BTG || {};
       + '</div>';
   }
 
+  function ownerLabelOf(car) {
+    if (car.ownerType === 'team') {
+      var t = findTeam(car.ownerId);
+      return t ? t.name : (car.ownerName || car.ownerId);
+    }
+    var d = findDriver(car.ownerId);
+    return d ? d.name : (car.ownerName || car.ownerId);
+  }
+
+  function viewOwnership() {
+    var all = S.ownedCars || [];
+    var query = ownerCarQuery.trim().toLowerCase();
+    var rows = all.filter(function (c) {
+      if (ownerCarFilter === 'driver' && c.ownerType !== 'driver') return false;
+      if (ownerCarFilter === 'team' && c.ownerType !== 'team') return false;
+      if (!query) return true;
+      var g = findGarage(c.homeGarageId) || {};
+      var hay = (c.make + ' ' + c.model + ' ' + ownerLabelOf(c) + ' ' + (g.city || '') + ' ' + (g.country || '')).toLowerCase();
+      return hay.indexOf(query) >= 0;
+    });
+    var perPage = 25;
+    var pages = Math.max(1, Math.ceil(rows.length / perPage));
+    if (ownerCarPage >= pages) ownerCarPage = pages - 1;
+    if (ownerCarPage < 0) ownerCarPage = 0;
+    var pageRows = rows.slice(ownerCarPage * perPage, ownerCarPage * perPage + perPage);
+    var privateer = all.filter(function (c) { return c.ownerType === 'driver'; }).length;
+    var teamCars = all.length - privateer;
+    var filters = [['all', 'All', all.length], ['driver', 'Privateer', privateer], ['team', 'Team', teamCars]];
+    return '<div class="gt3-section__head"><div><div class="gt3-section__title">Car ownership</div><div class="gt3-section__note">Every car in the GT marketplace and who holds it. Admins only.</div></div><span class="gt3-tag">' + all.length + ' cars</span></div>'
+      + '<div class="gt3-card gt3-discounts">'
+      + '<div class="gt3-discounts__bar"><input class="gt3-input gt3-discounts__search" id="gt3-ownership-search" type="search" placeholder="Search car, owner or garage" value="' + esc(ownerCarQuery) + '">'
+      + '<div class="gt3-discounts__filters">' + filters.map(function (f) {
+        return '<button class="gt3-btn gt3-btn--sm' + (ownerCarFilter === f[0] ? ' gt3-btn--primary' : '') + '" type="button" data-owner-filter="' + f[0] + '">' + esc(f[1]) + ' <span class="gt3-discounts__count">' + f[2] + '</span></button>';
+      }).join('') + '</div></div>'
+      + (pageRows.length ? '<div class="gt3-table-wrap"><table class="gt3-table"><thead><tr><th>Car</th><th>Owner</th><th>Garage</th><th>Condition</th><th>KM</th><th>Paid</th><th>Running</th><th>Purchased</th></tr></thead><tbody>'
+        + pageRows.map(function (c) {
+          var g = findGarage(c.homeGarageId);
+          return '<tr><td><div class="gt3-table__strong">' + esc(c.make + ' ' + c.model) + '</div></td>'
+            + '<td>' + (c.ownerType === 'team' ? '<span class="gt3-pill">Team</span> ' : '<span class="gt3-pill gt3-pill--muted">Privateer</span> ') + '<span class="gt3-table__strong">' + esc(ownerLabelOf(c)) + '</span></td>'
+            + '<td class="gt3-table__muted">' + (g ? esc(g.city + ', ' + g.country) : '—') + '</td>'
+            + '<td>' + esc(c.condition) + '</td>'
+            + '<td>' + esc((c.km || 0).toLocaleString('en-GB')) + '</td>'
+            + '<td>' + esc(money(c.price)) + '</td>'
+            + '<td class="gt3-table__muted">' + (c.runningCostAnnual ? esc(money(c.runningCostAnnual)) + '/yr' : '—') + '</td>'
+            + '<td class="gt3-table__muted">' + (c.purchasedAt ? esc(fmtDate(String(c.purchasedAt).slice(0, 10))) : '—') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' : '<div class="gt3-empty">No cars match this filter.</div>')
+      + '<div class="gt3-discounts__foot"><span class="gt3-note">' + rows.length + ' car(s) · page ' + (ownerCarPage + 1) + ' of ' + pages + '</span>'
+      + '<div class="gt3-inline"><button class="gt3-btn gt3-btn--sm" type="button" data-owner-page="prev"' + (ownerCarPage <= 0 ? ' disabled' : '') + '>Previous</button><button class="gt3-btn gt3-btn--sm" type="button" data-owner-page="next"' + (ownerCarPage >= pages - 1 ? ' disabled' : '') + '>Next</button></div></div>'
+      + '</div>';
+  }
+
   function viewGarage() {
     var o = activeEntry();
     if (!o) return '<div class="gt3-card"><div class="gt3-empty">No GT entry yet. Create a team or race as a privateer from the Teams tab.<br><br><button class="gt3-btn gt3-btn--primary" data-act="goTeams">Go to Teams</button></div></div>';
@@ -896,6 +951,16 @@ window.BTG = window.BTG || {};
         sel.addEventListener('change', function () {
           act('assignCarGarage', { ownedCarId: sel.dataset.assignCar, garageId: sel.value }, 'Car moved to ' + ((findGarage(sel.value) || {}).city || 'garage') + '.');
         });
+      });
+    }
+    if (tab === 'ownership') {
+      var os = document.getElementById('gt3-ownership-search');
+      if (os) os.addEventListener('input', function () {
+        ownerCarQuery = os.value;
+        ownerCarPage = 0;
+        render();
+        var next = document.getElementById('gt3-ownership-search');
+        if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
       });
     }
     if (tab === 'discounts') {
@@ -1474,6 +1539,10 @@ window.BTG = window.BTG || {};
   function onRootClick(e) {
     var zoom = e.target.closest('.gt3-car__img');
     if (zoom && zoom.tagName === 'IMG') { openLightbox(zoom.src, zoom.alt); return; }
+    var ownerFilterBtn = e.target.closest('[data-owner-filter]');
+    if (ownerFilterBtn) { ownerCarFilter = ownerFilterBtn.dataset.ownerFilter; ownerCarPage = 0; render(); return; }
+    var ownerPageBtn = e.target.closest('[data-owner-page]');
+    if (ownerPageBtn) { ownerCarPage += ownerPageBtn.dataset.ownerPage === 'next' ? 1 : -1; if (ownerCarPage < 0) ownerCarPage = 0; render(); return; }
     var filterBtn = e.target.closest('[data-discount-filter]');
     if (filterBtn) { discountFilter = filterBtn.dataset.discountFilter; discountPage = 0; render(); return; }
     var pageBtn = e.target.closest('[data-discount-page]');
