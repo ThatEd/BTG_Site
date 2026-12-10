@@ -104,7 +104,7 @@ In GT Racing:
   purchase; later years are charged when due. The garage card shows the annual
   figure and a **Costs** button opens the breakdown.
 - Cars are bought into an **empty garage slot** from My Garage.
-- A privateer can own at most **2 GT cars**. Move one to a team or sell one
+- A privateer can own at most **2 GT3 cars**. Move one to a team or sell one
   before buying another; the server rejects a third.
 - GT car sales are temporarily limited to **privateers**. Teams and F1, F2 and
   XGT drivers are blocked at checkout until sales are released; the server

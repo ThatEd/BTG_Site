@@ -78,6 +78,7 @@ const CARS = [
   engine: c[15].toFixed(1) + ' ' + c[12],
   drive: 'RWD',
   class: 'GT3',
+  type: 'GT3',
   image: carImageFiles(c[0])[0] || null
 }));
 

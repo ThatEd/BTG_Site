@@ -951,7 +951,9 @@ const actions = {
      */
     if (ownerType === 'driver') {
       const privateerCars = (db.ownedCars || []).filter(function (c) {
-        return c.ownerType === 'driver' && c.ownerId === ownerId;
+        if (c.ownerType !== 'driver' || c.ownerId !== ownerId) return false;
+        const model = findCar(db, c.carId) || {};
+        return String(model.type || model.class || 'GT3').toUpperCase() === 'GT3';
       }).length;
       if (privateerCars >= 2) {
         fail('privateer_car_limit', 'A privateer can own at most 2 GT cars. Move one to a team or sell one first.');

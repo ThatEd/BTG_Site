@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T18:57:34.981Z",
+  "generatedAt": "2026-12-10T19:04:30.627Z",
   "meta": {
     "seriesId": "GT3",
     "seriesName": "BTG GT3",
@@ -294,6 +294,7 @@
       "engine": "4.0 V8",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/aston-martin-vantage-amr-gt3-evo/aston_martin_vantage_gt3_evo_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -347,6 +348,7 @@
       "engine": "5.2 V10",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/audi-r8-lms-gt3-evo-ii/audi_r8_lms_gt3_evo2_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -400,6 +402,7 @@
       "engine": "3.0 I6",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/bmw-m4-gt3/bmw_m4_gt3_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -453,6 +456,7 @@
       "engine": "5.5 V8",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/chevrolet-corvette-z06-gt3r/chevrolet_corvette_z06_gt3r_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -506,6 +510,7 @@
       "engine": "3.0 V6",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/ferrari-296-gt3/ferrari_296_gt3_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -559,6 +564,7 @@
       "engine": "5.4 V8",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/ford-mustang-gt3/ford_mustang_gt3_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -612,6 +618,7 @@
       "engine": "5.2 V10",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/lamborghini-huracan-gt3-evo2/lamborghini_huracan_gt3_evo2_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -665,6 +672,7 @@
       "engine": "5.4 V8",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/lexus-rc-f-gt3/lex_rcf_gt3_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -718,6 +726,7 @@
       "engine": "4.0 V8",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/mclaren-720s-gt3-evo/mclaren_720s_gt3_evo_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -771,6 +780,7 @@
       "engine": "6.2 V8",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/mercedes-amg-gt3-evo/mercedes_amg_gt3_evo_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -824,6 +834,7 @@
       "engine": "4.2 Flat-6",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/porsche-911-gt3-r-992/porsche_992_gt3r_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -877,6 +888,7 @@
       "engine": "3.5 V6",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/acura-nsx-gt3/honda_nsx_gt3_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -930,6 +942,7 @@
       "engine": "3.8 V6",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/nissan-gt-r-gt3/nis_gtrgt3_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -983,6 +996,7 @@
       "engine": "4.0 V8",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/ferrari-488-gt3/fer488_gt3_livery_51.webp",
       "runningCosts": {
         "items": [
@@ -1036,6 +1050,7 @@
       "engine": "4.0 V8",
       "drive": "RWD",
       "class": "GT3",
+      "type": "GT3",
       "image": "gt3/images/cars/bentley-continental-gt3/bentleygt3_livery_50.webp",
       "runningCosts": {
         "items": [

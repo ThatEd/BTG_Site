@@ -148,11 +148,15 @@ window.BTG = window.BTG || {};
   }
   function entryCode(o) { return o.ownerType + ':' + o.ownerId; }
   /* GT car sales are temporarily open to free agents only. */
+  function carTypeOf(carId) {
+    var model = findCar(carId) || {};
+    return String(model.type || model.class || 'GT3').toUpperCase();
+  }
   function privateerCarCount() {
     var entry = activeEntry();
     if (!entry || entry.ownerType !== 'driver') return 0;
     return (S.ownedCars || []).filter(function (c) {
-      return c.ownerType === 'driver' && c.ownerId === entry.ownerId;
+      return c.ownerType === 'driver' && c.ownerId === entry.ownerId && carTypeOf(c.carId) === 'GT3';
     }).length;
   }
   function carBuyingBlockedMessage() {
@@ -600,7 +604,7 @@ window.BTG = window.BTG || {};
       + (img ? '<img class="gt3-car__img" src="' + esc(img) + '" alt="' + esc(c.make + ' ' + c.model) + '" loading="lazy" title="Click to enlarge" onerror="this.style.display=\'none\'">' : '<div class="gt3-car__img gt3-car__img--empty" aria-hidden="true"></div>')
       + '<div class="gt3-car__body"><div class="gt3-car__make">' + esc(c.make) + '</div><div class="gt3-car__model">' + esc(c.model) + '</div><div class="gt3-car__specs"><span class="gt3-car__spec">' + esc(c.engine) + '</span><span class="gt3-car__spec">' + esc(c.topSpeedKph) + ' km/h</span><span class="gt3-car__spec">0–100 ' + esc(Number(c.zeroTo100S).toFixed(2)) + ' s</span><span class="gt3-car__spec">' + esc(c.powerHp) + ' hp</span><span class="gt3-car__spec">' + esc(c.weightKg) + ' kg</span><span class="gt3-car__spec">' + esc(c.drive) + '</span></div>'
       + (runAnnual ? '<div class="gt3-car__run">Running ' + esc(money(runAnnual)) + ' / yr</div>' : '')
-      + '<div class="gt3-inline"><span class="gt3-tag">' + newList.length + ' new</span><span class="gt3-tag">' + usedList.length + ' used</span></div>'
+      + '<div class="gt3-inline"><span class="gt3-tag gt3-tag--accent">' + esc(c.type || c.class || 'GT3') + '</span><span class="gt3-tag">' + newList.length + ' new</span><span class="gt3-tag">' + usedList.length + ' used</span></div>'
       + '<div class="gt3-car__prices"><div class="gt3-price"><div class="gt3-price__k">New from</div><div class="gt3-price__v">' + esc(money(newMin)) + '</div></div><div class="gt3-price gt3-price--used"><div class="gt3-price__k">Used from</div><div class="gt3-price__v">' + (usedMin ? esc(money(usedMin)) : '—') + '</div></div></div>'
       + actions + '</div></article>';
   }
@@ -617,7 +621,10 @@ window.BTG = window.BTG || {};
     if (!loc) {
       return '<div class="gt3-map-panel__empty"><div class="gt3-kicker">World map</div><div class="gt3-map-panel__title">Choose a garage location</div><div class="gt3-note">Click any marker on the map. Every country has at least one location; larger markets have several. Scroll to zoom and drag to pan for dense regions.</div></div>';
     }
-    var owned = S.ownedGarages.filter(function (g) { return g.locationId === loc.id; });
+    var panelEntry = activeEntry();
+    var owned = S.ownedGarages.filter(function (g) {
+      return g.locationId === loc.id && panelEntry && g.ownerType === panelEntry.ownerType && g.ownerId === panelEntry.ownerId;
+    });
     var ownedSlots = owned.reduce(function (n, g) { return n + Number(g.size); }, 0);
     return '<div class="gt3-kicker">Garage location</div><div class="gt3-map-panel__title">' + esc(loc.city) + '</div><div class="gt3-map-panel__sub">' + esc(loc.country) + ' · ' + esc(loc.region || '') + ' · cost index ' + esc(loc.costIndex) + '</div>'
       + (loc.island ? '<div class="gt3-tag gt3-tag--accent" style="margin-top:8px">Island nation · air/sea freight</div>' : '')
@@ -906,7 +913,7 @@ window.BTG = window.BTG || {};
           var g = findGarage(c.homeGarageId);
           var model = findCar(c.carId) || {};
           var img = c.image || model.image || '';
-          return '<tr><td><div class="gt3-own-car">' + (img ? '<img class="gt3-own-thumb" src="' + esc(img) + '" alt="' + esc(c.make + ' ' + c.model) + '" loading="lazy" title="Click to enlarge" onerror="this.style.display=\'none\'">' : '<div class="gt3-own-thumb gt3-own-thumb--empty" aria-hidden="true"></div>') + '<div class="gt3-table__strong">' + esc(c.make + ' ' + c.model) + '</div></div></td>'
+          return '<tr><td><div class="gt3-own-car">' + (img ? '<img class="gt3-own-thumb" src="' + esc(img) + '" alt="' + esc(c.make + ' ' + c.model) + '" loading="lazy" title="Click to enlarge" onerror="this.style.display=\'none\'">' : '<div class="gt3-own-thumb gt3-own-thumb--empty" aria-hidden="true"></div>') + '<div><div class="gt3-table__strong">' + esc(c.make + ' ' + c.model) + '</div><span class="gt3-pill">' + esc(carTypeOf(c.carId)) + '</span></div></div></td>'
             + '<td>' + (c.ownerType === 'team' ? '<span class="gt3-pill">Team</span> ' : '<span class="gt3-pill gt3-pill--muted">Privateer</span> ') + '<span class="gt3-table__strong">' + esc(ownerLabelOf(c)) + '</span></td>'
             + '<td class="gt3-table__muted">' + (g ? esc(g.city + ', ' + g.country) : '—') + '</td>'
             + '<td>' + esc(c.condition) + '</td>'
