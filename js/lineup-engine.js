@@ -292,8 +292,8 @@ function renderSF(b){
  b.style.aspectRatio=is26?`1100 / ${posterHeight}`:`1024 / ${posterHeight}`;
  b.style.setProperty('--density','1');
  const top=is26?
- `<div class="sf-top"><div class="sf-banner"><div class="sf-logo-mark">${gt500?'GT3':'SUPER<br>FORMULA'}</div><div class="sf-divider"></div><div><div class="ttl" id="ttl" contenteditable="true" spellcheck="false">${esc(S.title)}</div><div class="sub" id="sub" contenteditable="true" spellcheck="false">${esc(S.sub)}</div></div></div></div><div class="sf26-caption"><div class="ttl" id="year" contenteditable="true" spellcheck="false">${esc(S.year||'2026 DRIVER LINE-UP')}</div></div>`:
- `<div class="sf-top"><div class="sf-banner"><div class="sf-logo-mark">${gt500?'GT3':'SUPER<br>FORMULA'}</div><div class="sf-divider"></div><div><div class="ttl" id="ttl" contenteditable="true" spellcheck="false">${esc(S.title)}</div><div class="sub" id="sub" contenteditable="true" spellcheck="false">${esc(S.sub)}</div></div></div><div class="sf24-opening"><div class="ttl" id="year" contenteditable="true" spellcheck="false">${esc(S.year||'2024 SUZUKA CIRCUIT')}</div><div class="sf-rounds">${gt500?'GT3 · 2024':'Rd.1 SUZUKA　 ◉ Rd.2 AUTOPOLIS　 ◉ Rd.3 SUGO　 ◉ Rd.4 FUJI　 ◉ Rd.5 MOTEGI　 ◉ Rd.6 FUJI'}</div></div></div>`;
+ `<div class="sf-top"><div class="sf-banner"><div class="sf-logo-mark">SUPER<br>FORMULA</div><div class="sf-divider"></div><div><div class="ttl" id="ttl" contenteditable="true" spellcheck="false">${esc(S.title)}</div><div class="sub" id="sub" contenteditable="true" spellcheck="false">${esc(S.sub)}</div></div></div></div><div class="sf26-caption"><div class="ttl" id="year" contenteditable="true" spellcheck="false">${esc(S.year||'2026 DRIVER LINE-UP')}</div></div>`:
+ `<div class="sf-top"><div class="sf-banner"><div class="sf-logo-mark">SUPER<br>FORMULA</div><div class="sf-divider"></div><div><div class="ttl" id="ttl" contenteditable="true" spellcheck="false">${esc(S.title)}</div><div class="sub" id="sub" contenteditable="true" spellcheck="false">${esc(S.sub)}</div></div></div><div class="sf24-opening"><div class="ttl" id="year" contenteditable="true" spellcheck="false">${esc(S.year||'2024 SUZUKA CIRCUIT')}</div><div class="sf-rounds">Rd.1 SUZUKA　 ◉ Rd.2 AUTOPOLIS　 ◉ Rd.3 SUGO　 ◉ Rd.4 FUJI　 ◉ Rd.5 MOTEGI　 ◉ Rd.6 FUJI</div></div></div>`;
  b.innerHTML=(S.opts.hero&&S.hero?`<img class="style-bg-image" src="${S.hero}" alt="">`: '')+top+`<div class="sf-roster" style="grid-template-rows:repeat(${rows},minmax(0,1fr))">${entries.join('')}</div>`+(is26?`<div class="sf-footer">Deloitte.　 HRC　 TOYOTA GAZOO RACING　 YOKOHAMA　 AUTOBACS　 MUGEN　 NAKAJIMA RACING</div>`:'')+`<button type="button" class="style-bg-action" data-k="hero">${S.hero?'Change':'Upload'} background</button>`;
 }
 function motoCard(i){
@@ -347,9 +347,9 @@ function loadPreset(p){
     ind?{num:0,flag:0,rookie:0,band:0,slogo:0,hero:1}:
     isFE?{num:0,flag:0,rookie:0,band:0,slogo:fe12?1:0,hero:0}:
     {num:0,flag:0,rookie:0,band:0,slogo:0,hero:0},
-    year:sf26?'2026 DRIVER LINE-UP':gt500?'2024 GT3':sf24?'開幕戦 3月9日 ▶10日 鈴鹿サーキット':isMoto?'20'+p.slice(2):i26?'2026':fe12?'SEASON 12':'',
-    title:f2?'LINE-UP':sf26?'HUMAN MOTOR SPORTS':gt500?'GT3\nDRIVER LINEUP':sf24?'2024 DRIVER LINEUP':isMoto?'LINE-UP':i26?'TEAM\nLINEUP':fox?'TEAM LINEUP':fe10?'Formula E':fe22?'2021/22 OFFICIAL\nTEAM + DRIVER LINEUP':fe12?'DRIVER LINE-UP':f3?'2025\nLine‑up':ind?'2025\nTeam\nLineup':'F1 2022\nDriver\nLineup',
-    sub:f2?'2022':sf26?'SUPER FORMULA':gt500?'GT3 2024':sf24?'スーパーフォーミュラ2024 ドライバーラインアップ':isMoto?'MotoGP':i26?'FULL-TIME DRIVERS':fox?'2025 NTT INDYCAR SERIES FULL-TIME DRIVERS':fe10?'SEASON 10':fe22?'FIA ABB FORMULA E WORLD CHAMPIONSHIP':fe12?'':f3?'Season 7':ind?'Full-time drivers':'',
+    year:sf26?'2026 DRIVER LINE-UP':sf24?'開幕戦 3月9日 ▶10日 鈴鹿サーキット':isMoto?'20'+p.slice(2):i26?'2026':fe12?'SEASON 12':'',
+    title:f2?'LINE-UP':sf26?'HUMAN MOTOR SPORTS':sf24?'2024 DRIVER LINEUP':isMoto?'LINE-UP':i26?'TEAM\nLINEUP':fox?'TEAM LINEUP':fe10?'Formula E':fe22?'2021/22 OFFICIAL\nTEAM + DRIVER LINEUP':fe12?'DRIVER LINE-UP':f3?'2025\nLine‑up':ind?'2025\nTeam\nLineup':'F1 2022\nDriver\nLineup',
+    sub:f2?'2022':sf26?'SUPER FORMULA':sf24?'スーパーフォーミュラ2024 ドライバーラインアップ':isMoto?'MotoGP':i26?'FULL-TIME DRIVERS':fox?'2025 NTT INDYCAR SERIES FULL-TIME DRIVERS':fe10?'SEASON 10':fe22?'FIA ABB FORMULA E WORLD CHAMPIONSHIP':fe12?'':f3?'Season 7':ind?'Full-time drivers':'',
     slogo:null,hero:null,pv:false});
   S.teams=Array.from({length:14},(_,i)=>{const r=D[i];
     return{c:r?r.c:EXTRA[(i-D.length+EXTRA.length*5)%4],team:r?.team||'TEAM '+(i+1),trim:r?.trim||null,logo:null,cnt:r?.cnt||0,
