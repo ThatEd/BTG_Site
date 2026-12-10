@@ -154,6 +154,55 @@ function guard(db: any, op: string, p: any, who: { identityId: string; role: str
   return null;
 }
 
+function moneyKey(name: unknown) {
+  return String(name || '').trim().toLowerCase();
+}
+
+async function loadMoney() {
+  const drivers = await pg('GET', 'Driver Finances', { select: 'driver_name,amount' });
+  const tps = await pg('GET', 'TP Finances', { select: 'tp_name,amount' });
+  const dMap = new Map<string, number>();
+  const tMap = new Map<string, number>();
+  drivers.forEach((r: any) => dMap.set(moneyKey(r.driver_name), Number(r.amount) || 0));
+  tps.forEach((r: any) => tMap.set(moneyKey(r.tp_name), Number(r.amount) || 0));
+  return { dMap, tMap };
+}
+
+/*
+ * GT uses the money that already exists in the database. Drivers are synced
+ * from Driver Finances and team principals from TP Finances; no separate GT
+ * wallet is handed out.
+ */
+function applyMoney(db: any, money: any) {
+  let changed = false;
+  (db.drivers || []).forEach((d: any) => {
+    const key = moneyKey(d.name);
+    let amount = 0;
+    if (money.tMap.has(key)) amount = money.tMap.get(key);
+    else if (money.dMap.has(key)) amount = money.dMap.get(key);
+    if (Number(d.wallet) !== amount) {
+      d.wallet = amount;
+      changed = true;
+    }
+  });
+  return changed;
+}
+
+function moneyDeltas(db: any, money: any) {
+  const out: any[] = [];
+  (db.drivers || []).forEach((d: any) => {
+    const key = moneyKey(d.name);
+    if (key === 'test principal') return;
+    const isTp = money.tMap.has(key);
+    const before = isTp ? money.tMap.get(key) : (money.dMap.has(key) ? money.dMap.get(key) : null);
+    if (before === null) return;
+    const after = Number(d.wallet) || 0;
+    if (Number(before) === after) return;
+    out.push({ kind: isTp ? 'tp' : 'driver', name: d.name, amount: after });
+  });
+  return out;
+}
+
 async function run(p: any) {
   const actor = await actorFor(String(p.token || ''));
   if (!actor) return { ok: false, error: 'unauthorized' };
@@ -167,6 +216,8 @@ async function run(p: any) {
 
     const db = structuredClone(row.data);
     let dirty = false;
+    const money = await loadMoney();
+    if (applyMoney(db, money)) dirty = true;
 
     try {
       if (gt3Daily(db)) dirty = true;
@@ -199,7 +250,8 @@ async function run(p: any) {
 
     if (dirty) {
       db.updatedAt = new Date().toISOString();
-      const saved = savedVersion(await rpc('gt3_save_state', { p_data: db, p_version: row.version }));
+      const deltas = moneyDeltas(db, money);
+      const saved = savedVersion(await rpc('gt3_commit', { p_data: db, p_version: row.version, p_money: deltas }));
       if (saved != null && !Number.isNaN(saved)) {
         return { ok: true, result, state: gt3PublicDb(db), identityId, version: saved };
       }

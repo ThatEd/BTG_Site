@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-09T21:16:13.277Z",
+  "generatedAt": "2026-12-10T18:04:38.539Z",
   "meta": {
     "seriesId": "GT3",
     "seriesName": "BTG GT3",
@@ -1137,8 +1137,8 @@
       "image": "gt3/images/cars/aston-martin-vantage-amr-gt3-evo/aston_martin_vantage_gt3_evo_livery_57.webp",
       "condition": "used",
       "source": "market",
-      "km": 6176,
-      "price": 568000,
+      "km": 2020,
+      "price": 572500,
       "published": false,
       "status": "available"
     },
@@ -1170,7 +1170,7 @@
       "image": "gt3/images/cars/audi-r8-lms-gt3-evo-ii/audi_r8_lms_gt3_evo2_livery_52.webp",
       "condition": "used",
       "source": "market",
-      "km": 5683,
+      "km": 5070,
       "price": 277000,
       "published": true,
       "status": "available"
@@ -1236,7 +1236,7 @@
       "image": "gt3/images/cars/bmw-m4-gt3/bmw_m4_gt3_livery_52.webp",
       "condition": "used",
       "source": "market",
-      "km": 4637,
+      "km": 4380,
       "price": 317000,
       "published": false,
       "status": "available"
@@ -1280,8 +1280,8 @@
       "image": "gt3/images/cars/bmw-m4-gt3/bmw_m4_gt3_livery_56.webp",
       "condition": "used",
       "source": "market",
-      "km": 5920,
-      "price": 316000,
+      "km": 3097,
+      "price": 318000,
       "published": true,
       "status": "available"
     },
@@ -1346,8 +1346,8 @@
       "image": "gt3/images/cars/ferrari-296-gt3/ferrari_296_gt3_livery_52.webp",
       "condition": "used",
       "source": "market",
-      "km": 4787,
-      "price": 594500,
+      "km": 5574,
+      "price": 593500,
       "published": true,
       "status": "available"
     },
@@ -1445,8 +1445,8 @@
       "image": "gt3/images/cars/lamborghini-huracan-gt3-evo2/lamborghini_huracan_gt3_evo2_livery_51.webp",
       "condition": "used",
       "source": "market",
-      "km": 3667,
-      "price": 372000,
+      "km": 6832,
+      "price": 370000,
       "published": true,
       "status": "available"
     },
@@ -1456,9 +1456,9 @@
       "image": "gt3/images/cars/lamborghini-huracan-gt3-evo2/lamborghini_huracan_gt3_evo2_livery_52.webp",
       "condition": "used",
       "source": "market",
-      "km": 7088,
-      "price": 369500,
-      "published": false,
+      "km": 6847,
+      "price": 370000,
+      "published": true,
       "status": "available"
     },
     {
@@ -1467,9 +1467,9 @@
       "image": "gt3/images/cars/lamborghini-huracan-gt3-evo2/lamborghini_huracan_gt3_evo2_livery_53.webp",
       "condition": "used",
       "source": "market",
-      "km": 3015,
-      "price": 372500,
-      "published": true,
+      "km": 7344,
+      "price": 369500,
+      "published": false,
       "status": "available"
     },
     {
@@ -1511,9 +1511,9 @@
       "image": "gt3/images/cars/lexus-rc-f-gt3/lex_rcf_gt3_livery_52.webp",
       "condition": "used",
       "source": "market",
-      "km": 9883,
-      "price": 318500,
-      "published": false,
+      "km": 3823,
+      "price": 322500,
+      "published": true,
       "status": "available"
     },
     {
@@ -1522,8 +1522,8 @@
       "image": "gt3/images/cars/lexus-rc-f-gt3/lex_rcf_gt3_livery_53.webp",
       "condition": "used",
       "source": "market",
-      "km": 3215,
-      "price": 323000,
+      "km": 6646,
+      "price": 320500,
       "published": true,
       "status": "available"
     },
@@ -1544,8 +1544,8 @@
       "image": "gt3/images/cars/lexus-rc-f-gt3/lex_rcf_gt3_livery_55.webp",
       "condition": "used",
       "source": "market",
-      "km": 7850,
-      "price": 320000,
+      "km": 6990,
+      "price": 320500,
       "published": true,
       "status": "available"
     },
@@ -1621,9 +1621,9 @@
       "image": "gt3/images/cars/mclaren-720s-gt3-evo/mclaren_720s_gt3_evo_livery_55.webp",
       "condition": "used",
       "source": "market",
-      "km": 4391,
-      "price": 396500,
-      "published": true,
+      "km": 5310,
+      "price": 396000,
+      "published": false,
       "status": "available"
     },
     {
@@ -1665,9 +1665,9 @@
       "image": "gt3/images/cars/mercedes-amg-gt3-evo/mercedes_amg_gt3_evo_livery_53.webp",
       "condition": "used",
       "source": "market",
-      "km": 4377,
-      "price": 297500,
-      "published": true,
+      "km": 2427,
+      "price": 298500,
+      "published": false,
       "status": "available"
     },
     {
@@ -1676,9 +1676,9 @@
       "image": "gt3/images/cars/mercedes-amg-gt3-evo/mercedes_amg_gt3_evo_livery_54.webp",
       "condition": "used",
       "source": "market",
-      "km": 4082,
-      "price": 297500,
-      "published": true,
+      "km": 3477,
+      "price": 298000,
+      "published": false,
       "status": "available"
     },
     {
@@ -1720,9 +1720,9 @@
       "image": "gt3/images/cars/porsche-911-gt3-r-992/porsche_992_gt3r_livery_52.webp",
       "condition": "used",
       "source": "market",
-      "km": 7773,
-      "price": 443000,
-      "published": false,
+      "km": 2694,
+      "price": 447500,
+      "published": true,
       "status": "available"
     },
     {
@@ -1841,9 +1841,9 @@
       "image": "gt3/images/cars/acura-nsx-gt3/honda_nsx_gt3_livery_56.webp",
       "condition": "used",
       "source": "market",
-      "km": 8700,
+      "km": 8193,
       "price": 324500,
-      "published": false,
+      "published": true,
       "status": "available"
     },
     {
@@ -2006,8 +2006,8 @@
       "image": "gt3/images/cars/nissan-gt-r-gt3/nis_gtrgt3_livery_62.webp",
       "condition": "used",
       "source": "market",
-      "km": 8035,
-      "price": 295000,
+      "km": 5313,
+      "price": 297000,
       "published": true,
       "status": "available"
     },
@@ -2083,9 +2083,9 @@
       "image": "gt3/images/cars/ferrari-488-gt3/fer488_gt3_livery_56.webp",
       "condition": "used",
       "source": "market",
-      "km": 2102,
-      "price": 388500,
-      "published": false,
+      "km": 7779,
+      "price": 384000,
+      "published": true,
       "status": "available"
     },
     {
@@ -2215,9 +2215,9 @@
       "image": "gt3/images/cars/bentley-continental-gt3/bentleygt3_livery_54.webp",
       "condition": "used",
       "source": "market",
-      "km": 6413,
-      "price": 444000,
-      "published": false,
+      "km": 7219,
+      "price": 443500,
+      "published": true,
       "status": "available"
     },
     {
@@ -2303,8 +2303,8 @@
       "image": "gt3/images/cars/bentley-continental-gt3/bentleygt3_livery_62.webp",
       "condition": "used",
       "source": "market",
-      "km": 5222,
-      "price": 445500,
+      "km": 11875,
+      "price": 439500,
       "published": true,
       "status": "available"
     },
@@ -2419,7 +2419,7 @@
       "status": "available"
     }
   ],
-  "carListingsDate": "2026-12-09",
+  "carListingsDate": "2026-12-10",
   "races": [],
   "f2Races": [
     {
@@ -3017,6 +3017,58 @@
       }
     },
     {
+      "id": "AU-adelaide",
+      "countryCode": "AU",
+      "country": "Australia",
+      "region": "Oceania",
+      "island": true,
+      "city": "Adelaide",
+      "lat": -34.9285,
+      "lng": 138.6007,
+      "costIndex": 1.6,
+      "premiumLocation": false,
+      "units": {
+        "1": 400000,
+        "2": 640000,
+        "3": 864000,
+        "4": 1120000,
+        "8": 5600000
+      },
+      "rents": {
+        "1": 2400,
+        "2": 3850,
+        "3": 5200,
+        "4": 6700,
+        "8": 33600
+      }
+    },
+    {
+      "id": "AU-brisbane",
+      "countryCode": "AU",
+      "country": "Australia",
+      "region": "Oceania",
+      "island": true,
+      "city": "Brisbane",
+      "lat": -27.4698,
+      "lng": 153.0251,
+      "costIndex": 1.6,
+      "premiumLocation": false,
+      "units": {
+        "1": 400000,
+        "2": 640000,
+        "3": 864000,
+        "4": 1120000,
+        "8": 5600000
+      },
+      "rents": {
+        "1": 2400,
+        "2": 3850,
+        "3": 5200,
+        "4": 6700,
+        "8": 33600
+      }
+    },
+    {
       "id": "AT-vienna",
       "countryCode": "AT",
       "country": "Austria",
@@ -3563,6 +3615,58 @@
       }
     },
     {
+      "id": "BR-brasilia",
+      "countryCode": "BR",
+      "country": "Brazil",
+      "region": "Americas",
+      "island": false,
+      "city": "Brasília",
+      "lat": -15.7939,
+      "lng": -47.8828,
+      "costIndex": 1,
+      "premiumLocation": false,
+      "units": {
+        "1": 250000,
+        "2": 400000,
+        "3": 540000,
+        "4": 700000,
+        "8": 3500000
+      },
+      "rents": {
+        "1": 1500,
+        "2": 2400,
+        "3": 3250,
+        "4": 4200,
+        "8": 21000
+      }
+    },
+    {
+      "id": "BR-fortaleza",
+      "countryCode": "BR",
+      "country": "Brazil",
+      "region": "Americas",
+      "island": false,
+      "city": "Fortaleza",
+      "lat": -3.7172,
+      "lng": -38.5433,
+      "costIndex": 1,
+      "premiumLocation": false,
+      "units": {
+        "1": 250000,
+        "2": 400000,
+        "3": 540000,
+        "4": 700000,
+        "8": 3500000
+      },
+      "rents": {
+        "1": 1500,
+        "2": 2400,
+        "3": 3250,
+        "4": 4200,
+        "8": 21000
+      }
+    },
+    {
       "id": "BN-bandar-seri-begawan",
       "countryCode": "BN",
       "country": "Brunei",
@@ -3823,6 +3927,58 @@
       }
     },
     {
+      "id": "CA-calgary",
+      "countryCode": "CA",
+      "country": "Canada",
+      "region": "Americas",
+      "island": false,
+      "city": "Calgary",
+      "lat": 51.0447,
+      "lng": -114.0719,
+      "costIndex": 1.65,
+      "premiumLocation": false,
+      "units": {
+        "1": 412500,
+        "2": 660000,
+        "3": 891000,
+        "4": 1155000,
+        "8": 5775000
+      },
+      "rents": {
+        "1": 2500,
+        "2": 3950,
+        "3": 5350,
+        "4": 6950,
+        "8": 34650
+      }
+    },
+    {
+      "id": "CA-halifax",
+      "countryCode": "CA",
+      "country": "Canada",
+      "region": "Americas",
+      "island": false,
+      "city": "Halifax",
+      "lat": 44.6488,
+      "lng": -63.5752,
+      "costIndex": 1.65,
+      "premiumLocation": false,
+      "units": {
+        "1": 412500,
+        "2": 660000,
+        "3": 891000,
+        "4": 1155000,
+        "8": 5775000
+      },
+      "rents": {
+        "1": 2500,
+        "2": 3950,
+        "3": 5350,
+        "4": 6950,
+        "8": 34650
+      }
+    },
+    {
       "id": "CV-praia",
       "countryCode": "CV",
       "country": "Cape Verde",
@@ -4065,6 +4221,58 @@
       "city": "Chengdu",
       "lat": 30.5728,
       "lng": 104.0668,
+      "costIndex": 1.4,
+      "premiumLocation": false,
+      "units": {
+        "1": 350000,
+        "2": 560000,
+        "3": 756000,
+        "4": 980000,
+        "8": 4900000
+      },
+      "rents": {
+        "1": 2100,
+        "2": 3350,
+        "3": 4550,
+        "4": 5900,
+        "8": 29400
+      }
+    },
+    {
+      "id": "CN-shenzhen",
+      "countryCode": "CN",
+      "country": "China",
+      "region": "Asia",
+      "island": false,
+      "city": "Shenzhen",
+      "lat": 22.5431,
+      "lng": 114.0579,
+      "costIndex": 1.4,
+      "premiumLocation": false,
+      "units": {
+        "1": 350000,
+        "2": 560000,
+        "3": 756000,
+        "4": 980000,
+        "8": 4900000
+      },
+      "rents": {
+        "1": 2100,
+        "2": 3350,
+        "3": 4550,
+        "4": 5900,
+        "8": 29400
+      }
+    },
+    {
+      "id": "CN-wuhan",
+      "countryCode": "CN",
+      "country": "China",
+      "region": "Asia",
+      "island": false,
+      "city": "Wuhan",
+      "lat": 30.5928,
+      "lng": 114.3055,
       "costIndex": 1.4,
       "premiumLocation": false,
       "units": {
@@ -4837,14 +5045,14 @@
       }
     },
     {
-      "id": "FI-tampere",
+      "id": "FI-jyvaskyla",
       "countryCode": "FI",
       "country": "Finland",
       "region": "Europe",
       "island": false,
-      "city": "Tampere",
-      "lat": 61.4978,
-      "lng": 23.761,
+      "city": "Jyväskylä",
+      "lat": 62.2426,
+      "lng": 25.7473,
       "costIndex": 1.5,
       "premiumLocation": false,
       "units": {
@@ -5573,6 +5781,58 @@
       "city": "Bengaluru",
       "lat": 12.9716,
       "lng": 77.5946,
+      "costIndex": 0.85,
+      "premiumLocation": false,
+      "units": {
+        "1": 212500,
+        "2": 340000,
+        "3": 459000,
+        "4": 595000,
+        "8": 2975000
+      },
+      "rents": {
+        "1": 1300,
+        "2": 2050,
+        "3": 2750,
+        "4": 3550,
+        "8": 17850
+      }
+    },
+    {
+      "id": "IN-hyderabad",
+      "countryCode": "IN",
+      "country": "India",
+      "region": "Asia",
+      "island": false,
+      "city": "Hyderabad",
+      "lat": 17.385,
+      "lng": 78.4867,
+      "costIndex": 0.85,
+      "premiumLocation": false,
+      "units": {
+        "1": 212500,
+        "2": 340000,
+        "3": 459000,
+        "4": 595000,
+        "8": 2975000
+      },
+      "rents": {
+        "1": 1300,
+        "2": 2050,
+        "3": 2750,
+        "4": 3550,
+        "8": 17850
+      }
+    },
+    {
+      "id": "IN-kolkata",
+      "countryCode": "IN",
+      "country": "India",
+      "region": "Asia",
+      "island": false,
+      "city": "Kolkata",
+      "lat": 22.5726,
+      "lng": 88.3639,
       "costIndex": 0.85,
       "premiumLocation": false,
       "units": {
@@ -8243,6 +8503,58 @@
       }
     },
     {
+      "id": "RU-yekaterinburg",
+      "countryCode": "RU",
+      "country": "Russia",
+      "region": "Europe",
+      "island": false,
+      "city": "Yekaterinburg",
+      "lat": 56.8389,
+      "lng": 60.6057,
+      "costIndex": 1.1,
+      "premiumLocation": false,
+      "units": {
+        "1": 275000,
+        "2": 440000,
+        "3": 594000,
+        "4": 770000,
+        "8": 3850000
+      },
+      "rents": {
+        "1": 1650,
+        "2": 2650,
+        "3": 3550,
+        "4": 4600,
+        "8": 23100
+      }
+    },
+    {
+      "id": "RU-novosibirsk",
+      "countryCode": "RU",
+      "country": "Russia",
+      "region": "Europe",
+      "island": false,
+      "city": "Novosibirsk",
+      "lat": 55.0084,
+      "lng": 82.9357,
+      "costIndex": 1.1,
+      "premiumLocation": false,
+      "units": {
+        "1": 275000,
+        "2": 440000,
+        "3": 594000,
+        "4": 770000,
+        "8": 3850000
+      },
+      "rents": {
+        "1": 1650,
+        "2": 2650,
+        "3": 3550,
+        "4": 4600,
+        "8": 23100
+      }
+    },
+    {
       "id": "RW-kigali",
       "countryCode": "RW",
       "country": "Rwanda",
@@ -9915,6 +10227,84 @@
       "city": "Miami",
       "lat": 25.7617,
       "lng": -80.1918,
+      "costIndex": 1.85,
+      "premiumLocation": false,
+      "units": {
+        "1": 462500,
+        "2": 740000,
+        "3": 999000,
+        "4": 1295000,
+        "8": 6475000
+      },
+      "rents": {
+        "1": 2800,
+        "2": 4450,
+        "3": 6000,
+        "4": 7750,
+        "8": 38850
+      }
+    },
+    {
+      "id": "US-atlanta",
+      "countryCode": "US",
+      "country": "United States",
+      "region": "Americas",
+      "island": false,
+      "city": "Atlanta",
+      "lat": 33.749,
+      "lng": -84.388,
+      "costIndex": 1.85,
+      "premiumLocation": false,
+      "units": {
+        "1": 462500,
+        "2": 740000,
+        "3": 999000,
+        "4": 1295000,
+        "8": 6475000
+      },
+      "rents": {
+        "1": 2800,
+        "2": 4450,
+        "3": 6000,
+        "4": 7750,
+        "8": 38850
+      }
+    },
+    {
+      "id": "US-dallas",
+      "countryCode": "US",
+      "country": "United States",
+      "region": "Americas",
+      "island": false,
+      "city": "Dallas",
+      "lat": 32.7767,
+      "lng": -96.797,
+      "costIndex": 1.85,
+      "premiumLocation": false,
+      "units": {
+        "1": 462500,
+        "2": 740000,
+        "3": 999000,
+        "4": 1295000,
+        "8": 6475000
+      },
+      "rents": {
+        "1": 2800,
+        "2": 4450,
+        "3": 6000,
+        "4": 7750,
+        "8": 38850
+      }
+    },
+    {
+      "id": "US-seattle",
+      "countryCode": "US",
+      "country": "United States",
+      "region": "Americas",
+      "island": false,
+      "city": "Seattle",
+      "lat": 47.6062,
+      "lng": -122.3321,
       "costIndex": 1.85,
       "premiumLocation": false,
       "units": {

@@ -49,7 +49,7 @@ and admins.
   opens a full-size view.
 - The car grid adapts to the screen: 4 columns on a typical desktop and up to 5
   on very wide screens.
-- **291 garage locations across 194 countries**, selected from a world map.
+- **306 garage locations across 194 countries**, selected from a world map.
   Every country has at least one location; larger markets have several.
   Sizes: Single Bay, Double Bay, Triple Bay, Quad Bay and Team HQ (8 cars).
 - No teams are seeded. Users create and name their own teams.
@@ -171,9 +171,14 @@ The dashboard Mail tab now shows tags and a tag filter:
 - Optional race-support package uses the supplied running-cost table:
   - 2-day: €28,400 total
   - 1-day: €18,465 total
-- Team budgets and driver wallets are separate. Creating a team deposits money
-  from the owner's wallet into the team. Team entries are paid from the team
-  budget; privateer entries are paid from the driver wallet.
+- **GT uses the money already in the database.** Driver balances come from
+  `Driver Finances` and team-principal balances from `TP Finances`; the engine
+  syncs them on every call and writes changes back in the same transaction as
+  the state (`gt3_commit`). There is no separate GT wallet.
+- Team budgets are the only GT-specific pot. Creating a team deposits money
+  from the owner's database balance into the team. Team entries and running
+  costs are paid from the team budget; privateer entries from the driver
+  balance.
 - A full-season entry is priced at €83,500 (Pro) or €75,000 (Bronze) per car.
   It covers entry fees only; transport and support remain per round.
 - Later rounds can be ordered early. Transport is recalculated in date order for
