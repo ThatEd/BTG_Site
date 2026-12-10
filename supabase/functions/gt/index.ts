@@ -217,7 +217,6 @@ async function run(p: any) {
     const db = structuredClone(row.data);
     let dirty = false;
     const money = await loadMoney();
-    if (applyMoney(db, money)) dirty = true;
 
     try {
       if (gt3Daily(db)) dirty = true;
@@ -230,6 +229,8 @@ async function run(p: any) {
     const before = (db.drivers || []).length;
     const ident = gt3Actions.ensureIdentity(db, { kind, name: actor.name });
     if ((db.drivers || []).length !== before) dirty = true;
+    // Re-apply after identity creation so a new TP never gets the seed wallet.
+    if (applyMoney(db, money)) dirty = true;
     const identityId = ident.identityId;
 
     let result: any = {};
