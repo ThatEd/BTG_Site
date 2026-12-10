@@ -632,7 +632,7 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
     <div class="section-head"><div class="section-head-mark"></div><div class="section-head-body"><span class="section-head-num">Admin controls</span><h2>Feature controls</h2></div></div>
     <p class="muted" style="margin-bottom:16px;">Enable staged driver and development features for the site. Changes are saved to the database immediately.</p>
     <div class="tool-grid">
-      <div class="tool-card"><h3>Driver perks</h3><p class="muted">Allow drivers to choose one perk from the Attributes tab. Perk effects are not active yet. Admins can still view and assign perks while this is off.</p><button type="button" class="action action-compact feature-flag-toggle" data-feature="driver_perks" disabled>Loading…</button></div>
+      <div class="tool-card"><h3>Driver perks</h3><p class="muted">Show the perk assigned to each driver from the database. Drivers cannot choose or change their own perk.</p><button type="button" class="action action-compact feature-flag-toggle" data-feature="driver_perks" disabled>Loading…</button></div>
       <div class="tool-card"><h3>Car optimization</h3><p class="muted">Show per-part driver development focus and include it in the performance estimate and saved development.</p><button type="button" class="action action-compact feature-flag-toggle" data-feature="car_optimization" disabled>Loading…</button></div>
     </div>
     <div class="result-line" id="feature-flags-result" role="status" aria-live="polite"></div>
@@ -1382,9 +1382,16 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
   </section>
 
   <!-- 04 · ATTRIBUTES -->
+  <section id="rating-notice" class="hidden">
+    <div style="display:flex;gap:10px;align-items:flex-start;border:1px solid #e10600;background:linear-gradient(90deg,rgba(225,6,0,.16),rgba(225,6,0,.05));border-radius:10px;padding:12px 14px;margin-bottom:16px;color:#ffd1d1;font-size:13px;line-height:1.5;">
+      <span style="font-size:16px;line-height:1;flex:none;">&#9888;</span>
+      <span><strong style="color:#fff;">Do not share your ratings or perks with anyone.</strong> Sharing driver ratings, perks or login details with another person is not allowed and may result in a ban from BTG.</span>
+    </div>
+  </section>
+
   <section id="perk-section" class="hidden">
     <div class="section-head"><div class="section-head-mark"></div><div class="section-head-body"><span class="section-head-num">Driver identity</span><h2>Choose your perk</h2></div></div>
-    <p class="muted">Choose one perk for your driver. Selection is available now; perk effects are not active yet.</p>
+    <p class="muted" id="perk-help">Perks are assigned by BTG. You cannot choose or change your own perk.</p>
     <div class="field"><label for="driver-perk-select">Driver perk</label><select id="driver-perk-select"><option value="" disabled>Select one perk</option>
       <option value="street_expertise">Street Expertise — 2% attributes on street circuits</option><option value="unbreakable">Unbreakable — 40% lower injury chance</option><option value="pay_driver">Pay Driver — additional team income</option><option value="engineers_brain">Engineer's Brain — 10% faster Formula development / 10% lower non-Formula replacement part costs</option><option value="one_with_the_car">One With the Car — better Formula part quality / non-Formula car preparation</option><option value="early_bird">Early Bird — +6% attributes for first three races</option><option value="strong_finisher">Strong Finisher — +6% attributes for final three races</option><option value="fast_starter">Fast Starter — +5% first half, −5% second half</option><option value="slow_burner">Slow Burner — −5% first half, +5% second half</option><option value="level_headed">Level-Headed — 30% smaller seasonal rating changes</option><option value="momentum_driver">Momentum Driver — 30% greater seasonal rating changes</option><option value="versatile">Versatile — 30% less car incompatibility penalty</option><option value="quick_learner">Quick Learner — 25% faster adaptation to unfamiliar cars</option>
     </select></div><button class="action action-compact" id="driver-perk-save"><span>Save perk</span></button><div class="result-line" id="driver-perk-result"></div>
@@ -2156,7 +2163,7 @@ async function tryAutoLogin() {
 }
 
 /* ---------- dashboard sidebar / tabs ---------- */
-const ALL_DASH_SECTIONS = ['radio-section','overview-section','mailbox-section','chat-section','salary-section','transactions-section','driver-section','perk-section','attr-section','aggr-section','submit-section','admin-features-section','admin-roster-section','admin-team-section','admin-results-section','admin-override-section','tp-section','contracts-section','gt3-section','facilities-section','scouting-section','partorders-section','partsallocation-section','carorders-section','manufacturercontracts-section','sponsors-section','season-section','account-section'];
+const ALL_DASH_SECTIONS = ['radio-section','overview-section','mailbox-section','chat-section','salary-section','transactions-section','driver-section','rating-notice','perk-section','attr-section','aggr-section','submit-section','admin-features-section','admin-roster-section','admin-team-section','admin-results-section','admin-override-section','tp-section','contracts-section','gt3-section','facilities-section','scouting-section','partorders-section','partsallocation-section','carorders-section','manufacturercontracts-section','sponsors-section','season-section','account-section'];
 
 const DASH_TABS = {
   driver: [
@@ -2166,7 +2173,7 @@ const DASH_TABS = {
     { id: 'contracts', label: 'Contracts', sections: ['contracts-section'] },
     { id: 'facilities', label: 'Facilities', sections: ['facilities-section'] },
     { id: 'gt3', label: 'GT Races', sections: ['gt3-section'] },
-    { id: 'attributes', label: 'Attributes', sections: ['driver-section','perk-section','attr-section','aggr-section','submit-section'] },
+    { id: 'attributes', label: 'Attributes', sections: ['driver-section','rating-notice','perk-section','attr-section','aggr-section','submit-section'] },
     { id: 'account', label: 'Account', sections: ['account-section'] }
   ],
   tp: [
@@ -2188,7 +2195,7 @@ const DASH_TABS = {
     { id: 'roster', label: 'Roster', sections: ['admin-roster-section'] },
     { id: 'teams', label: 'Teams', sections: ['admin-team-section'] },
     { id: 'drivers', label: 'Drivers', sections: ['scouting-section'] },
-    { id: 'ratings', label: 'Ratings', sections: ['driver-section','perk-section','attr-section','aggr-section','submit-section','admin-override-section'] },
+    { id: 'ratings', label: 'Ratings', sections: ['driver-section','rating-notice','perk-section','attr-section','aggr-section','submit-section','admin-override-section'] },
     { id: 'season', label: 'Season', sections: ['season-section'] },
     { id: 'results', label: 'Race Results', sections: ['admin-results-section'] },
     { id: 'mail', label: 'Mail', sections: ['mailbox-section'] },
@@ -2608,6 +2615,26 @@ function showDashTab(tabId) {
   if (tabId === 'season') { loadSeasonClock(); loadSeasonClockUI(); }
   if (tabId === 'overview') renderTransactions();
   if (tabId === 'drivers' || (role === 'tp' && tabId === 'contracts')) renderScouting();
+  syncPerkVisibility();
+}
+
+function syncPerkVisibility() {
+  var role = CURRENT_USER && CURRENT_USER.role;
+  var perksEnabled = !!FEATURE_FLAGS.driver_perks;
+  var isAdmin = role === 'admin';
+  var assignedPerk = (isAdmin ? (typeof SELECTED !== 'undefined' && SELECTED && SELECTED.driverPerk) : (typeof DASH !== 'undefined' && DASH && DASH.driverPerk)) || '';
+  var perkVisible = perksEnabled && (isAdmin || !!assignedPerk);
+  var perkSection = document.getElementById('perk-section');
+  if (perkSection) {
+    perkSection.classList.toggle('hidden', !perkVisible);
+    perkSection.style.display = perkVisible ? '' : 'none';
+  }
+  var notice = document.getElementById('rating-notice');
+  if (notice) {
+    var showNotice = role === 'driver';
+    notice.classList.toggle('hidden', !showNotice);
+    notice.style.display = showNotice ? '' : 'none';
+  }
 }
 
 /* ---------- transactions / money log ---------- */
@@ -5332,12 +5359,17 @@ function selectDriverByIndex(idx) {
 
 function renderDriver() {
   var isPerkAdmin=CURRENT_USER&&CURRENT_USER.role==='admin';
-  var isPerkOwner=CURRENT_USER&&CURRENT_USER.role==='driver'&&FEATURE_FLAGS.driver_perks;
   var perksEnabled=!!FEATURE_FLAGS.driver_perks;
-  var perkSection=document.getElementById('perk-section'); if(perkSection) perkSection.classList.toggle('hidden',!perksEnabled||!(isPerkOwner||isPerkAdmin));
-  var perkTitle=document.querySelector('#perk-section h2'); if(perkTitle) perkTitle.textContent=isPerkAdmin?'Assigned driver perk':'Choose your perk';
-  var perkSelect=document.getElementById('driver-perk-select'); if(perkSelect) perkSelect.value=(isPerkAdmin?(SELECTED&&SELECTED.driverPerk):(DASH&&DASH.driverPerk))||'';
-  var perkSave=document.getElementById('driver-perk-save'); if(perkSave) perkSave.classList.toggle('hidden',!perksEnabled||!(isPerkAdmin||isPerkOwner));
+  var assignedPerk=(isPerkAdmin?(SELECTED&&SELECTED.driverPerk):(DASH&&DASH.driverPerk))||'';
+  // Drivers only see the perk once it has been assigned to them in the database.
+  var perkVisible=perksEnabled&&(isPerkAdmin||!!assignedPerk);
+  var perkSection=document.getElementById('perk-section'); if(perkSection){perkSection.classList.toggle('hidden',!perkVisible);perkSection.style.display=perkVisible?'':'none';}
+  var perkTitle=document.querySelector('#perk-section h2'); if(perkTitle) perkTitle.textContent=isPerkAdmin?'Assigned driver perk':'Your assigned perk';
+  var perkHelp=document.getElementById('perk-help'); if(perkHelp) perkHelp.textContent=isPerkAdmin?'Assign a perk to this driver. Drivers cannot choose or change their own perk.':'This perk was assigned to you by BTG. It cannot be changed from this page.';
+  var perkSelect=document.getElementById('driver-perk-select'); if(perkSelect){perkSelect.value=assignedPerk;perkSelect.disabled=!isPerkAdmin;}
+  var perkSave=document.getElementById('driver-perk-save'); if(perkSave) perkSave.classList.toggle('hidden',!perksEnabled||!isPerkAdmin);
+
+  var ratingNotice=document.getElementById('rating-notice'); if(ratingNotice){var showNotice=!!(CURRENT_USER&&CURRENT_USER.role==='driver');ratingNotice.classList.toggle('hidden',!showNotice);ratingNotice.style.display=showNotice?'':'none';}
   // Driver hero – show name + OVR, flag image, nation code
   document.getElementById('driver-hero-name').textContent = SELECTED.driver;
   document.getElementById('driver-hero-ovr').textContent = SELECTED.ovr.toFixed(1);
