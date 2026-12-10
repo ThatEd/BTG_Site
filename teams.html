@@ -571,7 +571,7 @@ body::before {
       });
       html += '<button class="dp-picker__chip' + (String(t.team_id) === String(selectedTeamId) ? ' dp-picker__chip--active' : '') + '" '
         + 'data-tid="' + t.team_id + '" title="' + esc(t.name) + '" aria-pressed="' + (String(t.team_id) === String(selectedTeamId)) + '"' + (band ? ' style="background:linear-gradient(90deg,' + band.from + ',' + band.to + ');color:' + (darkText ? '#18181b' : '#fff') + ';text-shadow:' + (darkText ? 'none' : '0 1px 2px rgb(0 0 0 / 0.35)') + ';"' : '') + '>'
-        + '<span class="dp-picker__logo">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="" style="width:30px;height:30px;object-fit:contain">' : (BTG.teamLogoImg ? BTG.teamLogoImg(t.key, activeSeries, 30) : '')) + '</span>'
+        + '<span class="dp-picker__logo">' + (t.logo && /^logos\//i.test(t.logo) ? '<img src="' + esc(t.logo) + '" alt="" style="width:30px;height:30px;object-fit:contain">' : (BTG.teamLogoImg ? BTG.teamLogoImg(t.key, activeSeries, 30) : '')) + '</span>'
         + '<span class="dp-picker__name">' + esc(label) + '</span>'
         + (country && BTG.flagImg ? BTG.flagImg(country, 19, 13, 'dp-picker__team-flag') : '')
         + '</button>';
@@ -969,7 +969,7 @@ body::before {
       '<div style="grid-column:1 / -1;">'
       + glow(
           '<div style="display:flex;align-items:center;gap:14px;padding:14px 20px;background:#161618;border-radius:8px;">'
-          + (t && t.logo ? '<img src="' + esc(t.logo) + '" alt="" style="width:40px;height:40px;object-fit:contain;flex:none">' : (BTG.teamLogoImg ? BTG.teamLogoImg(teamKey(tid), activeSeries, 40) : ''))
+          + (t && t.logo && /^logos\//i.test(t.logo) ? '<img src="' + esc(t.logo) + '" alt="" style="width:40px;height:40px;object-fit:contain;flex:none">' : (BTG.teamLogoImg ? BTG.teamLogoImg(teamKey(tid), activeSeries, 40) : ''))
           + (t && t.nation && BTG.flagImg ? BTG.flagImg(t.nation, 24, 16) : '')
           + '<span style="color:' + teamColor + ';font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:-0.02em;">' + esc(name) + '</span>'
           + (t && t.home_city ? '<span style="color:#a1a1aa;font-size:11px;font-weight:600;">' + esc(t.home_city) + (t.home_country ? ', ' + esc(t.home_country) : '') + '</span>' : '')
