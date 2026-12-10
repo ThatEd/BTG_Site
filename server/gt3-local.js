@@ -1009,10 +1009,13 @@ const actions = {
     if (!team) fail('team_not_found');
     const who = identity(db, p.identityId);
     if (team.ownerId !== who.id) fail('not_team_owner', 'Only the team owner can change the logo.');
-    let logo = p.logo == null || p.logo === '' ? null : String(p.logo);
+    let logo = p.logo == null || p.logo === '' ? null : String(p.logo).trim();
     if (logo) {
-      if (!/^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,/i.test(logo)) fail('bad_logo', 'Upload a PNG, JPEG, WebP, GIF or SVG image.');
-      if (logo.length > 420000) fail('logo_too_large', 'The logo must be under 300 KB.');
+      // Images live in the repository. The database only stores the path.
+      if (logo.length > 180 || logo.includes('..')
+        || !/^logos\/teams\/[\w ./-]+\.(png|jpe?g|webp|gif|svg)$/i.test(logo)) {
+        fail('bad_logo', 'Use a repository path under logos/teams/ (for example logos/teams/MyTeam.png). Uploaded image data is not stored in the database.');
+      }
     }
     team.logo = logo;
     return { team };

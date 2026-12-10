@@ -52,27 +52,46 @@
     support(series,year);
     var roster=year<BTG.LineupData.currentYear(data,series)?BTG.DBCache.buildDriverList(series,year,{includeAll:true}):[];
     var groups=BTG.LineupData.teamsFor(data,series,year,roster),total=0,jobs=[];
-    var teams=groups.map(function(g){var t=g.team,drivers=g.drivers.slice(0,4);total+=drivers.length;while(drivers.length<2)drivers.push({name:'Seat available',vacant:true,seat:drivers.length+1});
-      return {id:t.team_id,c:t.color_primary||'#777777',c2:t.color_secondary||t.color_primary||'#777777',trim:t.color_secondary||t.color_primary||'#777777',team:t.team_name||t.team_key,logo:t.logo?'logos/'+(/^(teams|mini)\//.test(t.logo)?t.logo:'teams/'+t.logo):null,cnt:drivers.length,
-        dr:drivers.map(function(d){var identity=BTG.LineupData.identityFor(data,d.name)||{},name=d.name.split(' '),number=d.number||identity.driver_number||identity.number||null,nation=d.nation||identity.nation||identity.nationality;
-          var urls=d.vacant?[]:BTG.driverPhotoUrls(d.name,year),photo=knownPhoto(urls),numberSeat=Number(d.seat)===1?'car1':Number(d.seat)===2?'car2':'reserve',style=BTG.numberStyleFor(t.team_key,numberSeat,year);
-          var flagHtml=BTG.flagImg(nation),flagMatch=flagHtml.match(/src="([^"]+)"/);
-          var result={first:d.vacant?'':name.slice(0,-1).join(' '),name:d.vacant?'TBA':name.slice(-1)[0],img:d.vacant?'logos/drivers/TBA.png':photo,flag:flagMatch?flagMatch[1]:null,nation:'',num:number,numberImage:null,numberColour:BTG.numberCustomizationFor(t.team_key,numberSeat,year).ink||null,numberHidden:style==='hidden',rookie:false,vacant:!!d.vacant};
-          if(!d.vacant){var pk=year+'|'+d.name;if(!photoJobs[pk])photoJobs[pk]=imageUrl(urls);jobs.push(photoJobs[pk].then(function(url){if(url)result.img=url;}));}
-          var xgtImage = BTG.xgtNumberImage ? BTG.xgtNumberImage(t.team_key, number, year) : null;
-          if(xgtImage){result.numberImage=xgtImage;}
-          else if(cfg.editor_config&&cfg.editor_config.opts&&cfg.editor_config.opts.num&&number&&style!=='hidden'&&style!=='plain'){
-            var nk=[year,t.team_id,numberSeat,number,style,JSON.stringify(t.number_customization||{})].join('|');
-            if(!numberJobs[nk])numberJobs[nk]=BTG.discoverNumberSheets().then(async function(){var sheet=BTG.numberSheetFor(t.team_key,year,undefined,numberSeat);if(!sheet)return null;var strip=await BTG.numberStrip(sheet,String(number).split(''),90,t.color_primary,false,null,BTG.numberCustomizationFor(t.team_key,numberSeat,year));return strip&&strip.url;});
-            jobs.push(numberJobs[nk].then(function(url){result.numberImage=url;}));
-          }
-          return result;
-        })};});
-    var seasonLabel=data.lineup_seasons.find(function(s){return s.series===series&&Number(s.year)===year;}).display_name;
     var mod=(data.module||{})[series];
+    var teams;
+    if(mod&&Array.isArray(mod.teams)){
+      // Module series (GT): one lineup card per car the team owns, not a fixed
+      // two-seat grid. Drivers are paired to the team's cars in order.
+      teams=mod.teams.map(function(g){
+        var drivers=(g.cars||[]).map(function(car,idx){
+          var d=car.driver;
+          if(!d)return {first:'',name:'TBA',img:'logos/drivers/TBA.png',flag:null,nation:'',num:null,numberImage:null,numberColour:null,numberHidden:false,rookie:false,vacant:true,seat:idx+1};
+          var parts=String(d.name).split(' '),urls=BTG.driverPhotoUrls(d.name,year),photo=knownPhoto(urls);
+          var flagHtml=BTG.flagImg(d.nation),flagMatch=flagHtml.match(/src="([^"]+)"/);
+          var result={first:parts.slice(0,-1).join(' '),name:parts.slice(-1)[0],img:photo||'logos/drivers/TBA.png',flag:flagMatch?flagMatch[1]:null,nation:'',num:d.number||null,numberImage:null,numberColour:null,numberHidden:false,rookie:false,vacant:false,seat:idx+1};
+          var pk=year+'|'+d.name;if(!photo){if(!photoJobs[pk])photoJobs[pk]=imageUrl(urls);jobs.push(photoJobs[pk].then(function(url){if(url)result.img=url;}));}
+          return result;
+        });
+        total+=drivers.length;
+        return {id:g.id,c:g.color_primary||'#777777',c2:g.color_secondary||g.color_primary||'#777777',trim:g.color_secondary||g.color_primary||'#777777',team:g.name,logo:g.logo||null,cnt:drivers.length,dr:drivers};
+      }).filter(function(t){return t.cnt>0;});
+    }else{
+      teams=groups.map(function(g){var t=g.team,drivers=g.drivers.slice(0,4);total+=drivers.length;while(drivers.length<2)drivers.push({name:'Seat available',vacant:true,seat:drivers.length+1});
+        return {id:t.team_id,c:t.color_primary||'#777777',c2:t.color_secondary||t.color_primary||'#777777',trim:t.color_secondary||t.color_primary||'#777777',team:t.team_name||t.team_key,logo:t.logo?'logos/'+(/^(teams|mini)\//.test(t.logo)?t.logo:'teams/'+t.logo):null,cnt:drivers.length,
+          dr:drivers.map(function(d){var identity=BTG.LineupData.identityFor(data,d.name)||{},name=d.name.split(' '),number=d.number||identity.driver_number||identity.number||null,nation=d.nation||identity.nation||identity.nationality;
+            var urls=d.vacant?[]:BTG.driverPhotoUrls(d.name,year),photo=knownPhoto(urls),numberSeat=Number(d.seat)===1?'car1':Number(d.seat)===2?'car2':'reserve',style=BTG.numberStyleFor(t.team_key,numberSeat,year);
+            var flagHtml=BTG.flagImg(nation),flagMatch=flagHtml.match(/src="([^"]+)"/);
+            var result={first:d.vacant?'':name.slice(0,-1).join(' '),name:d.vacant?'TBA':name.slice(-1)[0],img:d.vacant?'logos/drivers/TBA.png':photo,flag:flagMatch?flagMatch[1]:null,nation:'',num:number,numberImage:null,numberColour:BTG.numberCustomizationFor(t.team_key,numberSeat,year).ink||null,numberHidden:style==='hidden',rookie:false,vacant:!!d.vacant};
+            if(!d.vacant){var pk=year+'|'+d.name;if(!photoJobs[pk])photoJobs[pk]=imageUrl(urls);jobs.push(photoJobs[pk].then(function(url){if(url)result.img=url;}));}
+            var xgtImage = BTG.xgtNumberImage ? BTG.xgtNumberImage(t.team_key, number, year) : null;
+            if(xgtImage){result.numberImage=xgtImage;}
+            else if(cfg.editor_config&&cfg.editor_config.opts&&cfg.editor_config.opts.num&&number&&style!=='hidden'&&style!=='plain'){
+              var nk=[year,t.team_id,numberSeat,number,style,JSON.stringify(t.number_customization||{})].join('|');
+              if(!numberJobs[nk])numberJobs[nk]=BTG.discoverNumberSheets().then(async function(){var sheet=BTG.numberSheetFor(t.team_key,year,undefined,numberSeat);if(!sheet)return null;var strip=await BTG.numberStrip(sheet,String(number).split(''),90,t.color_primary,false,null,BTG.numberCustomizationFor(t.team_key,numberSeat,year));return strip&&strip.url;});
+              jobs.push(numberJobs[nk].then(function(url){result.numberImage=url;}));
+            }
+            return result;
+          })};});
+    }
+    var seasonLabel=data.lineup_seasons.find(function(s){return s.series===series&&Number(s.year)===year;}).display_name;
     var rounds=mod&&mod.rounds?mod.rounds:(BTG.DBCache.getRaces?BTG.DBCache.getRaces(series,year):[]).map(function(r){return {round:r.round_number,name:String(r.name||r.circuit||r.city||'').trim()};}).filter(function(r){return r.name;});
     lastPayload={series:series,seriesName:((data.series||[]).find(function(s){return s.series_id===series;})||{}).name||series,year:year,settings:cfg,seasonLabel:seasonLabel,logo:cfg.series_logo,teams:teams,rounds:rounds};send();
-    status.textContent=year>BTG.LineupData.currentYear(data,series)?year+' · '+total+' signed drivers. Remaining seats are unconfirmed.':year+' · '+groups.length+' teams · '+total+' drivers';
+    status.textContent=year>BTG.LineupData.currentYear(data,series)?year+' · '+total+' signed drivers. Remaining seats are unconfirmed.':year+' · '+teams.length+' teams · '+total+' drivers';
     // Paint immediately; asset discovery must not hold up series/season input.
     Promise.all(jobs).then(function(){if(id===renderId)send();}).catch(console.error);
   }

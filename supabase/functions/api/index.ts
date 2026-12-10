@@ -1827,7 +1827,7 @@ async function moduleTeams() {
       });
       return list[0] || null;
     }
-    var teams = [], contracts = [], extraDrivers = [];
+    var teams = [], contracts = [], extraDrivers = [], lineupTeams = [];
     db.teams.forEach(function (t) {
       if (!t || !t.id) return;
       var tid = 'gt3-' + t.id, home = homeFor(t.id);
@@ -1842,6 +1842,9 @@ async function moduleTeams() {
         home_garage: home ? (home.name || '') : null,
         module_team_id: t.id
       });
+      var teamDrivers = (t.driverIds || []).map(function (id) { return byId[id]; }).filter(Boolean).map(function (d) {
+        return { id: d.id, name: d.name, nation: d.nation || '', number: d.number || null };
+      });
       (t.driverIds || []).forEach(function (id, i) {
         var d = byId[id]; if (!d) return;
         contracts.push({ driver_name: d.name, team_id: tid, seat: i + 1, contract_role: 'driving', from_year: year, till_year: year });
@@ -1849,12 +1852,29 @@ async function moduleTeams() {
           extraDrivers.push({ driver_id: d.id, full_name: d.name, nation: d.nation || '', driver_number: d.number || null, team_id: null });
         }
       });
+      // The GT lineup is built from the team's cars: one card per car, with the
+      // team's drivers paired to them in order. A one-car team has one seat.
+      var teamCars = (db.ownedCars || []).filter(function (c) {
+        return c && c.ownerType === 'team' && c.ownerId === t.id;
+      });
+      lineupTeams.push({
+        id: tid, name: String(t.name || tid),
+        color_primary: t.colorPrimary || t.color || '#c8102e',
+        color_secondary: t.colorSecondary || '#111111',
+        logo: t.logo || null,
+        nation: home ? String(home.countryCode || '').toUpperCase() : '',
+        home_city: home ? home.city : null,
+        home_country: home ? home.country : null,
+        cars: teamCars.map(function (c, i) {
+          return { id: c.id, make: c.make, model: c.model, driver: teamDrivers[i] || null };
+        })
+      });
     });
     var rounds = (db.races || []).slice()
       .sort(function (a, b) { return (Number(a.round) || 0) - (Number(b.round) || 0); })
       .map(function (r) { return { round: r.round, name: String(r.name || r.circuit || r.city || '') }; })
       .filter(function (r) { return r.name; });
-    return { year: year, teams: teams, contracts: contracts, drivers: extraDrivers, rounds: rounds };
+    return { year: year, teams: teams, contracts: contracts, drivers: extraDrivers, rounds: rounds, lineupTeams: lineupTeams };
   } catch (e) { return null; }
 }
 
@@ -1885,7 +1905,7 @@ async function publicBranding(withContracts) {
         numbered_seasons: true, number_style: 'auto', series_logo: 'logos/GT3.png',
         editor_config: {}, season_label_format: 'number_year' });
     }
-    out.module = { GT3: { year: mod.year, rounds: mod.rounds } };
+    out.module = { GT3: { year: mod.year, rounds: mod.rounds, teams: mod.lineupTeams } };
     if (withContracts) {
       out.driver_cars = out.driver_cars.concat(mod.contracts);
       mod.drivers.forEach(function (d) {

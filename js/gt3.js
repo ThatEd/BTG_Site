@@ -1556,28 +1556,45 @@ window.BTG = window.BTG || {};
   function openTeamLogo(teamId) {
     var team = findTeam(teamId);
     if (!team) return;
-    var current = team.logo || null;
+    var current = team.logo || '';
+    function slugName() {
+      return String(team.name || 'Team').replace(/[^a-z0-9]+/gi, '') || 'Team';
+    }
     openModal('Team logo · ' + team.name, '<div class="gt3-form">'
-      + '<div class="gt3-note">Logos display in a square 1:1 frame. The image is contained, never stretched or cropped. Max 300 KB.</div>'
+      + '<div class="gt3-note">Team logos are files in the site repository, not the database. Pick an image, download it, commit it under <strong>logos/teams/</strong>, then save that path here. The square frame contains the image without stretching or cropping.</div>'
       + '<div class="gt3-logo-box" id="gt3-logo-preview">' + (current ? '<img src="' + esc(current) + '" alt="' + esc(team.name) + ' logo">' : '<span class="gt3-note">No logo set</span>') + '</div>'
-      + '<div class="gt3-field"><label>Choose image</label><input class="gt3-input" id="gt3-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"></div>'
-      + '<div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" id="gt3-logo-save" type="button">Save logo</button>' + (current ? '<button class="gt3-btn gt3-btn--danger" id="gt3-logo-remove" type="button">Remove</button>' : '') + '<button class="gt3-btn" type="button" data-close>Cancel</button></div></div>', function (bodyEl) {
+      + '<div class="gt3-field"><label for="gt3-logo-path">Repository path</label><input class="gt3-input" id="gt3-logo-path" placeholder="logos/teams/' + esc(slugName()) + '.png" value="' + esc(current) + '"></div>'
+      + '<div class="gt3-field"><label for="gt3-logo-file">Prepare a file (optional)</label><input class="gt3-input" id="gt3-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"><a class="gt3-btn gt3-btn--sm" id="gt3-logo-download" download hidden>Download image</a></div>'
+      + '<div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" id="gt3-logo-save" type="button">Save path</button>' + (current ? '<button class="gt3-btn gt3-btn--danger" id="gt3-logo-remove" type="button">Remove</button>' : '') + '<button class="gt3-btn" type="button" data-close>Cancel</button></div></div>', function (bodyEl) {
         bodyEl.querySelector('[data-close]').addEventListener('click', closeModal);
         var file = bodyEl.querySelector('#gt3-logo-file');
         var preview = bodyEl.querySelector('#gt3-logo-preview');
+        var pathInput = bodyEl.querySelector('#gt3-logo-path');
+        var download = bodyEl.querySelector('#gt3-logo-download');
+        pathInput.addEventListener('input', function () {
+          var value = pathInput.value.trim();
+          preview.innerHTML = value ? '<img src="' + esc(value) + '" alt="' + esc(team.name) + ' logo">' : '<span class="gt3-note">No logo set</span>';
+        });
         file.addEventListener('change', function () {
           var f = file.files && file.files[0];
           if (!f) return;
           if (f.size > 300 * 1024) { toast('The logo must be under 300 KB.', 'bad'); file.value = ''; return; }
-          var reader = new FileReader();
-          reader.onload = function () {
-            current = String(reader.result);
-            preview.innerHTML = '<img src="' + esc(current) + '" alt="' + esc(team.name) + ' logo">';
-          };
-          reader.readAsDataURL(f);
+          var ext = (f.name.match(/\.[a-z0-9]+$/i) || ['.png'])[0].toLowerCase();
+          var suggested = 'logos/teams/' + slugName() + ext;
+          if (!pathInput.value.trim()) pathInput.value = suggested;
+          var objectUrl = URL.createObjectURL(f);
+          download.href = objectUrl;
+          download.download = slugName() + ext;
+          download.hidden = false;
+          preview.innerHTML = '<img src="' + esc(objectUrl) + '" alt="' + esc(team.name) + ' logo">';
+          toast('Download the file, commit it to ' + pathInput.value.trim() + ', then save the path.', 'good');
         });
         bodyEl.querySelector('#gt3-logo-save').addEventListener('click', function () {
-          act('setTeamLogo', { teamId: team.id, logo: current }, 'Team logo saved.').then(function (res) { if (res.ok) closeModal(); });
+          var value = pathInput.value.trim();
+          if (value && !/^logos\/teams\/[\w ./-]+\.(png|jpe?g|webp|gif|svg)$/i.test(value)) {
+            return toast('Use a path like logos/teams/' + slugName() + '.png.', 'bad');
+          }
+          act('setTeamLogo', { teamId: team.id, logo: value || null }, 'Team logo path saved.').then(function (res) { if (res.ok) closeModal(); });
         });
         var remove = bodyEl.querySelector('#gt3-logo-remove');
         if (remove) remove.addEventListener('click', function () {
