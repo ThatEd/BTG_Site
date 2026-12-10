@@ -96,9 +96,10 @@ In GT Racing:
   purchase; later years are charged when due. The garage card shows the annual
   figure and a **Costs** button opens the breakdown.
 - Cars are bought into an **empty garage slot** from My Garage.
-- GT car sales are temporarily limited to **free agents**. F1, F2 and XGT drivers
-  are blocked at checkout until they are released; the server rejects the
-  purchase and the UI hides the buy actions.
+- GT car sales are temporarily limited to **privateers**. Teams and F1, F2 and
+  XGT drivers are blocked at checkout until sales are released; the server
+  rejects the purchase and the UI hides the buy actions. **Garages are not
+  restricted** — any team or privateer entry can buy or rent one.
 - Personal garages can be moved to a team for a **20% transfer fee** (the garage must be empty).
 - Team garages cannot be handed out, but can be sold for **20% of their purchase price** (empty only).
 - Cars can be sold for **40% of their purchase price**. The sale records whether the car was new or used and its mileage.

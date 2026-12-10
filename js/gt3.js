@@ -139,12 +139,14 @@ window.BTG = window.BTG || {};
   function entryCode(o) { return o.ownerType + ':' + o.ownerId; }
   /* GT car sales are temporarily open to free agents only. */
   function carBuyingBlocked() {
+    var entry = activeEntry();
+    if (entry && entry.ownerType === 'team') return true;
     var d = S && S.drivers ? S.drivers.find(function (x) { return x.id === identityId; }) : null;
     if (!d) return false;
     var series = String(d.baseSeries || '').toUpperCase();
     return series === 'F1' || series === 'F2' || series === 'XGT';
   }
-  var CAR_BUYING_RESTRICTED = 'GT car sales are open to free agents only for now. F1, F2 and XGT drivers can buy once they are released.';
+  var CAR_BUYING_RESTRICTED = 'GT car sales are open to privateers only for now. Teams and F1, F2 and XGT drivers can buy once sales open.';
 
   function activeEntry() {
     var opts = entryOptions();
@@ -443,7 +445,7 @@ window.BTG = window.BTG || {};
     return '<header class="gt3-hero' + (options.compact ? ' gt3-hero--compact' : '') + '">'
       + '<div class="gt3-hero__main"><div class="gt3-kicker">BTG GT · ' + esc(S ? S.meta.season : '2024') + ' SEASON</div>'
       + '<h1 class="gt3-title">Global GT <span>Marketplace</span></h1>'
-      + '<p class="gt3-sub">Buy a GT car, set up a garage anywhere in the world, create a team or race as a privateer — then pay your entry and transport for every round you want to drive.</p>'
+      + '<p class="gt3-sub">Buy a GT car as a privateer, set up a garage anywhere in the world and race — team car sales open later, then pay your entry and transport for every round you want to drive.</p>'
       + '<div class="gt3-hero__chips"><span class="gt3-chip" id="gt3-rounds-chip">0 rounds</span><span class="gt3-chip" id="gt3-date-chip">GT date · 1 Jun 2024</span></div></div>'
       + '<div class="gt3-hero__side"><div class="gt3-wallet"><span class="gt3-wallet__label">Available budget</span><strong id="gt3-wallet">—</strong><span id="gt3-wallet-note" class="gt3-wallet__note"></span></div>'
       + '<div class="gt3-hero__actions"><button class="btn btn-ghost btn-compact" id="gt3-refresh" type="button">Refresh</button></div>'
@@ -583,14 +585,14 @@ window.BTG = window.BTG || {};
   }
 
   function viewCars() {
-    var canBuy = !!activeEntry() && !carBuyingBlocked();
+    var canBuy = !!activeEntry();
     return '<div class="gt3-section__head"><div><div class="gt3-section__title">GT marketplace</div><div class="gt3-section__note">Every listing is a unique car. Buy new from the open new cars, or used from the available used cars. A sold car returns to the market when its owner sells it.</div></div><span class="gt3-tag ' + (canBuy ? 'gt3-tag--good' : 'gt3-tag--accent') + '">' + (canBuy ? esc(activeEntry().label) : 'No entry selected') + '</span></div>'
       + '<div class="gt3-grid gt3-grid--cars">' + S.cars.map(function (c) { return carCardHtml(c, canBuy, false); }).join('') + '</div>';
   }
 
   /* ── Garage network ────────────────────────────────────────────────────── */
   function garagePanel(loc) {
-    var canBuy = !!activeEntry() && !carBuyingBlocked();
+    var canBuy = !!activeEntry();
     if (!loc) {
       return '<div class="gt3-map-panel__empty"><div class="gt3-kicker">World map</div><div class="gt3-map-panel__title">Choose a garage location</div><div class="gt3-note">Click any marker on the map. Every country has at least one location; larger markets have several. Scroll to zoom and drag to pan for dense regions.</div></div>';
     }
@@ -602,7 +604,7 @@ window.BTG = window.BTG || {};
       + '<div class="gt3-map-panel__units">' + [1, 2, 3, 4, 8].map(function (size) {
         return '<div class="gt3-unit"><span class="gt3-unit__size" title="' + size + ' car' + (size > 1 ? 's' : '') + '">' + esc(garageSizeName(size)) + '</span><span class="gt3-unit__price">' + esc(money(loc.units[String(size)])) + ' <span class="gt3-unit__cap">' + size + ' car' + (size > 1 ? 's' : '') + '</span><span class="gt3-unit__rent">or ' + esc(money((loc.rents || {})[String(size)])) + '/month</span></span><button class="gt3-btn gt3-btn--sm' + (canBuy ? ' gt3-btn--primary' : '') + '" data-act="buyGarage" data-location="' + esc(loc.id) + '" data-size="' + size + '"' + (canBuy ? '' : ' disabled') + '>Buy / Rent</button></div>';
       }).join('') + '</div>'
-      + (canBuy ? '<div class="gt3-note" style="margin-top:10px">Buying a unit adds capacity for the selected entrant. Assign cars in My Garage.</div>' : '<div class="gt3-note" style="margin-top:10px;color:var(--gt3-warn)">Create a GT3 team first, or switch to a driver identity, to buy a garage.</div>');
+      + (canBuy ? '<div class="gt3-note" style="margin-top:10px">Buying a unit adds capacity for the selected entrant. Assign cars in My Garage.</div>' : '<div class="gt3-note" style="margin-top:10px;color:var(--gt3-warn)">Choose your team or privateer entry above to buy a garage.</div>');
   }
 
   function ensureMapLib() {
@@ -779,8 +781,8 @@ window.BTG = window.BTG || {};
   /* ── Teams ─────────────────────────────────────────────────────────────── */
   function viewTeams() {
     var m = me();
-    return '<div class="gt3-section__head"><div><div class="gt3-section__title">GT teams</div><div class="gt3-section__note">Users create and name their own teams. A team has its own budget, garage, cars and drivers. You can also stay a privateer.</div></div><span class="gt3-tag">' + S.teams.length + ' teams</span></div>'
-      + '<div class="gt3-card gt3-section"><div class="gt3-card__head"><span class="gt3-card__title">Create a team</span><span class="gt3-card__sub">Funded from ' + esc(m ? m.name : 'your wallet') + '</span></div><div class="gt3-card__body"><form class="gt3-form" id="gt3-create-team"><div class="gt3-form__row"><div class="gt3-field"><label>Team name</label><input class="gt3-input" name="name" maxlength="48" placeholder="e.g. Apex Endurance" required></div><div class="gt3-field"><label>Initial team budget</label><input class="gt3-input" name="deposit" type="number" min="0" step="50000" value="500000" required></div></div><div class="gt3-form__row"><div class="gt3-field"><label>Primary colour</label><input class="gt3-input" name="colorPrimary" type="color" value="#dc2626"></div><div class="gt3-field"><label>Secondary colour</label><input class="gt3-input" name="colorSecondary" type="color" value="#f59e0b"></div></div><div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" type="submit">Create team</button><span class="gt3-note">Signup fee <strong>' + esc(money(S.meta.teamSignupFee || 300000)) + '</strong> + deposit. Your wallet: <strong>' + esc(money(m ? m.wallet : 0)) + '</strong></span></div></form></div></div>'
+    return '<div class="gt3-section__head"><div><div class="gt3-section__title">GT teams</div><div class="gt3-section__note">Users create and name their own teams. A team has its own budget, garage, cars and drivers — but GT car sales are privateer-only for now.</div></div><span class="gt3-tag">' + S.teams.length + ' teams</span></div>'
+      + '<div class="gt3-card gt3-section"><div class="gt3-card__head"><span class="gt3-card__title">Create a team</span><span class="gt3-card__sub">Funded from ' + esc(m ? m.name : 'your wallet') + '</span></div><div class="gt3-card__body"><form class="gt3-form" id="gt3-create-team"><div class="gt3-form__row"><div class="gt3-field"><label>Team name</label><input class="gt3-input" name="name" maxlength="48" placeholder="e.g. Apex Endurance" required></div><div class="gt3-field"><label>Initial team budget</label><input class="gt3-input" name="deposit" type="number" min="0" step="50000" value="500000" required></div></div><div class="gt3-form__row"><div class="gt3-field"><label>Primary colour</label><input class="gt3-input" name="colorPrimary" type="color" value="#dc2626"></div><div class="gt3-field"><label>Secondary colour</label><input class="gt3-input" name="colorSecondary" type="color" value="#f59e0b"></div></div><div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" type="submit">Create team</button><span class="gt3-note">Signup fee <strong>' + esc(money(S.meta.teamSignupFee || 300000)) + '</strong> + deposit. Your wallet: <strong>' + esc(money(m ? m.wallet : 0)) + '</strong></span></div><div class="gt3-note" style="color:var(--gt3-warn)">' + esc(CAR_BUYING_RESTRICTED) + ' Creating a team does not unlock car buying yet.</div></form></div></div>'
       + (S.teams.length ? '<div class="gt3-grid gt3-grid--2">' + S.teams.map(function (t) {
         var isOwner = t.ownerId === m.id;
         var cars = carsFor('team', t.id);
@@ -895,7 +897,7 @@ window.BTG = window.BTG || {};
 
   function viewGarage() {
     var o = activeEntry();
-    if (!o) return '<div class="gt3-card"><div class="gt3-empty">No GT entry yet. Create a team or race as a privateer from the Teams tab.<br><br><button class="gt3-btn gt3-btn--primary" data-act="goTeams">Go to Teams</button></div></div>';
+    if (!o) return '<div class="gt3-card"><div class="gt3-empty">No GT entry yet. Cars are privateer-only for now — race as a privateer to buy one. Teams can be created, but team car sales open later.<br><br><button class="gt3-btn gt3-btn--primary" data-act="goTeams">Go to Teams</button></div></div>';
     var cars = carsFor(o.ownerType, o.ownerId);
     var garages = garagesFor(o.ownerType, o.ownerId);
     var capacity = garageCapacity(o.ownerType, o.ownerId);

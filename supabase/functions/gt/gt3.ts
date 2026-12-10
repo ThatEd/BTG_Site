@@ -779,11 +779,14 @@ const actions = {
      * Temporarily restrict GT car sales to free agents so the grid fills with
      * unattached drivers first. F1, F2 and XGT drivers can buy once released.
      */
+    if (ownerType === 'team') {
+      fail('gt_car_buyers_restricted', 'GT car sales are currently open to privateers only. Team cars open once sales are released.');
+    }
     const buyer = findDriver(db, p.identityId);
     if (buyer) {
       const buyerSeries = String(buyer.baseSeries || '').toUpperCase();
       if (buyerSeries === 'F1' || buyerSeries === 'F2' || buyerSeries === 'XGT') {
-        fail('gt_car_buyers_restricted', 'GT car sales are currently open to free agents only. F1, F2 and XGT drivers can buy once they are released.');
+        fail('gt_car_buyers_restricted', 'GT car sales are currently open to privateers only. F1, F2 and XGT drivers can buy once they are released.');
       }
     }
 
