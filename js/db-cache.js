@@ -605,6 +605,8 @@
    *  or standings/results rows). Used to hide empty series tabs (GT3/GT4/GT
    *  Class One currently have no drivers). */
   function seriesHasDrivers(series) {
+    // GT3 is a live series even before its first contracted grid is loaded.
+    if (String(series).toUpperCase() === 'GT3') return true;
     if ((D && D.drivers || []).some(function (dd) { return seriesOfTeam(dd.team_id) === series; })) return true;
     // Membership by current Driving seat (contract_history) — a driver can be
     // an F1 reserve while their racing seat is in another series, and their
