@@ -949,6 +949,14 @@ const actions = {
      * Temporarily restrict GT car sales to free agents so the grid fills with
      * unattached drivers first. F1, F2 and XGT drivers can buy once released.
      */
+    if (ownerType === 'driver') {
+      const privateerCars = (db.ownedCars || []).filter(function (c) {
+        return c.ownerType === 'driver' && c.ownerId === ownerId;
+      }).length;
+      if (privateerCars >= 2) {
+        fail('privateer_car_limit', 'A privateer can own at most 2 GT cars. Move one to a team or sell one first.');
+      }
+    }
     if (ownerType === 'team') {
       fail('gt_car_buyers_restricted', 'GT car sales are currently open to privateers only. Team cars open once sales are released.');
     }

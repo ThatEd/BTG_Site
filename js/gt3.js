@@ -148,14 +148,25 @@ window.BTG = window.BTG || {};
   }
   function entryCode(o) { return o.ownerType + ':' + o.ownerId; }
   /* GT car sales are temporarily open to free agents only. */
-  function carBuyingBlocked() {
+  function privateerCarCount() {
     var entry = activeEntry();
-    if (entry && entry.ownerType === 'team') return true;
-    var d = S && S.drivers ? S.drivers.find(function (x) { return x.id === identityId; }) : null;
-    if (!d) return false;
-    var series = String(d.baseSeries || '').toUpperCase();
-    return series === 'F1' || series === 'F2' || series === 'XGT';
+    if (!entry || entry.ownerType !== 'driver') return 0;
+    return (S.ownedCars || []).filter(function (c) {
+      return c.ownerType === 'driver' && c.ownerId === entry.ownerId;
+    }).length;
   }
+  function carBuyingBlockedMessage() {
+    var entry = activeEntry();
+    if (entry && entry.ownerType === 'team') return CAR_BUYING_RESTRICTED;
+    var d = S && S.drivers ? S.drivers.find(function (x) { return x.id === identityId; }) : null;
+    var series = d ? String(d.baseSeries || '').toUpperCase() : '';
+    if (series === 'F1' || series === 'F2' || series === 'XGT') return CAR_BUYING_RESTRICTED;
+    if (entry && entry.ownerType === 'driver' && privateerCarCount() >= 2) {
+      return 'A privateer can own at most 2 GT cars. Move one to a team or sell one to buy another.';
+    }
+    return '';
+  }
+  function carBuyingBlocked() { return !!carBuyingBlockedMessage(); }
   var CAR_BUYING_RESTRICTED = 'GT car sales are open to privateers only for now. Teams and F1, F2 and XGT drivers can buy once sales open.';
 
   function activeEntry() {
@@ -792,7 +803,7 @@ window.BTG = window.BTG || {};
   function viewTeams() {
     var m = me();
     return '<div class="gt3-section__head"><div><div class="gt3-section__title">GT teams</div><div class="gt3-section__note">Users create and name their own teams. A team has its own budget, garage, cars and drivers — but GT car sales are privateer-only for now.</div></div><span class="gt3-tag">' + S.teams.length + ' teams</span></div>'
-      + '<div class="gt3-card gt3-section"><div class="gt3-card__head"><span class="gt3-card__title">Create a team</span><span class="gt3-card__sub">Funded from ' + esc(m ? m.name : 'your wallet') + '</span></div><div class="gt3-card__body"><form class="gt3-form" id="gt3-create-team"><div class="gt3-form__row"><div class="gt3-field"><label>Team name</label><input class="gt3-input" name="name" maxlength="48" placeholder="e.g. Apex Endurance" required></div><div class="gt3-field"><label>Initial team budget</label><input class="gt3-input" name="deposit" type="number" min="0" step="50000" value="500000" required></div></div><div class="gt3-form__row"><div class="gt3-field"><label>Primary colour</label><input class="gt3-input" name="colorPrimary" type="color" value="#dc2626"></div><div class="gt3-field"><label>Secondary colour</label><input class="gt3-input" name="colorSecondary" type="color" value="#f59e0b"></div></div><div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" type="submit">Create team</button><span class="gt3-note">Signup fee <strong>' + esc(money(S.meta.teamSignupFee || 300000)) + '</strong> + deposit. Your wallet: <strong>' + esc(money(m ? m.wallet : 0)) + '</strong></span></div><div class="gt3-note" style="color:var(--gt3-warn)">' + esc(CAR_BUYING_RESTRICTED) + ' Creating a team does not unlock car buying yet.</div></form></div></div>'
+      + '<div class="gt3-card gt3-section"><div class="gt3-card__head"><span class="gt3-card__title">Create a team</span><span class="gt3-card__sub">Funded from ' + esc(m ? m.name : 'your wallet') + '</span></div><div class="gt3-card__body"><form class="gt3-form" id="gt3-create-team"><div class="gt3-form__row"><div class="gt3-field"><label>Team name</label><input class="gt3-input" name="name" maxlength="48" placeholder="e.g. Apex Endurance" required></div><div class="gt3-field"><label>Initial team budget</label><input class="gt3-input" name="deposit" type="number" min="0" step="50000" value="500000" required></div></div><div class="gt3-form__row"><div class="gt3-field"><label>Primary colour</label><input class="gt3-input" name="colorPrimary" type="color" value="#dc2626"></div><div class="gt3-field"><label>Secondary colour</label><input class="gt3-input" name="colorSecondary" type="color" value="#f59e0b"></div></div><div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" type="submit">Create team</button><span class="gt3-note">Signup fee <strong>' + esc(money(S.meta.teamSignupFee || 300000)) + '</strong> + deposit. Your wallet: <strong>' + esc(money(m ? m.wallet : 0)) + '</strong></span></div><div class="gt3-note" style="color:var(--gt3-warn)">' + esc(carBuyingBlockedMessage() || CAR_BUYING_RESTRICTED) + ' Creating a team does not unlock car buying yet.</div></form></div></div>'
       + (S.teams.length ? '<div class="gt3-grid gt3-grid--2">' + S.teams.map(function (t) {
         var isOwner = t.ownerId === m.id;
         var cars = carsFor('team', t.id);
@@ -916,7 +927,7 @@ window.BTG = window.BTG || {};
     var garages = garagesFor(o.ownerType, o.ownerId);
     var capacity = garageCapacity(o.ownerType, o.ownerId);
     var teams = myTeams();
-    return (carBuyingBlocked() ? '<div class="gt3-note gt3-section" style="color:var(--gt3-warn)">' + esc(CAR_BUYING_RESTRICTED) + '</div>' : '')
+    return (carBuyingBlocked() ? '<div class="gt3-note gt3-section" style="color:var(--gt3-warn)">' + esc(carBuyingBlockedMessage() || CAR_BUYING_RESTRICTED) + '</div>' : '')
       + '<div class="gt3-section__head"><div><div class="gt3-section__title">My garage</div><div class="gt3-section__note">' + esc(o.label) + ' · ' + cars.length + ' / ' + capacity + ' slots used · ' + esc(money(o.wallet)) + ' available</div></div><span class="gt3-tag">' + esc(o.short) + '</span></div>'
       + (garages.length ? '<div class="gt3-grid gt3-grid--3 gt3-section">' + garages.map(function (g) {
         var used = garageOccupancy(g.id);
@@ -1022,7 +1033,7 @@ window.BTG = window.BTG || {};
     function body() {
       return '<div class="gt3-form">'
         + '<div class="gt3-note">' + (condition === 'new' ? 'New cars' : 'Used cars') + ' · ' + listings.length + ' available · ' + esc(o.label) + ' · ' + esc(money(o.wallet)) + '</div>'
-        + (blocked ? '<div class="gt3-note" style="color:var(--gt3-warn)">' + esc(CAR_BUYING_RESTRICTED) + '</div>' : '')
+        + (blocked ? '<div class="gt3-note" style="color:var(--gt3-warn)">' + esc(carBuyingBlockedMessage() || CAR_BUYING_RESTRICTED) + '</div>' : '')
         + (fixedGarage
           ? '<div class="gt3-field"><label>Home garage</label><div class="gt3-note">' + esc(fixedGarage.city + ', ' + fixedGarage.country) + ' · ' + esc(fixedGarage.name || garageSizeName(fixedGarage.size)) + ' · ' + freeSlots(fixedGarage) + ' free</div></div>'
           : (garages.length ? '<div class="gt3-field"><label>Home garage</label><select class="gt3-select" id="gt3-listing-garage">' + garages.map(function (g) {
