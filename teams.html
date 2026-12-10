@@ -727,6 +727,18 @@ body::before {
     if (layout) layout.style.setProperty('--team-rgb', rgb);
     panel.style.setProperty('--team-rgb', rgb);
     var teamColor = 'rgb(' + rgb + ')';
+    var tRgbDetail = teamRgb(tid), tRgbDetail2 = teamRgbSecondary(tid);
+    var bandDetail = (BTG.teamBand && tRgbDetail) ? BTG.teamBand(tRgbDetail, tRgbDetail2) : null;
+    var darkTextDetail = false;
+    if (bandDetail) {
+      darkTextDetail = [tRgbDetail, tRgbDetail2 || tRgbDetail].every(function (colour) {
+        var channels = String(colour).trim().split(/[\s,]+/).map(function (v) {
+          var c = Number(v) / 255;
+          return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2] > 0.4;
+      });
+    }
 
     // Results + contracts — needed by the driver resolution below, so compute
     // them first.
@@ -968,11 +980,11 @@ body::before {
       /* ===== FULL-WIDTH TEAM INFO BAR (BorderGlow) ===== */
       '<div style="grid-column:1 / -1;">'
       + glow(
-          '<div style="display:flex;align-items:center;gap:14px;padding:14px 20px;background:#161618;border-radius:8px;">'
+          '<div style="display:flex;align-items:center;gap:14px;padding:14px 20px;border-radius:8px;' + (bandDetail ? 'background:linear-gradient(90deg,' + bandDetail.from + ',' + bandDetail.to + ');color:' + (darkTextDetail ? '#18181b' : '#fff') + ';' : 'background:#161618;') + '">'
           + (t && t.logo && /^logos\//i.test(t.logo) ? '<img src="' + esc(t.logo) + '" alt="" style="width:40px;height:40px;object-fit:contain;flex:none">' : (BTG.teamLogoImg ? BTG.teamLogoImg(teamKey(tid), activeSeries, 40) : ''))
           + (t && t.nation && BTG.flagImg ? BTG.flagImg(t.nation, 24, 16) : '')
-          + '<span style="color:' + teamColor + ';font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:-0.02em;">' + esc(name) + '</span>'
-          + (t && t.home_city ? '<span style="color:#a1a1aa;font-size:11px;font-weight:600;">' + esc(t.home_city) + (t.home_country ? ', ' + esc(t.home_country) : '') + '</span>' : '')
+          + '<span style="color:' + (bandDetail ? (darkTextDetail ? '#18181b' : '#fff') : teamColor) + ';font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:-0.02em;text-shadow:' + (bandDetail && !darkTextDetail ? '0 1px 2px rgb(0 0 0 / 0.35)' : 'none') + ';">' + esc(name) + '</span>'
+          + (t && t.home_city ? '<span style="color:' + (bandDetail ? (darkTextDetail ? 'rgba(24,24,27,.72)' : 'rgba(255,255,255,.82)') : '#a1a1aa') + ';font-size:11px;font-weight:600;">' + esc(t.home_city) + (t.home_country ? ', ' + esc(t.home_country) : '') + '</span>' : '')
           + '</div>')
       + '</div>'
 
