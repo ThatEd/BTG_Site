@@ -88,6 +88,9 @@ In GT Racing:
   (budget, cars, garages, contracts and entries). Bids are held immediately and
   refunded when outbid, team assets are locked while listed, and the sale cannot
   be cancelled once a bid exists.
+- Team owners can upload a **team logo** (PNG/JPEG/WebP/GIF/SVG, max 300 KB).
+  Logos always display in a square 1:1 frame and are contained, never stretched
+  or cropped.
 - Team owners can **rename the team** for **€180,000** (effective immediately),
   or reserve a **next-season name for €50,000**. The reserved name is applied
   automatically when the season rolls over. Fees come from the team budget.
