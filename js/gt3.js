@@ -9,6 +9,21 @@ window.BTG = window.BTG || {};
   'use strict';
 
   var S = null;
+  var GT3_EDGE = 'https://jocmjietuviegelluiev.supabase.co/functions/v1/gt';
+  function gt3LocalApi() { return location.port === '8080'; }
+  function gt3Token() {
+    try {
+      var saved = JSON.parse(localStorage.getItem('btg_session') || 'null');
+      return (saved && saved.token) || null;
+    } catch (e) { return null; }
+  }
+  function gt3Remote(op, payload) {
+    return fetch(GT3_EDGE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ action: 'gt3', op: op, token: gt3Token() }, payload || {}))
+    }).then(function (r) { return r.json(); });
+  }
   var tab = 'overview';
   var identityId = '';
   var activeEntryKey = localStorage.getItem('btg.gt3.entry') || '';
@@ -276,6 +291,7 @@ window.BTG = window.BTG || {};
 
   /* ── API ───────────────────────────────────────────────────────────────── */
   function api(action, payload) {
+    if (!gt3LocalApi()) return gt3Remote(action, payload);
     return fetch('/api/gt3/action', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -302,9 +318,13 @@ window.BTG = window.BTG || {};
   function ensureLoaded() {
     if (S) return Promise.resolve(S);
     if (mailLoadPromise) return mailLoadPromise;
-    mailLoadPromise = fetch('/api/gt3/state', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (res) {
+    mailLoadPromise = (gt3LocalApi()
+      ? fetch('/api/gt3/state', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      : gt3Remote('state')
+    ).then(function (res) {
       if (!res.ok) throw new Error(res.error || 'state failed');
       S = res.state;
+      if (res.identityId) identityId = res.identityId;
       return S;
     });
     return mailLoadPromise;
@@ -314,6 +334,7 @@ window.BTG = window.BTG || {};
     return (S && S.drivers || []).find(function (d) { return String(d.name).trim().toLowerCase() === n; });
   }
   function ensureMailIdentity(opts) {
+    if (!gt3LocalApi()) return ensureLoaded().then(function () { return identityId; });
     var name = String(opts.name || 'GT User').trim();
     var kind = opts.kind === 'tp' ? 'tp' : 'driver';
     var key = kind + ':' + name.toLowerCase();
@@ -1557,7 +1578,20 @@ window.BTG = window.BTG || {};
     load();
   }
 
+  function loadUnavailable() {
+    app.innerHTML = '<div class="gt3-card"><div class="gt3-empty">The GT marketplace is not available right now.<br><br><span class="gt3-note">' + (window.location.protocol === 'file:' ? 'Run the site with <strong>node server.js</strong> for local testing.' : 'Please try again later.') + '</span></div></div>';
+  }
+
   function load() {
+    if (!gt3LocalApi()) {
+      gt3Remote('state').then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || 'state failed');
+        S = res.state;
+        if (res.identityId) identityId = res.identityId;
+        render();
+      }).catch(function () { loadUnavailable(); });
+      return;
+    }
     var ensure = null;
     if (options.identityKind && options.identityName && !options._ensured) {
       ensure = api('ensureIdentity', { kind: options.identityKind, name: options.identityName, teams: options.teamKeys || [] }).then(function (res) {
@@ -1573,9 +1607,7 @@ window.BTG = window.BTG || {};
       if (!res.ok) throw new Error(res.error || 'state failed');
       S = res.state;
       render();
-    }).catch(function (e) {
-      app.innerHTML = '<div class="gt3-card"><div class="gt3-empty">The GT marketplace is not available right now.<br><br><span class="gt3-note">' + (window.location.protocol === 'file:' ? 'Run the site with <strong>node server.js</strong> for local testing.' : 'Please try again later.') + '</span></div></div>';
-    });
+    }).catch(function () { loadUnavailable(); });
   }
 
   window.BTG.GT3 = {

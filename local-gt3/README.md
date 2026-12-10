@@ -171,7 +171,33 @@ The dashboard Mail tab now shows tags and a tag filter:
 - Later rounds can be ordered early. Transport is recalculated in date order for
   the car, and the difference is credited or charged automatically.
 
-## Local API
+## API
+
+**Live (Supabase Edge Function `gt`):**
+
+`POST https://jocmjietuviegelluiev.supabase.co/functions/v1/gt`
+
+```json
+{ "action": "gt3", "op": "state", "token": "<dashboard session token>" }
+```
+
+`op` is either `state` or one of the engine actions (`buyCar`, `buyGarage`,
+`createTeam`, `enterRace`, ...). The function validates the dashboard session
+token, maps it to the GT identity and returns `{ ok, result, state, identityId }`.
+The engine state is one JSON document in `gt3_state`, written with an optimistic
+version check so concurrent purchases cannot double-sell.
+
+The static site uses this function whenever it is not served from port 8080.
+Deploy it with:
+
+```powershell
+npx supabase functions deploy gt --no-verify-jwt --remote=jocmjietuviegelluiev --yes
+```
+
+**Local (Node):** `server/gt3-local.js` handles:
+
+- `GET  /api/gt3/state`
+- `POST /api/gt3/action`
 
 `server/gt3-local.js` handles:
 
@@ -196,9 +222,10 @@ serialized so the same listing cannot be sold to two buyers at once.
 The world map uses the bundled [jsVectorMap](https://github.com/themustafaomar/jsvectormap)
 library under `vendor/jsvectormap/` (MIT).
 
-## Moving to Supabase later
+## Supabase tables
 
-The JSON shapes map directly to future tables:
+The action engine runs from `gt3_state`, while the normalised tables are
+provisioned for reporting and future SQL work:
 
 | Local collection | Suggested table |
 | --- | --- |
@@ -219,7 +246,7 @@ The server-side validation in `server/gt3-local.js` should move to Postgres RPCs
 so balances, garage capacity, contracts and entry uniqueness are enforced
 transactionally.
 
-The storage schema is in
-`supabase/migrations/20261209000000_gt_marketplace.sql`. It creates the `gt3_*`
-tables and closes them to `anon`/`authenticated`; the API must use the service
-role (or SECURITY DEFINER RPCs) until the action layer is ported.
+The storage schema is in `supabase/migrations/20261209000000_gt_marketplace.sql`
+(tables) and `20261210000000_gt3_state.sql` (engine state + versioned writer).
+Both are applied on the live project. The tables are closed to
+`anon`/`authenticated`; only the edge function's service role touches them.
