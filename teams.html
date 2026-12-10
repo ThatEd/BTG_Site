@@ -458,7 +458,7 @@ body::before {
     var withTeams = {};
     (D.teams || []).forEach(function (t) { if (t.series) withTeams[t.series] = true; });
     seriesList = (D.series || [])
-      .filter(function (s) { return withTeams[s.series_id]; })
+      .filter(function (s) { return withTeams[s.series_id] || String(s.series_id).toUpperCase() === 'GT3'; })
       .sort(function (a, b) {
         var oa = order[a.series_id] != null ? order[a.series_id] : 99;
         var ob = order[b.series_id] != null ? order[b.series_id] : 99;
