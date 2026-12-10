@@ -279,7 +279,7 @@ const sfEntry=(i,j)=>{
  <input class="cp" type="color" value="${t.c}" data-t="${i}" aria-label="Team color"></div>${rook(i,j,p)}</div>`;
 };
 function renderSF(b){
- const is26=S.preset==='sf26',cls=is26?'sf26':'sf24';
+ const gt500=S.preset==='gt500',is26=S.preset==='sf26',cls=gt500?'sf24 gt500':is26?'sf26':'sf24';
  b.className=`board ${cls}${S.pv?' pv':''}`;b.style.removeProperty('--tw');b.style.removeProperty('--s');
  const entries=[];for(let i=0;i<S.n;i++)for(let j=0;j<(S.teams[i].cnt||S.d);j++)entries.push(sfEntry(i,j));
  const columns=is26?2:3,rows=Math.ceil(entries.length/columns);
@@ -292,8 +292,8 @@ function renderSF(b){
  b.style.aspectRatio=is26?`1100 / ${posterHeight}`:`1024 / ${posterHeight}`;
  b.style.setProperty('--density','1');
  const top=is26?
- `<div class="sf-top"><div class="sf-banner"><div class="sf-logo-mark">SUPER<br>FORMULA</div><div class="sf-divider"></div><div><div class="ttl" id="ttl" contenteditable="true" spellcheck="false">${esc(S.title)}</div><div class="sub" id="sub" contenteditable="true" spellcheck="false">${esc(S.sub)}</div></div></div></div><div class="sf26-caption"><div class="ttl" id="year" contenteditable="true" spellcheck="false">${esc(S.year||'2026 DRIVER LINE-UP')}</div></div>`:
- `<div class="sf-top"><div class="sf-banner"><div class="sf-logo-mark">SUPER<br>FORMULA</div><div class="sf-divider"></div><div><div class="ttl" id="ttl" contenteditable="true" spellcheck="false">${esc(S.title)}</div><div class="sub" id="sub" contenteditable="true" spellcheck="false">${esc(S.sub)}</div></div></div><div class="sf24-opening"><div class="ttl" id="year" contenteditable="true" spellcheck="false">${esc(S.year||'2024 SUZUKA CIRCUIT')}</div><div class="sf-rounds">Rd.1 SUZUKA　 ◉ Rd.2 AUTOPOLIS　 ◉ Rd.3 SUGO　 ◉ Rd.4 FUJI　 ◉ Rd.5 MOTEGI　 ◉ Rd.6 FUJI</div></div></div>`;
+ `<div class="sf-top"><div class="sf-banner"><div class="sf-logo-mark">${gt500?'SUPER<br>GT':'SUPER<br>FORMULA'}</div><div class="sf-divider"></div><div><div class="ttl" id="ttl" contenteditable="true" spellcheck="false">${esc(S.title)}</div><div class="sub" id="sub" contenteditable="true" spellcheck="false">${esc(S.sub)}</div></div></div></div><div class="sf26-caption"><div class="ttl" id="year" contenteditable="true" spellcheck="false">${esc(S.year||'2026 DRIVER LINE-UP')}</div></div>`:
+ `<div class="sf-top"><div class="sf-banner"><div class="sf-logo-mark">${gt500?'SUPER<br>GT':'SUPER<br>FORMULA'}</div><div class="sf-divider"></div><div><div class="ttl" id="ttl" contenteditable="true" spellcheck="false">${esc(S.title)}</div><div class="sub" id="sub" contenteditable="true" spellcheck="false">${esc(S.sub)}</div></div></div><div class="sf24-opening"><div class="ttl" id="year" contenteditable="true" spellcheck="false">${esc(S.year||'2024 SUZUKA CIRCUIT')}</div><div class="sf-rounds">${gt500?'Rd.1 OKAYAMA ◉ Rd.2 FUJI ◉ Rd.3 SUZUKA ◉ Rd.4 FUJI ◉ Rd.5 SUGO ◉ Rd.6 AUTOPOLIS ◉ Rd.7 MOTEGI ◉ Rd.8 SUZUKA':'Rd.1 SUZUKA　 ◉ Rd.2 AUTOPOLIS　 ◉ Rd.3 SUGO　 ◉ Rd.4 FUJI　 ◉ Rd.5 MOTEGI　 ◉ Rd.6 FUJI'}</div></div></div>`;
  b.innerHTML=(S.opts.hero&&S.hero?`<img class="style-bg-image" src="${S.hero}" alt="">`: '')+top+`<div class="sf-roster" style="grid-template-rows:repeat(${rows},minmax(0,1fr))">${entries.join('')}</div>`+(is26?`<div class="sf-footer">Deloitte.　 HRC　 TOYOTA GAZOO RACING　 YOKOHAMA　 AUTOBACS　 MUGEN　 NAKAJIMA RACING</div>`:'')+`<button type="button" class="style-bg-action" data-k="hero">${S.hero?'Change':'Upload'} background</button>`;
 }
 function motoCard(i){
@@ -332,13 +332,13 @@ const S={};
 
 function loadPreset(p){
   const f3=p==='f3',f2=p==='f2',fox=p==='fox',i26=p==='indy26',fe10=p==='fe10',fe22=p==='fe22',fe12=p==='fe12',
-        sf24=p==='sf24',sf26=p==='sf26',mg24=p==='mg24',mg25=p==='mg25',mg26=p==='mg26',
-        isSF=sf24||sf26,isMoto=mg24||mg25||mg26,
+        sf24=p==='sf24',sf26=p==='sf26',gt500=p==='gt500',mg24=p==='mg24',mg25=p==='mg25',mg26=p==='mg26',
+        isSF=sf24||sf26||gt500,isMoto=mg24||mg25||mg26,
         ind=p==='indy'||fox||i26,
-        D=f2?F2:sf24?SF24:sf26?SF26:mg24?MOTO24:mg25?MOTO25:mg26?MOTO26:fe10?FE10:fe22?FE22:fe12?FE12:i26?INDY26:f3?F3:ind?INDY:F1;
+        D=f2?F2:(sf24||gt500)?SF24:sf26?SF26:mg24?MOTO24:mg25?MOTO25:mg26?MOTO26:fe10?FE10:fe22?FE22:fe12?FE12:i26?INDY26:f3?F3:ind?INDY:F1;
   const isFE=fe10||fe22||fe12;
-  Object.assign(S,{preset:p,n:f2?11:sf26?12:sf24?11:isMoto?11:fe12?10:isFE?11:i26?10:ind?11:10,d:f2?2:isSF||isMoto||isFE?2:f3||ind?3:2,
-    customEnabled:false,cols:0,layout:f2?'grid':isSF||isMoto?'grid':fe10?'orbit':fox||i26||isFE?'grid':'orbit',logo:ind?'below':'auto',bg:f2?'dark':f3?'grey':ind?'dark':'light',selected:0,
+  Object.assign(S,{preset:p,n:f2?11:sf26?12:(sf24||gt500)?11:isMoto?11:fe12?10:isFE?11:i26?10:ind?11:10,d:f2?2:isSF||isMoto||isFE?2:f3||ind?3:2,
+    customEnabled:false,cols:0,layout:f2?'grid':isSF||isMoto?'grid':fe10?'orbit':fox||i26||isFE?'grid':'orbit',logo:ind?'below':'auto',bg:(f2||gt500)?'dark':f3?'grey':ind?'dark':'light',selected:0,
     opts:f2?{num:0,flag:1,rookie:1,band:1,slogo:1,hero:0}:isSF?{num:1,flag:1,rookie:0,band:0,slogo:0,hero:0}:
     isMoto?{num:mg24?1:0,flag:0,rookie:0,band:0,slogo:0,hero:0}:
     i26?{num:1,flag:0,rookie:1,band:0,slogo:1,hero:0}:
@@ -347,9 +347,9 @@ function loadPreset(p){
     ind?{num:0,flag:0,rookie:0,band:0,slogo:0,hero:1}:
     isFE?{num:0,flag:0,rookie:0,band:0,slogo:fe12?1:0,hero:0}:
     {num:0,flag:0,rookie:0,band:0,slogo:0,hero:0},
-    year:sf26?'2026 DRIVER LINE-UP':sf24?'開幕戦 3月9日 ▶10日 鈴鹿サーキット':isMoto?'20'+p.slice(2):i26?'2026':fe12?'SEASON 12':'',
-    title:f2?'LINE-UP':sf26?'HUMAN MOTOR SPORTS':sf24?'2024 DRIVER LINEUP':isMoto?'LINE-UP':i26?'TEAM\nLINEUP':fox?'TEAM LINEUP':fe10?'Formula E':fe22?'2021/22 OFFICIAL\nTEAM + DRIVER LINEUP':fe12?'DRIVER LINE-UP':f3?'2025\nLine‑up':ind?'2025\nTeam\nLineup':'F1 2022\nDriver\nLineup',
-    sub:f2?'2022':sf26?'SUPER FORMULA':sf24?'スーパーフォーミュラ2024 ドライバーラインアップ':isMoto?'MotoGP':i26?'FULL-TIME DRIVERS':fox?'2025 NTT INDYCAR SERIES FULL-TIME DRIVERS':fe10?'SEASON 10':fe22?'FIA ABB FORMULA E WORLD CHAMPIONSHIP':fe12?'':f3?'Season 7':ind?'Full-time drivers':'',
+    year:sf26?'2026 DRIVER LINE-UP':gt500?'2024 SUPER GT GT500':sf24?'開幕戦 3月9日 ▶10日 鈴鹿サーキット':isMoto?'20'+p.slice(2):i26?'2026':fe12?'SEASON 12':'',
+    title:f2?'LINE-UP':sf26?'HUMAN MOTOR SPORTS':gt500?'GT500\nDRIVER LINEUP':sf24?'2024 DRIVER LINEUP':isMoto?'LINE-UP':i26?'TEAM\nLINEUP':fox?'TEAM LINEUP':fe10?'Formula E':fe22?'2021/22 OFFICIAL\nTEAM + DRIVER LINEUP':fe12?'DRIVER LINE-UP':f3?'2025\nLine‑up':ind?'2025\nTeam\nLineup':'F1 2022\nDriver\nLineup',
+    sub:f2?'2022':sf26?'SUPER FORMULA':gt500?'SUPER GT 2024':sf24?'スーパーフォーミュラ2024 ドライバーラインアップ':isMoto?'MotoGP':i26?'FULL-TIME DRIVERS':fox?'2025 NTT INDYCAR SERIES FULL-TIME DRIVERS':fe10?'SEASON 10':fe22?'FIA ABB FORMULA E WORLD CHAMPIONSHIP':fe12?'':f3?'Season 7':ind?'Full-time drivers':'',
     slogo:null,hero:null,pv:false});
   S.teams=Array.from({length:14},(_,i)=>{const r=D[i];
     return{c:r?r.c:EXTRA[(i-D.length+EXTRA.length*5)%4],team:r?.team||'TEAM '+(i+1),trim:r?.trim||null,logo:null,cnt:r?.cnt||0,
@@ -571,7 +571,7 @@ function render(){
   if(S.preset==='fe10'){renderFE10(b);return;}
   if(S.preset==='fe22'){renderFE22(b);return;}
   if(S.preset==='fe12'){renderFE12(b);return;}
-  if(S.preset==='sf24'||S.preset==='sf26'){renderSF(b);return;}
+  if(S.preset==='sf24'||S.preset==='sf26'||S.preset==='gt500'){renderSF(b);return;}
   if(['mg24','mg25','mg26'].includes(S.preset)){renderMoto(b);return;}
   b.className=`board ${S.bg} ${S.preset}${S.pv?' pv':''}${orbit?' orbit':''}${orbit&&S.n%2?' has-orphan':''}`;
   let h='';
@@ -716,7 +716,7 @@ const CUSTOM_FONTS={
  '"Courier New",monospace':'Monospace',
  '"Trebuchet MS",sans-serif':'Trebuchet MS'
 };
-const CUSTOM_BASES=[['f1','F1 2022'],['f3','F3 2025'],['f2','F2 2022'],['indy','IndyCar 2025'],['fox','IndyCar Broadcast'],['indy26','IndyCar 2026'],['fe10','Formula E Season 10'],['fe22','Formula E 2021/22'],['fe12','Formula E Season 12'],['sf24','Super Formula 2024'],['sf26','Super Formula 2026'],['mg24','MotoGP 2024'],['mg25','MotoGP 2025'],['mg26','MotoGP 2026']];
+const CUSTOM_BASES=[['f1','F1 2022'],['f3','F3 2025'],['f2','F2 2022'],['indy','IndyCar 2025'],['fox','IndyCar Broadcast'],['indy26','IndyCar 2026'],['fe10','Formula E Season 10'],['fe22','Formula E 2021/22'],['fe12','Formula E Season 12'],['sf24','Super Formula 2024'],['gt500','GT500 2024'],['sf26','Super Formula 2026'],['mg24','MotoGP 2024'],['mg25','MotoGP 2025'],['mg26','MotoGP 2026']];
 const DEFAULT_NAME=Object.freeze({font:'',colorOn:false,color:'#ffffff',plateOn:false,plate:'#e10600',size:100,align:'original',x:0,y:0});
 const freshCustom=()=>({bgOn:false,bg:'#ffffff',titleFont:'',titleColorOn:false,titleColor:'#ffffff',titleSize:100,
   nameGlobal:{...DEFAULT_NAME},nameTeams:{},nameDrivers:{},

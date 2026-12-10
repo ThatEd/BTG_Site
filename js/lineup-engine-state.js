@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  var allowed=['f1','f3','f2','indy','fox','indy26','fe10','fe22','fe12','sf24','sf26','mg24','mg25','mg26','customOrbit','customGrid'];
+  var allowed=['f1','f3','f2','indy','fox','indy26','fe10','fe22','fe12','sf24','sf26','gt500','mg24','mg25','mg26','customOrbit','customGrid'];
   var keys=['preset','layout','logo','cols','bg','customEnabled','customDesign','quickDesigns','opts','title','teamIds','hero'];
   function copy(value){return JSON.parse(JSON.stringify(value));}
   function apply(payload){

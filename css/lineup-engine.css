@@ -1510,3 +1510,20 @@ clip-path:polygon(0 0,61.5% 0,73.5% 21%,100% 21%,100% 100%,0 100%)}
 @media(max-width:700px){.quick-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-head{align-items:flex-start}}
 
 #board{visibility:hidden}
+
+/* GT500 theme over the Super Formula 2024 geometry: black + red */
+.board.gt500{background:radial-gradient(ellipse at 56% 55%,#1c0507,#0a0a0a 66%,#050505 100%);color:#fff;}
+.board.gt500::before{background-image:linear-gradient(30deg,transparent 49%,#e10600 50%,transparent 51%);opacity:.12;}
+.board.gt500 .sf-banner{background:linear-gradient(#120607f2,#060606f7),repeating-linear-gradient(90deg,#1d0b0c,#0a0a0a 16%);}
+.board.gt500 .sf-logo-mark:before{color:#e10600;}
+.board.gt500 .sf-logo-mark{color:#fff;}
+.board.gt500 .sf-divider{background:#e10600;opacity:1;}
+.board.gt500 .sf24-opening .ttl{color:#fff;}
+.board.gt500 .sf24-opening .sub{color:#ff3b3b;}
+.board.gt500 .sf-rounds{color:#ff3b3b;}
+.board.gt500 .sf-card{background:linear-gradient(102deg,#160607,#2a0a0d 62%,#4a0d13 100%);}
+.board.gt500 .sf-card::after{background:linear-gradient(90deg,transparent 48%,#ff2b2b10 80%,#ff000018);}
+.board.gt500 .sf-num{background:#0b0b0b;color:#fff;border-color:#e10600;}
+.board.gt500 .sf-data .f{color:#ff6b6b;}
+.board.gt500 .sf-emblem{color:#fff;}
+.board.gt500 .sf-slot .rk{background:#e10600;}
