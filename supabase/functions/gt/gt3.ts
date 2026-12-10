@@ -1577,6 +1577,8 @@ export {
   publicDb,
   ensureDailyListings,
   renewOwnedCosts,
+  applyPendingTeamNames,
+  settleTeamAuctions,
   payTeamSalaries,
   findCar,
   findDriver,
