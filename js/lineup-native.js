@@ -157,7 +157,25 @@ function fitOrbit(){
   b.style.setProperty('--s',Math.min(1,avail/hm*.97).toFixed(3));
 }
 
-function renderLayout(){const b=board,orbit=S.layout==='orbit';if(S.preset==='f2'){renderF2(b);return;}if(S.preset==='fe12'){renderFE12(b);return;}
+function gtEntry(i,j){
+ const t=S.teams[i],p=t.dr[j],num=p.num??i*4+j+1;
+ return '<div class="sf-slot"><div class="sf-card" style="--c:'+t.c+'">'
+  +'<div class="sf-num">'+esc(num)+'</div>'
+  +'<div class="sf-face">'+(p.img?'<img src="'+p.img+'" alt="">':'')+'</div>'
+  +'<div class="sf-data"><span class="t">'+esc(p.name||'')+'</span><span class="f">'+esc(p.first||'')+'</span></div>'
+  +'<div class="sf-emblem">'+(p.logo?'<img src="'+p.logo+'" alt="">':'<span class="box">'+esc(p.teamName||t.team||'TEAM')+'</span>')+'</div>'
+  +'</div></div>';
+}
+function renderGT500(b){
+ b.className='board sf24 gt500 pv';
+ const entries=[];for(let i=0;i<S.n;i++)for(let j=0;j<(S.teams[i].cnt||S.d);j++)entries.push(gtEntry(i,j));
+ const rows=Math.ceil(entries.length/3)||1;
+ b.classList.toggle('sf-adaptive',rows!==8);
+ const posterHeight=Math.round(246+54*Math.max(rows,5));
+ b.style.aspectRatio='1024 / '+posterHeight;
+ b.innerHTML='<div class="sf-top"><div class="sf-banner"><div class="sf-logo-mark">GT3</div><div class="sf-divider"></div><div><div class="ttl">'+esc(S.title||'GT3 DRIVER LINEUP')+'</div><div class="sub">'+esc(S.sub||'')+'</div></div></div><div class="sf24-opening"><div class="ttl">'+esc(S.year||'2024 GT3')+'</div><div class="sf-rounds">GT3 · 2024</div></div></div><div class="sf-roster" style="grid-template-rows:repeat('+rows+',minmax(0,1fr))">'+entries.join('')+'</div>';
+}
+function renderLayout(){const b=board,orbit=S.layout==='orbit';if(S.preset==='gt500'){renderGT500(b);return;}if(S.preset==='f2'){renderF2(b);return;}if(S.preset==='fe12'){renderFE12(b);return;}
   if(S.n<4){b.className=`board ${S.bg} f1 pv support-small`;b.style.removeProperty('--tw');b.style.removeProperty('--s');b.innerHTML=titleBlock(true)+`<div class="grid support-small-grid" style="grid-template-columns:repeat(${Math.min(S.n,2)},minmax(0,1fr))">${S.teams.map((t,i)=>`<div class="cell">${team(i,2,i%2,false,false)}</div>`).join('')}</div>`;return;}
   b.className=`board ${S.bg} ${S.preset}${S.pv?' pv':''}${orbit?' orbit':''}${orbit&&S.n%2?' has-orphan':''}`;
   let h='';
