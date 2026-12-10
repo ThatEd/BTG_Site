@@ -694,7 +694,7 @@ const actions = {
       fail('team_name_taken', 'That team name is already in use.');
     }
     const when = p.when === 'next' ? 'next' : 'now';
-    const fees = (db.meta && db.meta.teamRenameFees) || { now: 250000, next: 75000 };
+    const fees = (db.meta && db.meta.teamRenameFees) || { now: 180000, next: 50000 };
     const fee = Math.round(num(when === 'next' ? fees.next : fees.now));
     if (fee > 0) {
       charge(db, 'team', team.id, fee, 'team_rename',

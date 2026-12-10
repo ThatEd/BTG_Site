@@ -1433,7 +1433,7 @@ window.BTG = window.BTG || {};
   function openRenameTeam(teamId) {
     var team = findTeam(teamId);
     if (!team) return;
-    var fees = (S.meta && S.meta.teamRenameFees) || { now: 250000, next: 75000 };
+    var fees = (S.meta && S.meta.teamRenameFees) || { now: 180000, next: 50000 };
     openModal('Rename team', '<div class="gt3-form">'
       + '<div class="gt3-breakdown"><div class="gt3-breakdown__row"><span>Current name</span><strong>' + esc(team.name) + '</strong></div><div class="gt3-breakdown__row"><span>Team budget</span><strong>' + esc(money(team.budget)) + '</strong></div></div>'
       + '<div class="gt3-field"><label>New team name</label><input class="gt3-input" id="gt3-new-team-name" maxlength="48" placeholder="e.g. Apex Endurance" value="' + esc(team.pendingName || '') + '"></div>'

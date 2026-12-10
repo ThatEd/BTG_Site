@@ -88,8 +88,8 @@ In GT Racing:
   (budget, cars, garages, contracts and entries). Bids are held immediately and
   refunded when outbid, team assets are locked while listed, and the sale cannot
   be cancelled once a bid exists.
-- Team owners can **rename the team** for **€250,000** (effective immediately),
-  or reserve a **next-season name for €75,000**. The reserved name is applied
+- Team owners can **rename the team** for **€180,000** (effective immediately),
+  or reserve a **next-season name for €50,000**. The reserved name is applied
   automatically when the season rolls over. Fees come from the team budget.
 - Team money only moves one way: you can add funds from your own wallet, but you
   cannot withdraw team money back to yourself. Instead the team owner can draw a

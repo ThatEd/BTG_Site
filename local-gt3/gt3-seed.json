@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T18:56:11.779Z",
+  "generatedAt": "2026-12-10T18:57:34.981Z",
   "meta": {
     "seriesId": "GT3",
     "seriesName": "BTG GT3",
@@ -8,8 +8,8 @@
     "currentDate": "2024-06-01",
     "teamSignupFee": 300000,
     "teamRenameFees": {
-      "now": 250000,
-      "next": 75000
+      "now": 180000,
+      "next": 50000
     },
     "teamSaleDays": 3,
     "currency": "EUR",
