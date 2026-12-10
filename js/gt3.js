@@ -67,6 +67,16 @@ window.BTG = window.BTG || {};
   function fmtDate(s) {
     return parseDate(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   }
+  function timeLeftText(iso) {
+    var ms = Date.parse(iso) - Date.now();
+    if (!(ms > 0)) return 'ended';
+    var days = Math.floor(ms / 86400000);
+    var hours = Math.floor((ms % 86400000) / 3600000);
+    var mins = Math.floor((ms % 3600000) / 60000);
+    if (days > 0) return days + 'd ' + hours + 'h';
+    if (hours > 0) return hours + 'h ' + mins + 'm';
+    return Math.max(1, mins) + 'm';
+  }
   function monthShort(s) {
     return parseDate(s).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }).toUpperCase();
   }
@@ -791,6 +801,7 @@ window.BTG = window.BTG || {};
         var juniors = (t.juniorIds || []).map(findDriver).filter(Boolean);
         var hasHq = teamHasHq(t.id);
         var contracts = (S.gt3Contracts || []).filter(function (c) { return c.teamId === t.id && c.status === 'active'; });
+        var auction = t.auction && t.auction.status === 'live' ? t.auction : null;
         return '<article class="gt3-card gt3-team" style="border-top:3px solid ' + esc(t.colorPrimary) + '"><div class="gt3-team__top"><div class="gt3-team__badge" style="background:' + esc(t.colorPrimary) + '">' + esc(t.name.slice(0, 1).toUpperCase()) + '</div><div><div class="gt3-team__name">' + esc(t.name) + '</div><div class="gt3-team__owner">Owner: ' + esc(t.ownerName) + '</div></div><div class="gt3-team__money"><strong>' + esc(money(t.budget)) + '</strong><span>Team budget</span></div></div><div class="gt3-team__meta"><span class="gt3-tag">' + drivers.length + ' drivers</span><span class="gt3-tag">' + juniors.length + ' juniors</span><span class="gt3-tag">' + cars.length + ' cars</span><span class="gt3-tag">' + garages.reduce(function (n, g) { return n + Number(g.size); }, 0) + ' slots</span>' + (isOwner ? '<span class="gt3-tag gt3-tag--good">Your team</span>' : '') + '</div><div class="gt3-team__drivers">' + (drivers.length ? drivers.map(function (d) {
           return '<span class="gt3-team__driver">' + esc(d.name) + (isOwner ? ' <button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="removeDriver" data-team="' + esc(t.id) + '" data-driver="' + esc(d.id) + '">✕</button>' : '') + '</span>';
         }).join('') : '<span class="gt3-note">No drivers signed yet.</span>') + '</div>'
@@ -800,9 +811,11 @@ window.BTG = window.BTG || {};
           + (cars.length ? '<div class="gt3-note" style="margin-bottom:8px">Cars: ' + esc(cars.map(function (c) { return c.make + ' ' + c.model + ' (' + c.condition + ')'; }).join(' · ')) + '</div>' : '')
           + (garages.length ? '<div class="gt3-note" style="margin-bottom:8px">Garages: ' + esc(garages.map(function (g) { return g.city + ' (' + (g.name || garageSizeName(g.size)) + ')'; }).join(' · ')) + '</div>' : '')
           + (t.pendingName ? '<div class="gt3-note" style="margin-bottom:8px;color:var(--gt3-warn)">Becomes <strong>' + esc(t.pendingName) + '</strong> from ' + esc(t.pendingSeason) + '.</div>' : '')
+          + (auction ? '<div class="gt3-note" style="margin-bottom:8px;color:var(--gt3-accent)">FOR SALE · starting ' + esc(money(auction.startingBid)) + (auction.highestBid ? ' · highest ' + esc(money(auction.highestBid)) + ' by ' + esc(auction.highestBidderName) : ' · no bids yet') + ' · ' + esc(timeLeftText(auction.endsAt)) + ' left</div>' : '')
+          + (t.soldFor ? '<div class="gt3-note" style="margin-bottom:8px">Last sale: ' + esc(money(t.soldFor)) + '</div>' : '')
           + (isOwner ? '<div class="gt3-note" style="margin-bottom:8px">Owner salary: ' + esc(money(t.salaryAnnual || 0)) + '/yr' + (t.salaryMonthly ? ' · ' + esc(money(t.salaryMonthly)) + '/month' : '') + ' · cap ' + esc(money(Math.floor(Number(t.racingIncome || 0) * 0.15))) + ' (15% of racing income)' : '') + '</div>'
           + (contracts.length ? '<div class="gt3-note" style="margin-bottom:8px">Contracts: ' + esc(contracts.map(function (c) { return c.driverName + ' · ' + (c.type === 'season' ? 'Season ' + c.season : 'Race ' + (c.raceName || '')) + (c.paySeat ? ' · pays ' + money(c.seatFee) : ''); }).join(' · ')) + '</div>' : '')
-          + '<div class="gt3-team__actions">' + (isOwner ? (cars.length ? '<button class="gt3-btn gt3-btn--primary" data-act="signContract" data-team="' + esc(t.id) + '">Sign driver</button>' : '<span class="gt3-note">Buy a car to sign a driver.</span>') + (hasHq ? '<button class="gt3-btn" data-act="addJunior" data-team="' + esc(t.id) + '">Add junior</button>' : '') + '<button class="gt3-btn" data-act="depositTeam" data-team="' + esc(t.id) + '">Add funds</button><button class="gt3-btn" data-act="teamSalary" data-team="' + esc(t.id) + '">Salary</button><button class="gt3-btn" data-act="renameTeam" data-team="' + esc(t.id) + '">Rename</button>' : '') + '' + (S.races.length ? '<button class="gt3-btn" data-act="enterTeam" data-team="' + esc(t.id) + '">Enter a race</button>' : '') + '</div></article>';
+          + '<div class="gt3-team__actions">' + (isOwner ? (cars.length ? '<button class="gt3-btn gt3-btn--primary" data-act="signContract" data-team="' + esc(t.id) + '">Sign driver</button>' : '<span class="gt3-note">Buy a car to sign a driver.</span>') + (hasHq ? '<button class="gt3-btn" data-act="addJunior" data-team="' + esc(t.id) + '">Add junior</button>' : '') + '<button class="gt3-btn" data-act="depositTeam" data-team="' + esc(t.id) + '">Add funds</button><button class="gt3-btn" data-act="teamSalary" data-team="' + esc(t.id) + '">Salary</button><button class="gt3-btn" data-act="renameTeam" data-team="' + esc(t.id) + '">Rename</button>' + (auction ? (auction.highestBidderId ? '' : '<button class="gt3-btn gt3-btn--danger" data-act="cancelTeamSale" data-team="' + esc(t.id) + '">Cancel sale</button>') : '<button class="gt3-btn" data-act="sellTeam" data-team="' + esc(t.id) + '">Sell team</button>') : '') + (!isOwner && auction ? '<button class="gt3-btn gt3-btn--primary" data-act="bidTeam" data-team="' + esc(t.id) + '">Bid · ' + esc(money(auction.highestBid || auction.startingBid)) + '</button>' : '') + '' + (S.races.length ? '<button class="gt3-btn" data-act="enterTeam" data-team="' + esc(t.id) + '">Enter a race</button>' : '') + '</div></article>';
       }).join('') + '</div>' : '<div class="gt3-empty">No GT teams yet. Create the first one above.</div>');
   }
 
@@ -1381,6 +1394,42 @@ window.BTG = window.BTG || {};
     });
   }
 
+  function openSellTeam(teamId) {
+    var team = findTeam(teamId);
+    if (!team) return;
+    var days = (S.meta && S.meta.teamSaleDays) || 3;
+    openModal('Sell ' + team.name, '<div class="gt3-form">'
+      + '<div class="gt3-note">The team goes to the highest bidder after <strong>' + esc(days) + ' days</strong> of server time. The sale includes the team budget, all team cars and garages, contracts and entries. Team assets are locked while it is listed.</div>'
+      + '<div class="gt3-breakdown"><div class="gt3-breakdown__row"><span>Team budget</span><strong>' + esc(money(team.budget)) + '</strong></div><div class="gt3-breakdown__row"><span>Cars</span><strong>' + carsFor('team', team.id).length + '</strong></div><div class="gt3-breakdown__row"><span>Garages</span><strong>' + garagesFor('team', team.id).length + '</strong></div></div>'
+      + '<div class="gt3-field"><label>Starting bid</label><input class="gt3-input" id="gt3-sale-start" type="number" min="1000" step="50000" value="500000"></div>'
+      + '<div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" id="gt3-sale-confirm" type="button">List team for sale</button><button class="gt3-btn" type="button" data-close>Cancel</button></div></div>', function (bodyEl) {
+        bodyEl.querySelector('[data-close]').addEventListener('click', closeModal);
+        bodyEl.querySelector('#gt3-sale-confirm').addEventListener('click', function () {
+          var bid = Number(bodyEl.querySelector('#gt3-sale-start').value) || 0;
+          act('sellTeam', { teamId: team.id, startingBid: bid }, 'Team listed for sale.').then(function (res) { if (res.ok) closeModal(); });
+        });
+      });
+  }
+
+  function openBidTeam(teamId) {
+    var team = findTeam(teamId);
+    if (!team || !team.auction) return;
+    var a = team.auction;
+    var minimum = a.highestBid ? a.highestBid + Math.max(1000, Math.round(a.highestBid * 0.02)) : a.startingBid;
+    var m = me();
+    openModal('Bid on ' + team.name, '<div class="gt3-form">'
+      + '<div class="gt3-breakdown"><div class="gt3-breakdown__row"><span>Starting bid</span><strong>' + esc(money(a.startingBid)) + '</strong></div><div class="gt3-breakdown__row"><span>Current highest</span><strong>' + (a.highestBid ? esc(money(a.highestBid)) + ' · ' + esc(a.highestBidderName) : 'No bids') + '</strong></div><div class="gt3-breakdown__row"><span>Time left</span><strong>' + esc(timeLeftText(a.endsAt)) + '</strong></div><div class="gt3-breakdown__row"><span>Your money</span><strong>' + esc(money(m ? m.wallet : 0)) + '</strong></div></div>'
+      + '<div class="gt3-field"><label>Your bid</label><input class="gt3-input" id="gt3-bid-amount" type="number" min="' + Math.round(minimum) + '" step="1000" value="' + Math.round(minimum) + '"></div>'
+      + '<div class="gt3-note">The minimum bid is ' + esc(money(minimum)) + '. A bid is held immediately and refunded if you are outbid. The highest bidder wins the team and all its assets when the auction ends.</div>'
+      + '<div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" id="gt3-bid-confirm" type="button">Place bid</button><button class="gt3-btn" type="button" data-close>Cancel</button></div></div>', function (bodyEl) {
+        bodyEl.querySelector('[data-close]').addEventListener('click', closeModal);
+        bodyEl.querySelector('#gt3-bid-confirm').addEventListener('click', function () {
+          var amount = Number(bodyEl.querySelector('#gt3-bid-amount').value) || 0;
+          act('bidTeam', { teamId: team.id, amount: amount }, 'Bid placed.').then(function (res) { if (res.ok) closeModal(); });
+        });
+      });
+  }
+
   function openRenameTeam(teamId) {
     var team = findTeam(teamId);
     if (!team) return;
@@ -1621,6 +1670,9 @@ window.BTG = window.BTG || {};
     else if (a === 'depositTeam') openTeamMoney(b.dataset.team);
     else if (a === 'teamSalary') openTeamSalary(b.dataset.team);
     else if (a === 'renameTeam') openRenameTeam(b.dataset.team);
+    else if (a === 'sellTeam') openSellTeam(b.dataset.team);
+    else if (a === 'bidTeam') openBidTeam(b.dataset.team);
+    else if (a === 'cancelTeamSale') act('cancelTeamSale', { teamId: b.dataset.team }, 'Sale cancelled.');
     else if (a === 'removeDriver') act('removeTeamDriver', { teamId: b.dataset.team, driverId: b.dataset.driver }, 'Driver removed.');
     else if (a === 'removeJunior') act('removeTeamJunior', { teamId: b.dataset.team, driverId: b.dataset.driver }, 'Junior removed.');
     else if (a === 'promoteJunior') act('promoteJunior', { teamId: b.dataset.team, driverId: b.dataset.driver }, 'Junior promoted to a race seat.');

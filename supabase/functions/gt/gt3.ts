@@ -151,6 +151,42 @@ function applyPendingTeamNames(db) {
   return changed;
 }
 
+function teamAuctionLive(team) {
+  return !!(team && team.auction && team.auction.status === 'live');
+}
+
+function settleTeamAuctions(db) {
+  let changed = false;
+  const t = Date.now();
+  (db.teams || []).forEach(function (team) {
+    const a = team.auction;
+    if (!a || a.status !== 'live') return;
+    if (Date.parse(a.endsAt) > t) return;
+    const sellerType = team.ownerType || 'driver';
+    const sellerId = team.ownerId;
+    if (a.highestBidderId && num(a.highestBid) > 0) {
+      team.ownerType = 'driver';
+      team.ownerId = a.highestBidderId;
+      team.ownerName = a.highestBidderName || a.highestBidderId;
+      team.salaryAnnual = 0;
+      team.salaryMonthly = 0;
+      team.salaryPaidThrough = null;
+      team.pendingName = null;
+      team.pendingSeason = null;
+      team.soldAt = now();
+      team.soldFor = num(a.highestBid);
+      credit(db, sellerType, sellerId, num(a.highestBid), 'team_sale', 'Team sale · ' + team.name);
+      a.status = 'sold';
+      a.settledAt = now();
+    } else {
+      a.status = 'expired';
+      a.settledAt = now();
+    }
+    changed = true;
+  });
+  return changed;
+}
+
 function logTransaction(db, ownerType, ownerId, type, label, amount, balanceAfter) {
   const id = nextId(db, 'transaction', 'txn');
   db.transactions.unshift({
@@ -677,6 +713,67 @@ const actions = {
     return { team, when, fee, previousName };
   },
 
+  sellTeam(db, p) {
+    const team = findTeam(db, p.teamId);
+    if (!team) fail('team_not_found');
+    const who = identity(db, p.identityId);
+    if (team.ownerId !== who.id) fail('not_team_owner', 'Only the team owner can sell the team.');
+    if (teamAuctionLive(team)) fail('already_for_sale', 'This team is already for sale.');
+    const startingBid = Math.max(1000, Math.round(num(p.startingBid)));
+    if (!(startingBid > 0)) fail('bad_starting_bid', 'Set a starting price of at least €1,000.');
+    const days = Math.max(1, Math.min(30, num((db.meta && db.meta.teamSaleDays) || 3)));
+    team.auction = {
+      status: 'live',
+      listedAt: now(),
+      endsAt: new Date(Date.now() + days * 86400000).toISOString(),
+      days: days,
+      startingBid: startingBid,
+      highestBid: 0,
+      highestBidderId: null,
+      highestBidderName: null,
+      bids: []
+    };
+    return { team, auction: team.auction };
+  },
+
+  bidTeam(db, p) {
+    const team = findTeam(db, p.teamId);
+    if (!team) fail('team_not_found');
+    const a = team.auction;
+    if (!a || a.status !== 'live') fail('not_for_sale', 'This team is not for sale.');
+    if (Date.parse(a.endsAt) <= Date.now()) fail('auction_ended', 'The auction has ended.');
+    const who = identity(db, p.identityId);
+    if (who.id === team.ownerId) fail('owner_cannot_bid', 'You cannot bid on your own team.');
+    const amount = Math.round(num(p.amount));
+    const minimum = a.highestBid > 0
+      ? a.highestBid + Math.max(1000, Math.round(a.highestBid * 0.02))
+      : a.startingBid;
+    if (amount < minimum) fail('bid_too_low', 'The minimum bid is €' + Math.round(minimum).toLocaleString('en-GB') + '.');
+    if (balanceOf(db, 'driver', who.id) < amount) fail('insufficient_funds', 'Not enough money for that bid.');
+    if (a.highestBidderId) {
+      credit(db, 'driver', a.highestBidderId, num(a.highestBid), 'team_bid_refund', 'Outbid on ' + team.name);
+    }
+    charge(db, 'driver', who.id, amount, 'team_bid', 'Bid on ' + team.name);
+    a.highestBid = amount;
+    a.highestBidderId = who.id;
+    a.highestBidderName = who.name;
+    a.bids = (a.bids || []).slice(-9).concat([{ at: now(), amount: amount, driverId: who.id, driverName: who.name }]);
+    return { team, auction: a, minimumNext: amount + Math.max(1000, Math.round(amount * 0.02)) };
+  },
+
+  cancelTeamSale(db, p) {
+    const team = findTeam(db, p.teamId);
+    if (!team) fail('team_not_found');
+    const who = identity(db, p.identityId);
+    if (team.ownerId !== who.id) fail('not_team_owner', 'Only the team owner can cancel the sale.');
+    const a = team.auction;
+    if (!a || a.status !== 'live') fail('not_for_sale', 'This team is not for sale.');
+    if (a.highestBidderId) fail('auction_has_bids', 'You cannot cancel once there is a bid.');
+    a.status = 'cancelled';
+    a.settledAt = now();
+    return { team };
+  },
+
   depositTeam(db, p) {
     const team = findTeam(db, p.teamId);
     if (!team) fail('team_not_found');
@@ -981,6 +1078,10 @@ const actions = {
   sellCar(db, p) {
     const car = findOwnedCar(db, p.ownedCarId);
     if (!car) fail('owned_car_not_found');
+    if (car.ownerType === 'team') {
+      const team = findTeam(db, car.ownerId);
+      if (teamAuctionLive(team)) fail('team_for_sale', 'This team is for sale; its assets are locked.');
+    }
     if (db.entries.some(function (e) { return e.ownedCarId === car.id && e.status !== 'withdrawn'; })) {
       fail('car_has_entries', 'Withdraw the car\'s race entries before selling it.');
     }
@@ -1095,6 +1196,10 @@ const actions = {
   sellGarage(db, p) {
     const garage = findOwnedGarage(db, p.garageId);
     if (!garage) fail('garage_not_found');
+    if (garage.ownerType === 'team') {
+      const team = findTeam(db, garage.ownerId);
+      if (teamAuctionLive(team)) fail('team_for_sale', 'This team is for sale; its assets are locked.');
+    }
     if (garage.ownerType !== 'team') fail('only_team_garages', 'Only team garages can be sold.');
     if (garage.ownership === 'rented') fail('rented_garage', 'A rented garage cannot be sold.');
     if (garageOccupancy(db, garage.id) > 0) fail('garage_not_empty', 'Move or sell the cars in this garage before selling it.');

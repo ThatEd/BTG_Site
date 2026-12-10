@@ -14,7 +14,8 @@ import {
   ensureDailyListings as gt3Daily,
   renewOwnedCosts as gt3Renew,
   payTeamSalaries as gt3Payroll,
-  applyPendingTeamNames as gt3Names
+  applyPendingTeamNames as gt3Names,
+  settleTeamAuctions as gt3Auctions
 } from './gt3.ts';
 
 const SUPABASE_URL = (Deno.env.get('SUPABASE_URL') || 'https://jocmjietuviegelluiev.supabase.co').replace(/\/+$/, '');
@@ -224,6 +225,7 @@ async function run(p: any) {
       if (gt3Renew(db)) dirty = true;
       if (gt3Payroll(db)) dirty = true;
       if (gt3Names(db)) dirty = true;
+      if (gt3Auctions(db)) dirty = true;
     } catch (e) {
       console.error('gt3 maintenance', e && e.message);
     }

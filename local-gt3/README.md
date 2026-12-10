@@ -83,6 +83,11 @@ cannot be entered.
 In GT Racing:
 
 - Signing up as a team costs **€300,000** plus whatever team budget is deposited.
+- Teams can be listed for **public sale**. The owner sets a starting bid; the
+  highest bidder after **3 days of server time** wins the team and all its assets
+  (budget, cars, garages, contracts and entries). Bids are held immediately and
+  refunded when outbid, team assets are locked while listed, and the sale cannot
+  be cancelled once a bid exists.
 - Team owners can **rename the team** for **€250,000** (effective immediately),
   or reserve a **next-season name for €75,000**. The reserved name is applied
   automatically when the season rolls over. Fees come from the team budget.
