@@ -23,7 +23,6 @@ BTG.renderNav = function(activePage) {
     { id: 'teams',     label: 'Teams',     href: 'teams.html' },
     { id: 'race-weekend', label: 'Race Weekend', href: 'race-weekend.html' },
     { id: 'calendar', label: 'Calendar', href: 'calendar.html' },
-    { id: 'lineup-studio', label: 'Lineup Studio', href: 'lineup-engine.html' },
     { id: 'dashboard', label: 'Dashboard', href: 'BTG_DriverAttributes.html' },
     { id: 'radio',     label: 'Radio Creator', href: 'radio-creator.html' },
     { id: 'news',      label: 'News',      href: 'news.html' }
