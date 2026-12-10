@@ -1884,7 +1884,7 @@ async function moduleTeams() {
 }
 
 async function publicBranding(withContracts) {
-  var teams = await pg('GET','Teams',{select:'team_id,team_key,team_name,series,color_primary,color_secondary,logo,number_style,number_customization'});
+  var teams = await pg('GET','Teams',{select:'team_id,team_key,team_name,series,color_primary,color_secondary,logo,number_style,number_customization,nation'});
   var settings = await pg('GET','lineup_series_settings',{select:'*'});
   var out = { ok:true, teams:teams, settings:settings, capabilities:['number_customization','per_car_numbers','number_library','lineup_studio','number_years'],
     number_sheets:await pg('GET','number_sheet_catalog',{select:'id,label,url,boxes,kind',kind:'eq.discovered',order:'id',limit:'1000'}),
