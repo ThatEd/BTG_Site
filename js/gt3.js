@@ -879,6 +879,11 @@ window.BTG = window.BTG || {};
             return '<span class="gt3-team__driver">' + esc(d.name) + (isOwner ? ' <button class="gt3-btn gt3-btn--sm" data-act="promoteJunior" data-team="' + esc(t.id) + '" data-driver="' + esc(d.id) + '" title="Promote to race driver">↑</button> <button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="removeJunior" data-team="' + esc(t.id) + '" data-driver="' + esc(d.id) + '" title="Remove junior">✕</button>' : '') + '</span>';
           }).join('') : '<span class="gt3-note">' + (hasHq ? 'No juniors signed yet.' : 'Sign a Team HQ (8-car) to add juniors.') + '</span>') + '</div>'
           + (cars.length ? '<div class="gt3-note" style="margin-bottom:8px">Cars: ' + esc(cars.map(function (c) { return c.make + ' ' + c.model + ' (' + c.condition + ')'; }).join(' · ')) + '</div>' : '')
+          + (isOwner && cars.length ? '<div class="gt3-team__assign" style="margin-bottom:8px">' + cars.map(function (c) {
+              var eligible = (t.driverIds || []).slice();
+              if (findDriver(t.ownerId) && eligible.indexOf(t.ownerId) === -1) eligible.unshift(t.ownerId);
+              return '<div class="gt3-inline" style="justify-content:space-between;gap:8px;margin-top:4px"><span class="gt3-note">' + esc(c.make + ' ' + c.model) + '</span><select class="gt3-select" data-assign-driver="' + esc(c.id) + '"><option value="">Unassigned</option>' + eligible.map(function (id) { var d = findDriver(id); if (!d) return ''; return '<option value="' + esc(id) + '"' + (c.driverId === id ? ' selected' : '') + '>' + esc(d.name) + (id === t.ownerId ? ' (owner)' : '') + '</option>'; }).join('') + '</select></div>';
+            }).join('') + '</div>' : '')
           + (garages.length ? '<div class="gt3-note" style="margin-bottom:8px">Garages: ' + esc(garages.map(function (g) { return g.city + ' (' + (g.name || garageSizeName(g.size)) + ')'; }).join(' · ')) + '</div>' : '')
           + (t.pendingName ? '<div class="gt3-note" style="margin-bottom:8px;color:var(--gt3-warn)">Becomes <strong>' + esc(t.pendingName) + '</strong> from ' + esc(t.pendingSeason) + '.</div>' : '')
           + (auction ? '<div class="gt3-note" style="margin-bottom:8px;color:var(--gt3-accent)">FOR SALE · starting ' + esc(money(auction.startingBid)) + (auction.highestBid ? ' · highest ' + esc(money(auction.highestBid)) + ' by ' + esc(auction.highestBidderName) : ' · no bids yet') + ' · ' + esc(timeLeftText(auction.endsAt)) + ' left</div>' : '')
@@ -1078,6 +1083,11 @@ window.BTG = window.BTG || {};
         var fd = new FormData(form);
         act('createTeam', { name: fd.get('name'), series: fd.get('series') || 'GT3', deposit: Number(fd.get('deposit')) || 0, colorPrimary: fd.get('colorPrimary'), colorSecondary: fd.get('colorSecondary') }, 'Team created.')
           .then(function (res) { if (res.ok) form.reset(); });
+      });
+      rootEl.querySelectorAll('[data-assign-driver]').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+          act('setCarDriver', { ownedCarId: sel.dataset.assignDriver, driverId: sel.value || null }, 'Driver assigned to the car.').then(function (res) { if (!res.ok) render(); });
+        });
       });
     }
   }

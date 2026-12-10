@@ -1865,8 +1865,13 @@ async function moduleTeams() {
         nation: home ? String(home.countryCode || '').toUpperCase() : '',
         home_city: home ? home.city : null,
         home_country: home ? home.country : null,
-        cars: teamCars.map(function (c, i) {
-          return { id: c.id, make: c.make, model: c.model, driver: teamDrivers[i] || null };
+        cars: teamCars.map(function (c) {
+          var driverId = c.driverId || null;
+          var d = driverId ? byId[driverId] : null;
+          return {
+            id: c.id, make: c.make, model: c.model, driverId: driverId,
+            driver: d ? { id: d.id, name: d.name, nation: d.nation || '', number: d.number || null } : null
+          };
         })
       });
     });

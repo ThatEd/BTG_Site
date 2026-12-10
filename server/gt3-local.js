@@ -1071,6 +1071,9 @@ const actions = {
     const active = db.entries.some((e) => e.entrantType === 'team' && e.entrantId === team.id && e.driverId === p.driverId && e.status !== 'withdrawn');
     if (active) fail('driver_has_entries', 'Withdraw the driver\'s race entries first.');
     team.driverIds = team.driverIds.filter((id) => id !== p.driverId);
+    (db.ownedCars || []).forEach(function (c) {
+      if (c.ownerType === 'team' && c.ownerId === team.id && c.driverId === p.driverId) c.driverId = null;
+    });
     return { team };
   },
 
@@ -1352,6 +1355,28 @@ const actions = {
 
   assignCarGarage(db, p) {
     return moveCarsToGarage(db, [p.ownedCarId], p.garageId);
+  },
+
+  setCarDriver(db, p) {
+    const car = findOwnedCar(db, p.ownedCarId);
+    if (!car) fail('owned_car_not_found');
+    if (car.ownerType !== 'team') fail('not_team_car', 'Only a team car has a team driver seat.');
+    const team = findTeam(db, car.ownerId);
+    if (!team) fail('team_not_found');
+    const who = identity(db, p.identityId);
+    if (team.ownerId !== who.id) fail('not_team_owner', 'Only the team owner can assign drivers.');
+    const driverId = p.driverId == null || p.driverId === '' ? null : String(p.driverId);
+    if (driverId) {
+      const eligible = (team.driverIds || []).slice();
+      if (findDriver(db, team.ownerId) && eligible.indexOf(team.ownerId) === -1) eligible.push(team.ownerId);
+      if (eligible.indexOf(driverId) === -1) fail('driver_not_hired', 'That driver is not hired by this team.');
+      const other = (db.ownedCars || []).find(function (c) {
+        return c.id !== car.id && c.ownerType === 'team' && c.ownerId === team.id && c.driverId === driverId;
+      });
+      if (other) fail('driver_already_assigned', 'That driver is already assigned to another car.');
+    }
+    car.driverId = driverId;
+    return { ownedCar: car };
   },
 
   sellCar(db, p) {
