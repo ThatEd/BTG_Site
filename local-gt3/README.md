@@ -83,6 +83,9 @@ cannot be entered.
 In GT Racing:
 
 - Signing up as a team costs **€300,000** plus whatever team budget is deposited.
+- Team owners can **rename the team** for **€250,000** (effective immediately),
+  or reserve a **next-season name for €75,000**. The reserved name is applied
+  automatically when the season rolls over. Fees come from the team budget.
 - Team money only moves one way: you can add funds from your own wallet, but you
   cannot withdraw team money back to yourself. Instead the team owner can draw a
   **salary** paid monthly, capped at **15% of the team's racing income** (pay-for-seat

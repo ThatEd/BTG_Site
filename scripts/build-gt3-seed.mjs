@@ -562,6 +562,7 @@ async function main() {
       season: 2024,
       currentDate: '2024-06-01',
       teamSignupFee: 300000,
+      teamRenameFees: { now: 250000, next: 75000 },
       currency: 'EUR',
       islandCountryCodes: ISLAND_CODES,
       roadLinkedIslands: { GB: ['Europe'], SG: ['Asia'], HK: ['Asia'], MO: ['Asia'], BH: ['Asia'] },

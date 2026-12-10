@@ -799,9 +799,10 @@ window.BTG = window.BTG || {};
           }).join('') : '<span class="gt3-note">' + (hasHq ? 'No juniors signed yet.' : 'Sign a Team HQ (8-car) to add juniors.') + '</span>') + '</div>'
           + (cars.length ? '<div class="gt3-note" style="margin-bottom:8px">Cars: ' + esc(cars.map(function (c) { return c.make + ' ' + c.model + ' (' + c.condition + ')'; }).join(' · ')) + '</div>' : '')
           + (garages.length ? '<div class="gt3-note" style="margin-bottom:8px">Garages: ' + esc(garages.map(function (g) { return g.city + ' (' + (g.name || garageSizeName(g.size)) + ')'; }).join(' · ')) + '</div>' : '')
+          + (t.pendingName ? '<div class="gt3-note" style="margin-bottom:8px;color:var(--gt3-warn)">Becomes <strong>' + esc(t.pendingName) + '</strong> from ' + esc(t.pendingSeason) + '.</div>' : '')
           + (isOwner ? '<div class="gt3-note" style="margin-bottom:8px">Owner salary: ' + esc(money(t.salaryAnnual || 0)) + '/yr' + (t.salaryMonthly ? ' · ' + esc(money(t.salaryMonthly)) + '/month' : '') + ' · cap ' + esc(money(Math.floor(Number(t.racingIncome || 0) * 0.15))) + ' (15% of racing income)' : '') + '</div>'
           + (contracts.length ? '<div class="gt3-note" style="margin-bottom:8px">Contracts: ' + esc(contracts.map(function (c) { return c.driverName + ' · ' + (c.type === 'season' ? 'Season ' + c.season : 'Race ' + (c.raceName || '')) + (c.paySeat ? ' · pays ' + money(c.seatFee) : ''); }).join(' · ')) + '</div>' : '')
-          + '<div class="gt3-team__actions">' + (isOwner ? (cars.length ? '<button class="gt3-btn gt3-btn--primary" data-act="signContract" data-team="' + esc(t.id) + '">Sign driver</button>' : '<span class="gt3-note">Buy a car to sign a driver.</span>') + (hasHq ? '<button class="gt3-btn" data-act="addJunior" data-team="' + esc(t.id) + '">Add junior</button>' : '') + '<button class="gt3-btn" data-act="depositTeam" data-team="' + esc(t.id) + '">Add funds</button><button class="gt3-btn" data-act="teamSalary" data-team="' + esc(t.id) + '">Salary</button>' : '') + '' + (S.races.length ? '<button class="gt3-btn" data-act="enterTeam" data-team="' + esc(t.id) + '">Enter a race</button>' : '') + '</div></article>';
+          + '<div class="gt3-team__actions">' + (isOwner ? (cars.length ? '<button class="gt3-btn gt3-btn--primary" data-act="signContract" data-team="' + esc(t.id) + '">Sign driver</button>' : '<span class="gt3-note">Buy a car to sign a driver.</span>') + (hasHq ? '<button class="gt3-btn" data-act="addJunior" data-team="' + esc(t.id) + '">Add junior</button>' : '') + '<button class="gt3-btn" data-act="depositTeam" data-team="' + esc(t.id) + '">Add funds</button><button class="gt3-btn" data-act="teamSalary" data-team="' + esc(t.id) + '">Salary</button><button class="gt3-btn" data-act="renameTeam" data-team="' + esc(t.id) + '">Rename</button>' : '') + '' + (S.races.length ? '<button class="gt3-btn" data-act="enterTeam" data-team="' + esc(t.id) + '">Enter a race</button>' : '') + '</div></article>';
       }).join('') + '</div>' : '<div class="gt3-empty">No GT teams yet. Create the first one above.</div>');
   }
 
@@ -1380,6 +1381,26 @@ window.BTG = window.BTG || {};
     });
   }
 
+  function openRenameTeam(teamId) {
+    var team = findTeam(teamId);
+    if (!team) return;
+    var fees = (S.meta && S.meta.teamRenameFees) || { now: 250000, next: 75000 };
+    openModal('Rename team', '<div class="gt3-form">'
+      + '<div class="gt3-breakdown"><div class="gt3-breakdown__row"><span>Current name</span><strong>' + esc(team.name) + '</strong></div><div class="gt3-breakdown__row"><span>Team budget</span><strong>' + esc(money(team.budget)) + '</strong></div></div>'
+      + '<div class="gt3-field"><label>New team name</label><input class="gt3-input" id="gt3-new-team-name" maxlength="48" placeholder="e.g. Apex Endurance" value="' + esc(team.pendingName || '') + '"></div>'
+      + '<div class="gt3-field"><label>When</label><select class="gt3-select" id="gt3-rename-when"><option value="now">This season · ' + esc(money(fees.now)) + '</option><option value="next">Next season · ' + esc(money(fees.next)) + '</option></select></div>'
+      + '<div class="gt3-note">Renaming now changes the name everywhere immediately. A next-season name is reserved now at the lower fee and applied when the season rolls over. The fee is paid from the team budget.</div>'
+      + '<div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" id="gt3-rename-confirm" type="button">Confirm rename</button><button class="gt3-btn" type="button" data-close>Cancel</button></div></div>', function (bodyEl) {
+        bodyEl.querySelector('[data-close]').addEventListener('click', closeModal);
+        bodyEl.querySelector('#gt3-rename-confirm').addEventListener('click', function () {
+          var name = bodyEl.querySelector('#gt3-new-team-name').value.trim();
+          var when = bodyEl.querySelector('#gt3-rename-when').value;
+          if (name.length < 2) return toast('Enter a team name of at least 2 characters.', 'bad');
+          act('renameTeam', { teamId: team.id, name: name, when: when }, when === 'next' ? 'Next-season name reserved.' : 'Team renamed.').then(function (res) { if (res.ok) closeModal(); });
+        });
+      });
+  }
+
   function openTeamMoney(teamId) {
     var team = findTeam(teamId);
     var m = me();
@@ -1599,6 +1620,7 @@ window.BTG = window.BTG || {};
     else if (a === 'addJunior') openAddDriver(b.dataset.team, 'junior');
     else if (a === 'depositTeam') openTeamMoney(b.dataset.team);
     else if (a === 'teamSalary') openTeamSalary(b.dataset.team);
+    else if (a === 'renameTeam') openRenameTeam(b.dataset.team);
     else if (a === 'removeDriver') act('removeTeamDriver', { teamId: b.dataset.team, driverId: b.dataset.driver }, 'Driver removed.');
     else if (a === 'removeJunior') act('removeTeamJunior', { teamId: b.dataset.team, driverId: b.dataset.driver }, 'Junior removed.');
     else if (a === 'promoteJunior') act('promoteJunior', { teamId: b.dataset.team, driverId: b.dataset.driver }, 'Junior promoted to a race seat.');

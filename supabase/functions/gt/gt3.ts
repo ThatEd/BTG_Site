@@ -109,6 +109,48 @@ function labelOfOwner(db, ownerType, ownerId) {
   return ownerId;
 }
 
+function renameTeamNow(db, team, name) {
+  team.name = name;
+  (db.gt3Contracts || []).forEach(function (c) { if (c.teamId === team.id) c.teamName = name; });
+  (db.entries || []).forEach(function (e) {
+    if (e.entrantType === 'team' && e.entrantId === team.id) e.entrantName = name;
+  });
+  (db.seasonEntries || []).forEach(function (se) {
+    if (se.ownerType === 'team' && se.ownerId === team.id) se.ownerName = name;
+  });
+  (db.ownedCars || []).forEach(function (c) {
+    if (c.ownerType === 'team' && c.ownerId === team.id) c.ownerName = name;
+  });
+  (db.ownedGarages || []).forEach(function (g) {
+    if (g.ownerType === 'team' && g.ownerId === team.id) g.ownerName = name;
+  });
+}
+
+function applyPendingTeamNames(db) {
+  const season = num(db.meta && db.meta.season);
+  let changed = false;
+  (db.teams || []).forEach(function (team) {
+    if (!team.pendingName) return;
+    if (num(team.pendingSeason) > season) return;
+    const name = String(team.pendingName).trim();
+    const taken = db.teams.some(function (t) {
+      return t.id !== team.id && String(t.name).toLowerCase() === name.toLowerCase();
+    });
+    if (!name || taken) {
+      team.pendingName = null;
+      team.pendingSeason = null;
+      changed = true;
+      return;
+    }
+    renameTeamNow(db, team, name);
+    team.pendingName = null;
+    team.pendingSeason = null;
+    team.renamedAt = universeNow(db);
+    changed = true;
+  });
+  return changed;
+}
+
 function logTransaction(db, ownerType, ownerId, type, label, amount, balanceAfter) {
   const id = nextId(db, 'transaction', 'txn');
   db.transactions.unshift({
@@ -602,6 +644,37 @@ const actions = {
     };
     db.teams.push(team);
     return { team };
+  },
+
+  renameTeam(db, p) {
+    const team = findTeam(db, p.teamId);
+    if (!team) fail('team_not_found');
+    const who = identity(db, p.identityId);
+    if (team.ownerId !== who.id) fail('not_team_owner', 'Only the team owner can rename the team.');
+    const name = String(p.name || '').trim().replace(/\s+/g, ' ');
+    if (name.length < 2 || name.length > 48) fail('bad_team_name', 'Team name must be 2–48 characters.');
+    if (name.toLowerCase() === String(team.name).toLowerCase()) fail('same_team_name', 'That is already the team name.');
+    if (db.teams.some(function (t) { return t.id !== team.id && String(t.name).toLowerCase() === name.toLowerCase(); })) {
+      fail('team_name_taken', 'That team name is already in use.');
+    }
+    const when = p.when === 'next' ? 'next' : 'now';
+    const fees = (db.meta && db.meta.teamRenameFees) || { now: 250000, next: 75000 };
+    const fee = Math.round(num(when === 'next' ? fees.next : fees.now));
+    if (fee > 0) {
+      charge(db, 'team', team.id, fee, 'team_rename',
+        (when === 'next' ? 'Reserved next-season name · ' : 'Renamed · ') + team.name + ' → ' + name);
+    }
+    if (when === 'next') {
+      team.pendingName = name;
+      team.pendingSeason = num(db.meta.season) + 1;
+      return { team, when, fee };
+    }
+    const previousName = team.name;
+    renameTeamNow(db, team, name);
+    team.pendingName = null;
+    team.pendingSeason = null;
+    team.renamedAt = universeNow(db);
+    return { team, when, fee, previousName };
   },
 
   depositTeam(db, p) {

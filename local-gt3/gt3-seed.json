@@ -1,12 +1,16 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T18:04:38.539Z",
+  "generatedAt": "2026-12-10T18:41:05.669Z",
   "meta": {
     "seriesId": "GT3",
     "seriesName": "BTG GT3",
     "season": 2024,
     "currentDate": "2024-06-01",
     "teamSignupFee": 300000,
+    "teamRenameFees": {
+      "now": 250000,
+      "next": 75000
+    },
     "currency": "EUR",
     "islandCountryCodes": [
       "AG",
@@ -10854,6 +10858,17 @@
       "wallet": 2000000
     },
     {
+      "id": "driver-71",
+      "driverId": 71,
+      "name": "Lukus Wright",
+      "nation": "USA",
+      "team": "Privateer",
+      "baseSeries": "",
+      "gt3Eligible": true,
+      "gt3Role": "driver",
+      "wallet": 2000000
+    },
+    {
       "id": "driver-59",
       "driverId": 59,
       "name": "Nixon Brownlie",
@@ -11358,17 +11373,6 @@
       "gt3Eligible": true,
       "gt3Role": "driver",
       "wallet": 2000000
-    },
-    {
-      "id": "driver-71",
-      "gt3Eligible": true,
-      "gt3Role": "driver",
-      "wallet": 2000000,
-      "driverId": 71,
-      "name": "Lukus Wright",
-      "nation": "",
-      "team": "Privateer",
-      "baseSeries": ""
     }
   ],
   "teams": [],
