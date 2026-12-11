@@ -205,6 +205,85 @@ function moneyDeltas(db: any, money: any) {
   return out;
 }
 
+async function loadGt3Extras(db: any) {
+  try {
+    const [drivers, contracts, teams, series, races, seasons] = await Promise.all([
+      pg('GET', 'Drivers', { select: 'driver_id,gt3_permission' }),
+      pg('GET', 'Contracts', { select: 'driver_id,team_id,loan_from_team_id,amount,from_year,till_year,contract_role,seat' }),
+      pg('GET', 'Teams', { select: 'team_id,team_key,team_name,series' }),
+      pg('GET', 'series', { select: 'series_id,sort_order' }),
+      pg('GET', 'races', { select: 'season_id,name,race_date' }),
+      pg('GET', 'race_seasons', { select: 'season_id,series_id,year' })
+    ]);
+    const year = Number(String((db.meta && db.meta.currentDate) || '2024').slice(0, 4)) || 2024;
+    const rank: Record<string, number> = {};
+    series.forEach((s: any) => { rank[s.series_id] = Number(s.sort_order) || 999; });
+    const gtRank = rank.GT3 || 55;
+    const teamById: Record<string, any> = {};
+    teams.forEach((t: any) => { teamById[String(t.team_id)] = t; });
+    const permission: Record<string, string> = {};
+    drivers.forEach((d: any) => { if (d.driver_id != null) permission[String(d.driver_id)] = String(d.gt3_permission || ''); });
+    const seasonById: Record<string, any> = {};
+    seasons.forEach((r: any) => { seasonById[String(r.season_id)] = r; });
+    const mainRaces: Record<string, any[]> = {};
+    races.forEach((r: any) => {
+      const season = seasonById[String(r.season_id)];
+      if (!season) return;
+      const sid = String(season.series_id);
+      (mainRaces[sid] = mainRaces[sid] || []).push({ date: String(r.race_date || '').slice(0, 10), name: String(r.name || '') });
+    });
+    const raceCount: Record<string, number> = {};
+    seasons.forEach((r: any) => {
+      if (Number(r.year) !== year) return;
+      const sid = String(r.series_id);
+      raceCount[sid] = (raceCount[sid] || 0) + races.filter((x: any) => String(x.season_id) === String(r.season_id)).length;
+    });
+
+    const best: Record<string, any> = {};
+    contracts.forEach((c: any) => {
+      if (c.driver_id == null) return;
+      const from = c.from_year == null ? null : Number(c.from_year);
+      const till = c.till_year == null ? null : Number(c.till_year);
+      if (from != null && from > year) return;
+      if (till != null && till < year) return;
+      const team = teamById[String(c.team_id)];
+      const parent = teamById[String(c.loan_from_team_id)];
+      const teamRank = team ? (rank[team.series] || 999) : 999;
+      const parentRank = parent ? (rank[parent.series] || 999) : 999;
+      if (teamRank >= gtRank && parentRank >= gtRank) return;
+      const key = String(c.driver_id);
+      const controlling = parentRank < teamRank ? parent : team;
+      const controllingRank = Math.min(teamRank, parentRank);
+      const current = best[key];
+      if (current && current.rank <= controllingRank) return;
+      const seriesId = controlling ? String(controlling.series || '') : '';
+      best[key] = {
+        rank: controllingRank,
+        controlled: true,
+        permissionTeam: controlling ? String(controlling.team_key || controlling.team_name || '') : '',
+        series: seriesId,
+        seriesList: [team && team.series, parent && parent.series].filter(Boolean),
+        salaryAnnual: Number(c.amount) || 0,
+        seriesRaces: raceCount[seriesId] || 0
+      };
+    });
+
+    const out: any = { gt3Permissions: permission, gt3Controlled: {}, gt3PermissionTeams: {}, gt3DriverSeries: {}, gt3DriverCosts: {}, mainRaces };
+    Object.keys(best).forEach((key) => {
+      const b = best[key];
+      out.gt3Controlled[key] = !!b.controlled;
+      out.gt3PermissionTeams[key] = b.permissionTeam;
+      out.gt3DriverSeries[key] = b.seriesList;
+      const perRace = b.salaryAnnual > 0 && b.seriesRaces > 0 ? b.salaryAnnual / b.seriesRaces : 0;
+      out.gt3DriverCosts[key] = { salaryAnnual: b.salaryAnnual, series: b.series, seriesRaces: b.seriesRaces, perRace };
+    });
+    return out;
+  } catch (e) {
+    console.error('gt3 extras', e && (e as any).message);
+    return {};
+  }
+}
+
 async function run(p: any) {
   const actor = await actorFor(String(p.token || ''));
   if (!actor) return { ok: false, error: 'unauthorized' };
@@ -217,6 +296,7 @@ async function run(p: any) {
     if (!row) return { ok: false, error: 'gt3_state_missing' };
 
     const db = structuredClone(row.data);
+    Object.assign(db, await loadGt3Extras(db));
     let dirty = false;
     const money = await loadMoney();
 

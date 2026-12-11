@@ -282,6 +282,29 @@ window.BTG = window.BTG || {};
     var team = String(driver.team || '').trim();
     return !!team && !/^(privateer|none|no team|free agent)$/i.test(team);
   }
+  function driverPolicyLocal(driver) {
+    if (!driver || driver.gt3Role === 'tp') return null;
+    var key = driver.driverId != null ? String(driver.driverId) : driver.id;
+    var p = (S.gt3Permissions || {})[key];
+    if (p === 'no' || p === 'ask' || p === 'auto' || p === 'full') return p;
+    if ((S.gt3Controlled || {})[key]) return 'ask';
+    return driverNeedsPermission(driver) ? 'ask' : null;
+  }
+  function mainSeriesConflictLocal(driver, race) {
+    if (!driver) return false;
+    var key = driver.driverId != null ? String(driver.driverId) : driver.id;
+    var list = (S.gt3DriverSeries || {})[key] || [String(driver.baseSeries || '').toUpperCase()];
+    var start = String(race.startDate || '').slice(0, 10);
+    var end = String(race.endDate || race.startDate || '').slice(0, 10);
+    return list.some(function (series) {
+      return (S.mainRaces && S.mainRaces[series] || []).some(function (r) { return r.date >= start && r.date <= end; });
+    });
+  }
+  function permissionTeamLocal(driver) {
+    if (!driver) return '';
+    var key = driver.driverId != null ? String(driver.driverId) : driver.id;
+    return (S.gt3PermissionTeams || {})[key] || driver.team || '';
+  }
   function discountAvailable(ownerType, ownerId, kind) {
     if (ownerType !== 'driver') return false;
     var d = findDriver(ownerId);
@@ -1493,24 +1516,29 @@ window.BTG = window.BTG || {};
         + '<div class="gt3-field" id="gt3-contract-race-wrap"><label>Race</label><select class="gt3-select" id="gt3-contract-race">' + S.races.map(function (r) {
             return '<option value="' + esc(r.id) + '"' + (next && r.id === next.id ? ' selected' : '') + '>R' + r.round + ' · ' + esc(r.name) + '</option>';
           }).join('') + '</select></div></div>'
-        + '<label class="gt3-check"><input type="checkbox" id="gt3-contract-pay"> Pay for seat (driver pays the team)</label>'
-        + '<div class="gt3-field" id="gt3-contract-fee-wrap" style="display:none"><label>Seat payment (€)</label><input class="gt3-input" id="gt3-contract-fee" type="number" min="1000" step="5000" value="50000"></div>'
+        + '<div class="gt3-field"><label>Mandatory seat cost</label><div class="gt3-note" id="gt3-contract-min" style="font-size:18px;color:#fff;font-weight:800">—</div></div>'
         + '<div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" id="gt3-contract-sign" type="button">Sign contract</button><button class="gt3-btn" type="button" data-close>Cancel</button></div>'
-        + '<div class="gt3-note">A season contract covers every GT round for that driver. A single-race contract covers only the selected round. The team owner can always drive their own car without a contract.</div></div>';
+        + '<div class="gt3-note">The mandatory seat cost is the driver\'s yearly salary divided by their series race count, charged for the selected contract. A season contract covers every GT round; a single-race contract covers only that round. The team receives the payment. The team owner can always drive their own car without a contract.</div></div>';
     }
     openModal('Sign GT contract · ' + team.name, body(), function (bodyEl) {
       var typeSel = bodyEl.querySelector('#gt3-contract-type');
-      var pay = bodyEl.querySelector('#gt3-contract-pay');
-      var fee = bodyEl.querySelector('#gt3-contract-fee');
-      var feeWrap = bodyEl.querySelector('#gt3-contract-fee-wrap');
+      var driverSel = bodyEl.querySelector('#gt3-contract-driver');
+      var minEl = bodyEl.querySelector('#gt3-contract-min');
       var raceWrap = bodyEl.querySelector('#gt3-contract-race-wrap');
+      function contractMinimum() {
+        var d = findDriver(driverSel.value);
+        var key = d ? (d.driverId != null ? String(d.driverId) : d.id) : '';
+        var c = (S.gt3DriverCosts || {})[key];
+        var per = c && Number(c.perRace) > 0 ? Number(c.perRace) : Number((S.meta && S.meta.gtContractMinimumPerRace) || 25000);
+        var rounds = (S.races || []).length || 1;
+        return Math.max(0, Math.round(per * (typeSel.value === 'race' ? 1 : rounds)));
+      }
       function sync() {
         raceWrap.style.display = typeSel.value === 'race' ? '' : 'none';
-        feeWrap.style.display = pay.checked ? '' : 'none';
-        if (pay.checked && (!fee.value || Number(fee.value) === 50000 || Number(fee.value) === 250000)) fee.value = typeSel.value === 'race' ? '50000' : '250000';
+        if (minEl) minEl.textContent = money(contractMinimum());
       }
       typeSel.addEventListener('change', sync);
-      pay.addEventListener('change', sync);
+      driverSel.addEventListener('change', sync);
       bodyEl.querySelector('[data-close]').addEventListener('click', closeModal);
       bodyEl.querySelector('#gt3-contract-sign').addEventListener('click', function () {
         var raceSel = bodyEl.querySelector('#gt3-contract-race');
@@ -1519,8 +1547,8 @@ window.BTG = window.BTG || {};
           driverId: bodyEl.querySelector('#gt3-contract-driver').value,
           type: typeSel.value,
           raceId: raceSel ? raceSel.value : null,
-          paySeat: pay.checked,
-          seatFee: Number(fee.value) || 0
+          paySeat: true,
+          seatFee: contractMinimum()
         }, 'GT contract signed.').then(function (res) { if (res.ok) closeModal(); });
       });
       sync();
@@ -1758,13 +1786,15 @@ window.BTG = window.BTG || {};
           var total = fee + (t ? t.cost : 0) + sup;
           var wallet = owner.wallet;
           var drv = drvSel ? findDriver(drvSel.value) : null;
-          var needsPerm = driverNeedsPermission(drv);
+          var policy = drv ? driverPolicyLocal(drv) : null;
+          var policyBlocked = policy === 'no';
+          var needsPerm = policy === 'ask' || (policy === 'auto' && mainSeriesConflictLocal(drv, race));
           var perm = drv ? permissionFor(drv.id, race.id) : null;
           var pendingReq = drv ? (S.permissionRequests || []).find(function (r) { return r.driverId === drv.id && r.raceId === race.id && r.status === 'pending'; }) : null;
           var deniedReq = drv ? (S.permissionRequests || []).filter(function (r) { return r.driverId === drv.id && r.raceId === race.id && r.status === 'denied'; }).sort(function (a, b) { return (a.decidedAt || '').localeCompare(b.decidedAt || ''); }).pop() : null;
           var f2 = drv ? f2TravelCheck(drv, race) : { ok: true, reasons: [] };
           var infeasible = t && Number(t.airDays) > Number(t.availableDays);
-          if (confirm) confirm.disabled = (needsPerm && !perm) || !f2.ok || infeasible;
+          if (confirm) confirm.disabled = policyBlocked || (needsPerm && !perm) || !f2.ok || infeasible;
 
           preview.innerHTML = '<div class="gt3-breakdown" style="margin-top:2px"><div class="gt3-breakdown__row"><span>Entry fee</span><strong>' + (season ? '\u20ac0 \u00b7 season covered' : esc(money(race.entryFee))) + '</strong></div>'
             + (season ? '<div class="gt3-breakdown__note">Covered by ' + esc(season.productLabel) + '.</div>' : '')
@@ -1773,7 +1803,10 @@ window.BTG = window.BTG || {};
             + (sup ? '<div class="gt3-breakdown__row"><span>Race support package (total)</span><strong>' + esc(money(sup)) + '</strong></div>' : '')
             + '<div class="gt3-breakdown__row gt3-breakdown__total"><span>Total</span><span>' + esc(money(total)) + '</span></div><div class="gt3-breakdown__row"><span>Balance after entry</span><span>' + esc(money(wallet - total)) + '</span></div>'
             + (infeasible ? '<div class="gt3-breakdown__note" style="color:var(--gt3-bad)">Cannot reach this round in time. Report by ' + esc(t.reportBy) + '; even air freight needs ' + esc(t.airDays) + ' days and only ' + esc(t.availableDays) + ' are available.</div>' : '')
-            + (needsPerm ? '<div class="gt3-breakdown__note" style="color:' + (perm ? 'var(--gt3-good)' : (pendingReq ? 'var(--gt3-warn)' : 'var(--gt3-bad)')) + '">' + (perm ? 'TP permission approved by ' + esc(perm.decidedBy || 'the team principal') + '.' : pendingReq ? 'TP permission pending — awaiting ' + esc(pendingReq.baseTeam) + ' TP.' : (deniedReq ? 'TP permission denied by ' + esc(deniedReq.decidedBy || 'the team principal') + '. Request again if needed.' : 'TP permission required — ' + esc(drv.team) + ' must approve this entry.')) + '</div>' : '')
+            + (policyBlocked ? '<div class="gt3-breakdown__note" style="color:var(--gt3-bad)">GT3 racing is not allowed for this driver by their team principal.</div>' : '')
+             + (policy === 'full' ? '<div class="gt3-breakdown__note" style="color:var(--gt3-warn)">Fully free: this driver can race even when it clashes with their own series. The team may need a reserve to cover them.</div>' : '')
+             + (policy === 'auto' && !mainSeriesConflictLocal(drv, race) ? '<div class="gt3-breakdown__note" style="color:var(--gt3-good)">Free to race: no clash with their own series.</div>' : '')
+             + (needsPerm ? '<div class="gt3-breakdown__note" style="color:' + (perm ? 'var(--gt3-good)' : (pendingReq ? 'var(--gt3-warn)' : 'var(--gt3-bad)')) + '">' + (perm ? 'TP permission approved by ' + esc(perm.decidedBy || 'the team principal') + '.' : pendingReq ? 'TP permission pending — awaiting ' + esc(pendingReq.baseTeam) + ' TP.' : (deniedReq ? 'TP permission denied by ' + esc(deniedReq.decidedBy || 'the team principal') + '. Request again if needed.' : 'TP permission required — ' + esc(permissionTeamLocal(drv)) + ' must approve this entry.')) + '</div>' : '')
             + (!f2.ok ? '<div class="gt3-breakdown__note" style="color:var(--gt3-bad)">F2 travel conflict: ' + esc(f2.reasons.join(' ')) + '</div>' : (drv && String(drv.baseSeries || '').toUpperCase() === 'F2' ? '<div class="gt3-breakdown__note" style="color:var(--gt3-good)">F2 calendar: travel fits between rounds.</div>' : ''))
             + (needsPerm && !perm && !pendingReq ? '<button class="gt3-btn gt3-btn--sm" type="button" id="gt3-request-permission">Request TP permission</button>' : '')
             + '</div>';

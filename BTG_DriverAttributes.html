@@ -1163,6 +1163,18 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
     <div id="contracts-content"></div>
   </section>
 
+  <section id="gt3-permissions-section" class="hidden">
+    <div class="section-head">
+      <div class="section-head-mark"></div>
+      <div class="section-head-body">
+        <span class="section-head-num">GT3 racing permission</span>
+        <h2>GT3 racing permission</h2>
+        <p class="muted" style="margin-top:6px;">Set whether your race drivers, reserves and juniors may race GT3. F1 juniors racing in F2 are included under their F1 team.</p>
+      </div>
+    </div>
+    <div id="gt3-permissions-content"></div>
+  </section>
+
   <!-- 02H1 — GT OPERATIONS -->
   <section id="gt3-section" class="hidden">
     <div id="gt3-root"></div>
@@ -1695,7 +1707,7 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
 <script src="js/notification-sounds.js"></script>
 <script src="js/parts-design.js"></script>
 <script src="js/contract-workflows.js"></script>
-<script src="js/gt3.js?v=20261210-car-driver-1"></script>
+<script src="js/gt3.js?v=20261211-gt3-policy-2"></script>
 <script>
 /* ============================================================
    CONFIG
@@ -2163,7 +2175,7 @@ async function tryAutoLogin() {
 }
 
 /* ---------- dashboard sidebar / tabs ---------- */
-const ALL_DASH_SECTIONS = ['radio-section','overview-section','mailbox-section','chat-section','salary-section','transactions-section','driver-section','rating-notice','perk-section','attr-section','aggr-section','submit-section','admin-features-section','admin-roster-section','admin-team-section','admin-results-section','admin-override-section','tp-section','contracts-section','gt3-section','facilities-section','scouting-section','partorders-section','partsallocation-section','carorders-section','manufacturercontracts-section','sponsors-section','season-section','account-section'];
+const ALL_DASH_SECTIONS = ['radio-section','overview-section','mailbox-section','chat-section','salary-section','transactions-section','driver-section','rating-notice','perk-section','attr-section','aggr-section','submit-section','admin-features-section','admin-roster-section','admin-team-section','admin-results-section','admin-override-section','tp-section','contracts-section','gt3-permissions-section','gt3-section','facilities-section','scouting-section','partorders-section','partsallocation-section','carorders-section','manufacturercontracts-section','sponsors-section','season-section','account-section'];
 
 const DASH_TABS = {
   driver: [
@@ -2180,7 +2192,7 @@ const DASH_TABS = {
     { id: 'overview', label: 'Overview', sections: ['overview-section','transactions-section'] },
     { id: 'mail', label: 'Mail', sections: ['mailbox-section'] },
     { id: 'chat', label: 'Chat', sections: ['chat-section'] },
-    { id: 'contracts', label: 'Contracts', sections: ['contracts-section','scouting-section'] },
+    { id: 'contracts', label: 'Contracts', sections: ['contracts-section','scouting-section','gt3-permissions-section'] },
     { id: 'facilities', label: 'Facilities', sections: ['facilities-section'] },
     { id: 'gt3', label: 'GT Races', sections: ['gt3-section'] },
     { id: 'partorders', label: 'Part Orders', sections: ['partorders-section'] },
@@ -2199,7 +2211,7 @@ const DASH_TABS = {
     { id: 'season', label: 'Season', sections: ['season-section'] },
     { id: 'results', label: 'Race Results', sections: ['admin-results-section'] },
     { id: 'mail', label: 'Mail', sections: ['mailbox-section'] },
-    { id: 'contracts', label: 'Contracts', sections: ['contracts-section'] },
+    { id: 'contracts', label: 'Contracts', sections: ['contracts-section','gt3-permissions-section'] },
     { id: 'facilities', label: 'Facilities', sections: ['facilities-section'] },
     { id: 'gt3', label: 'GT Races', sections: ['gt3-section'] },
     { id: 'sponsors', label: 'Sponsors', sections: ['sponsors-section'] },
@@ -2615,6 +2627,7 @@ function showDashTab(tabId) {
   if (tabId === 'season') { loadSeasonClock(); loadSeasonClockUI(); }
   if (tabId === 'overview') renderTransactions();
   if (tabId === 'drivers' || (role === 'tp' && tabId === 'contracts')) renderScouting();
+  if (tabId === 'contracts' && (role === 'tp' || role === 'admin')) renderGt3Permissions();
   syncPerkVisibility();
 }
 
@@ -2994,6 +3007,49 @@ function renderAdminContractOffers() {
       + offerActionsHtml(o, 'admin')
       + '</div>';
   }).join('');
+}
+
+async function renderGt3Permissions() {
+  var el = document.getElementById('gt3-permissions-content');
+  if (!el) return;
+  var role = CURRENT_USER && CURRENT_USER.role;
+  if (role !== 'tp' && role !== 'admin') { el.innerHTML = ''; return; }
+  el.innerHTML = '<p class="muted">Loading drivers…</p>';
+  try {
+    var res = await callGateway('tpGt3Drivers', {});
+    if (!res || !res.ok) throw Error((res && res.error) || 'Could not load drivers');
+    var rows = res.drivers || [];
+    if (!rows.length) { el.innerHTML = '<div class="ov-card"><div class="muted">No drivers in a series ranked above GT.</div></div>'; return; }
+    var labels = { driving: 'Race driver', reserve: 'Reserve', junior: 'Junior', affiliate: 'Affiliate' };
+    var options = [
+      ['no', 'Not allowed'],
+      ['ask', 'Ask for permission'],
+      ['auto', 'Free when no clash'],
+      ['full', 'Fully free']
+    ];
+    el.innerHTML = '<div class="ov-card"><div class="ov-card-title">Drivers you control</div>'
+      + '<p class="muted" style="margin-bottom:10px;">This covers your race drivers, reserves and juniors, including F1 juniors racing in F2.</p>'
+      + '<table class="ov-table"><thead><tr><th>Driver</th><th>Role</th><th>Series / team</th><th>GT3 racing</th></tr></thead><tbody>'
+      + rows.map(function (r) {
+          return '<tr><td class="strong">' + BTG.esc(r.name) + '</td><td>' + BTG.esc(labels[r.role] || r.role) + '</td>'
+            + '<td>' + BTG.esc((r.series || '—') + (r.team ? ' · ' + r.team : '') + (r.parent ? ' · parent ' + r.parent : '')) + '</td>'
+            + '<td><select class="select" data-gt3-driver="' + Number(r.driverId) + '">'
+            + options.map(function (o) { return '<option value="' + o[0] + '"' + (r.permission === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('')
+            + '</select></td></tr>';
+        }).join('')
+      + '</tbody></table>'
+      + '<p class="muted" style="margin-top:10px;color:var(--brass);line-height:1.5;"><strong>Warning:</strong> a driver racing in another series can get hurt and miss races overall. “Fully free” lets them race even on a weekend where your team would need a reserve to cover their own series.</p>'
+      + '<div class="result-line" id="gt3-permissions-result" role="status"></div></div>';
+    el.querySelectorAll('[data-gt3-driver]').forEach(function (sel) {
+      sel.addEventListener('change', async function () {
+        var out = document.getElementById('gt3-permissions-result');
+        var res2 = await callGateway('setGt3Permission', { driverId: Number(sel.dataset.gt3Driver), permission: sel.value });
+        if (out) out.textContent = res2 && res2.ok ? 'Saved.' : 'Could not save: ' + ((res2 && res2.error) || 'unknown error');
+      });
+    });
+  } catch (e) {
+    el.innerHTML = '<div class="ov-card"><div class="muted">Could not load GT3 permissions: ' + BTG.esc(e.message) + '</div></div>';
+  }
 }
 
 function renderContracts() {

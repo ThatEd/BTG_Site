@@ -325,6 +325,7 @@ function driverFromRow(d, byId, hasAccountSet, adminOnly) {
     o.f1mId = str(d.f1m_id);
     o.driverId = d.driver_id;
     o.driverPerk = str(d.driver_perk) || '';
+    o.gt3Permission = str(d.gt3_permission) || '';
   }
   return o;
 }
@@ -1217,6 +1218,83 @@ async function adminSetSiteFeatureFlag(p) {
   await logAdmin(ctx, 'adminSetSiteFeatureFlag | ' + key + '=' + p.enabled);
   return { ok: true, featureKey: key, enabled: p.enabled, flags: await siteFeatureFlags() };
 }
+function gt3ContractRole(c: any) {
+  var role = String(c.contract_role || '').toLowerCase();
+  if (['driving', 'reserve', 'junior', 'affiliate'].indexOf(role) !== -1) return role;
+  var seat = Number(c.seat) || 99;
+  if (seat <= 2) return 'driving';
+  if (seat <= 5) return 'reserve';
+  if (seat <= 16) return 'junior';
+  return 'affiliate';
+}
+
+/* Drivers a higher-ranked TP is responsible for, including F1 juniors loaned
+   into F2. GT itself is the lowest rank here, so GT-only drivers are excluded. */
+async function tpGt3Drivers(p) {
+  var ctx = await authCtx(p);
+  if (!ctx || (ctx.role !== 'tp' && ctx.role !== 'admin')) return { ok: false, error: 'unauthorized' };
+  var teams = await pg('GET', 'Teams', { select: 'team_id,team_key,team_name,series' });
+  var series = await pg('GET', 'series', { select: 'series_id,sort_order' });
+  var rank: Record<string, number> = {};
+  series.forEach(function (s) { rank[s.series_id] = Number(s.sort_order) || 999; });
+  var gtRank = rank.GT3 || 55;
+  var teamById: Record<string, any> = {};
+  teams.forEach(function (t) { teamById[String(t.team_id)] = t; });
+  var contracts = await pg('GET', 'Contracts', { select: 'driver_id,driver_name,team_id,loan_from_team_id,contract_role,seat' });
+  var drivers = await pg('GET', 'Drivers', { select: 'driver_id,full_name,gt3_permission' });
+  var byId: Record<string, any> = {};
+  drivers.forEach(function (d) { byId[String(d.driver_id)] = d; });
+  var allowed: any = ctx.role === 'admin' ? null : {};
+  if (allowed) (ctx.teamIds || []).forEach(function (id) { allowed[String(id)] = true; });
+  var rows: Record<string, any> = {};
+  contracts.forEach(function (c) {
+    if (c.driver_id == null) return;
+    var team = teamById[String(c.team_id)];
+    var parent = teamById[String(c.loan_from_team_id)];
+    var teamRank = team ? (rank[team.series] || 999) : 999;
+    var parentRank = parent ? (rank[parent.series] || 999) : 999;
+    if (teamRank >= gtRank && parentRank >= gtRank) return;
+    var owns = !allowed || allowed[String(c.team_id)] || allowed[String(c.loan_from_team_id)];
+    if (!owns) return;
+    var key = String(c.driver_id);
+    var controlling = parentRank < teamRank ? parent : team;
+    var controllingRank = Math.min(teamRank, parentRank);
+    var existing = rows[key];
+    if (existing && existing.rank <= controllingRank) return;
+    var d = byId[key] || {};
+    rows[key] = {
+      rank: controllingRank,
+      driverId: Number(c.driver_id),
+      name: c.driver_name || d.full_name || '',
+      role: gt3ContractRole(c),
+      team: team ? String(team.team_key || team.team_name || '') : '',
+      series: team ? String(team.series || '') : '',
+      parent: parent ? String(parent.team_key || parent.team_name || '') : '',
+      permission: String(d.gt3_permission || 'ask')
+    };
+  });
+  var out = Object.keys(rows).map(function (k) { return rows[k]; }).sort(function (a, b) {
+    return String(a.role).localeCompare(String(b.role)) || String(a.name).localeCompare(String(b.name));
+  });
+  return { ok: true, drivers: out };
+}
+
+async function setGt3Permission(p) {
+  var ctx = await authCtx(p);
+  if (!ctx || (ctx.role !== 'tp' && ctx.role !== 'admin')) return { ok: false, error: 'unauthorized' };
+  var permission = String(p.permission || '');
+  if (['no', 'ask', 'auto', 'full'].indexOf(permission) === -1) return { ok: false, error: 'bad_permission' };
+  var list: any = await tpGt3Drivers(p);
+  if (!list.ok) return list;
+  var driverId = Number(p.driverId);
+  if (!list.drivers.some(function (d) { return Number(d.driverId) === driverId; })) {
+    return { ok: false, error: 'driver_not_in_team' };
+  }
+  await pg('PATCH', 'Drivers', { driver_id: 'eq.' + driverId }, { gt3_permission: permission });
+  await logAdmin(ctx, 'setGt3Permission | driver=' + driverId + ' | ' + permission);
+  return { ok: true, permission: permission };
+}
+
 async function setDriverPerk(p) {
   var ctx = await authCtx(p);
   if (!ctx || ctx.role !== 'driver' || !ctx.driverId) return { ok:false, error:'forbidden' };
@@ -1247,6 +1325,8 @@ async function call(action, payload) {
       case 'siteFeatureFlags': return { ok: true, flags: await siteFeatureFlags() };
       case 'adminSetSiteFeatureFlag': return await adminSetSiteFeatureFlag(payload);
       case 'setDriverPerk': return await setDriverPerk(payload);
+      case 'tpGt3Drivers': return await tpGt3Drivers(payload);
+      case 'setGt3Permission': return await setGt3Permission(payload);
       case 'adminSetDriverPerk': return await adminSetDriverPerk(payload);
       case 'logout': return await logout(payload);
 

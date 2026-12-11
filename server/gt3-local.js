@@ -771,13 +771,50 @@ function teamMemberIds(team) {
   return (team.driverIds || []).concat(team.juniorIds || []);
 }
 
+function driverKey(driver) {
+  return driver && driver.driverId != null ? String(driver.driverId) : (driver ? String(driver.id) : '');
+}
+
+/* Legacy fallback for states that have not been enriched with main-DB data. */
 function driverNeedsPermission(driver) {
   if (!driver || driver.gt3Role === 'tp') return false;
-  // F2 (and other feeder series without TPs) do not need a TP permission.
   var series = String(driver.baseSeries || '').toUpperCase();
   if (series !== 'F1' && series !== 'XGT') return false;
   const team = String(driver.team || '').trim();
   return !!team && !/^(privateer|none|no team|free agent)$/i.test(team);
+}
+
+/*
+ * GT3 permission policy set by a TP in a higher-ranked series:
+ *   no   - cannot race GT3
+ *   ask  - must request approval for each round
+ *   auto - free to race when their own series has no clash
+ *   full - free to race even on a clash (their team may need a reserve)
+ * Returns null when the driver is not controlled by a higher series.
+ */
+function driverPolicy(db, driver) {
+  if (!driver || driver.gt3Role === 'tp') return null;
+  var key = driverKey(driver);
+  var policy = (db.gt3Permissions || {})[key];
+  if (policy === 'no' || policy === 'ask' || policy === 'auto' || policy === 'full') return policy;
+  if ((db.gt3Controlled || {})[key]) return 'ask';
+  return driverNeedsPermission(driver) ? 'ask' : null;
+}
+
+function mainSeriesConflict(db, driver, race) {
+  var key = driverKey(driver);
+  var seriesList = (db.gt3DriverSeries || {})[key] || [String(driver.baseSeries || '').toUpperCase()];
+  var start = String(race.startDate || '').slice(0, 10);
+  var end = String(race.endDate || race.startDate || '').slice(0, 10);
+  var map = db.mainRaces || {};
+  return seriesList.some(function (series) {
+    return (map[series] || []).some(function (r) { return r.date >= start && r.date <= end; });
+  });
+}
+
+function permissionTeamFor(db, driver) {
+  var key = driverKey(driver);
+  return (db.gt3PermissionTeams || {})[key] || driver.team || '';
 }
 
 function permissionFor(db, driverId, raceId) {
@@ -1574,7 +1611,10 @@ const actions = {
     if (!driver) fail('driver_not_found');
     const race = findRace(db, p.raceId);
     if (!race) fail('race_not_found');
-    if (!driverNeedsPermission(driver)) return { notRequired: true, driverId: driver.id, raceId: race.id };
+    const policy = driverPolicy(db, driver);
+    if (!policy || policy === 'full' || (policy === 'auto' && !mainSeriesConflict(db, driver, race))) {
+      return { notRequired: true, driverId: driver.id, raceId: race.id };
+    }
     const existing = (db.permissionRequests || []).find(function (r) {
       return r.driverId === driver.id && r.raceId === race.id && (r.status === 'pending' || r.status === 'approved');
     });
@@ -1586,7 +1626,8 @@ const actions = {
       id: nextId(db, 'permission', 'perm'),
       driverId: driver.id,
       driverName: driver.name,
-      baseTeam: driver.team,
+      baseTeam: permissionTeamFor(db, driver),
+      racingTeam: driver.team,
       raceId: race.id,
       raceName: race.name,
       raceDate: race.startDate,
@@ -1648,9 +1689,16 @@ const actions = {
     const type = p.type === 'race' ? 'race' : 'season';
     const race = type === 'race' ? findRace(db, p.raceId) : null;
     if (type === 'race' && !race) fail('race_not_found');
-    const paySeat = p.paySeat === true;
-    const seatFee = paySeat ? Math.round(num(p.seatFee)) : 0;
-    if (paySeat && seatFee <= 0) fail('bad_seat_fee', 'Enter a seat payment greater than zero.');
+    const key = driverKey(driver);
+    const cost = (db.gt3DriverCosts || {})[key] || null;
+    const gtRounds = (db.races || []).length || 1;
+    const fallbackPerRace = num((db.meta && db.meta.gtContractMinimumPerRace) || 25000);
+    const perRace = cost && num(cost.perRace) > 0 ? num(cost.perRace) : fallbackPerRace;
+    const minimum = Math.max(0, Math.round(perRace * (type === 'race' ? 1 : gtRounds)));
+    let seatFee = Math.round(num(p.seatFee));
+    if (seatFee < minimum) seatFee = minimum;
+    const paySeat = true;
+    if (seatFee <= 0) fail('bad_seat_fee', 'A GT contract needs a seat payment.');
     const duplicate = (db.gt3Contracts || []).some(function (c) {
       if (c.teamId !== team.id || c.driverId !== driver.id || c.status !== 'active') return false;
       if (c.type === 'season') return type === 'season';
@@ -1675,6 +1723,8 @@ const actions = {
       season: db.meta.season,
       paySeat: paySeat,
       seatFee: seatFee,
+      minimumSeatFee: minimum,
+      costBasis: cost ? { salaryAnnual: num(cost.salaryAnnual), seriesRaces: num(cost.seriesRaces), series: cost.series || '' } : null,
       status: 'active',
       createdAt: universeNow(db)
     };
@@ -1722,9 +1772,16 @@ const actions = {
     if (db.entries.some((e) => e.raceId === race.id && e.driverId === driver.id && e.status !== 'withdrawn'))
       fail('driver_already_entered', driver.name + ' is already entered in this race.');
 
+    const policy = driverPolicy(db, driver);
+    if (policy === 'no') {
+      fail('gt3_not_allowed', driver.name + ' is not allowed to race GT3 by their team principal.');
+    }
+    if (policy === 'auto' && mainSeriesConflict(db, driver, race)) {
+      fail('gt3_calendar_conflict', driver.name + ' has a clash with their own series that weekend. They need permission for this GT round.');
+    }
     const permission = permissionFor(db, driver.id, race.id);
-    if (driverNeedsPermission(driver) && !permission) {
-      fail('tp_permission_required', driver.name + ' is contracted to ' + driver.team + '. Their team principal must approve this GT entry first.');
+    if (policy === 'ask' && !permission) {
+      fail('tp_permission_required', driver.name + ' is contracted to ' + permissionTeamFor(db, driver) + '. Their team principal must approve this GT entry first.');
     }
     const f2 = f2TravelCheck(db, driver, race);
     if (!f2.ok) fail('f2_travel_conflict', f2.reasons.join(' '));
@@ -1899,6 +1956,12 @@ function publicDb(db) {
     meta: db.meta,
     cars: db.cars,
     carListings: db.carListings || [],
+    gt3DriverCosts: db.gt3DriverCosts || {},
+    gt3Permissions: db.gt3Permissions || {},
+    gt3Controlled: db.gt3Controlled || {},
+    gt3PermissionTeams: db.gt3PermissionTeams || {},
+    gt3DriverSeries: db.gt3DriverSeries || {},
+    mainRaces: db.mainRaces || {},
     carListingsDate: db.carListingsDate || null,
     races: db.races,
     f2Races: db.f2Races || [],
