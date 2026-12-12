@@ -1380,7 +1380,7 @@ window.BTG = window.BTG || {};
     (report.sectorClassification && report.sectorClassification.rows || []).forEach(function(s){sectorByDriver[s.driver]=s;});
     var headers=['Pos','Driver','Team','Make','Best Lap','Gap','Gap Ahead','Laps','Avg #','Avg Lap','Avg Gap','Median','Best 5','Std. Dev.','Top km/h','Best S1','Avg S1','Best S2','Avg S2','Best S3','Avg S3','Awards'];
     html += '<section class="mb-5 overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]">';
-    html += '<div class="rw-result-grid grid min-w-[2500px]" style="grid-template-columns:42px minmax(150px,1.2fr) minmax(170px,1.3fr) minmax(105px,.8fr) repeat(3,minmax(80px,.7fr)) 54px 58px repeat(4,minmax(84px,.75fr)) 82px repeat(6,minmax(78px,.7fr)) minmax(190px,1.5fr);font-size:10px;">';
+    html += '<div class="rw-result-grid grid min-w-[2500px]" style="grid-template-columns:42px minmax(150px,1.2fr) minmax(170px,1.3fr) minmax(105px,.8fr) repeat(3,minmax(80px,.7fr)) 54px 58px repeat(5,minmax(84px,.75fr)) 82px repeat(6,minmax(78px,.7fr)) minmax(190px,1.5fr);font-size:10px;">';
     headers.forEach(function(h){html+=testingTableHeader(h);});
     rows.forEach(function(r,i){
       var bg=i%2?'bg-black/25':'bg-white/[0.018]';
