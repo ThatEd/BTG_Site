@@ -225,6 +225,7 @@ window.BTG = window.BTG || {};
     qualiQ1: [], qualiQ2: [], qualiQ3: [],
     sprintQualiQ1: [], sprintQualiQ2: [], sprintQualiQ3: [],
     practiceP1: [], practiceP2: [], practiceP3: [],
+    testingData: null,
     carMap: {},           // driverName → {car, className, team}
     prestigeMap: null,    // driver name → career prestige score (built from DB cache)
     formMap: null,        // driver name → avg finish over current+previous season
@@ -405,6 +406,25 @@ window.BTG = window.BTG || {};
         if (revision !== raceListRevision) return;
         state.races = cachedRaces;
       } catch (e) {}
+    }
+    // XGT 2024 has a standalone Kyalami pre-season test in addition to the
+    // championship round. Keep it as its own event so testing carries no points.
+    if (seriesId === 'XGT' && Number(year) === 2024) {
+      var kyalamiRaceIndex = state.races.findIndex(function (r) {
+        return /kyalami/i.test(String(r.name || '') + ' ' + String(r.slug || ''));
+      });
+      if (kyalamiRaceIndex >= 0 && !state.races.some(function (r) { return r.preSeasonTesting; })) {
+        var kyalami = state.races[kyalamiRaceIndex];
+        state.races.splice(kyalamiRaceIndex, 0, {
+          id: 'xgt-2024-preseason-kyalami',
+          slug: 'preseason_kyalami',
+          name: 'Kyalami Pre-Season Testing',
+          flag: kyalami.flag || 'za',
+          tag: 'TEST',
+          day: kyalami.day,
+          preSeasonTesting: true
+        });
+      }
     }
     if (revision === raceListRevision) finalizeRaceLoad();
   }
@@ -744,6 +764,25 @@ window.BTG = window.BTG || {};
     var slug = state.selectedRace.slug;
     state.loading = true;
     render();
+
+    if (state.selectedRace.preSeasonTesting) {
+      state.racePoint = null;
+      state.testingData = null;
+      fetch('Data/XGT/2024/preseason_kyalami.json')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (revision !== raceDataRevision) return;
+          state.testingData = data;
+          state.loading = false;
+          render();
+        })
+        .catch(function () {
+          if (revision !== raceDataRevision) return;
+          state.loading = false;
+          render();
+        });
+      return;
+    }
 
     // DB-cache race (F2 and friends): read results/sprints straight from the
     // Supabase public cache instead of the Data/ folder.
@@ -1257,6 +1296,10 @@ window.BTG = window.BTG || {};
   }
 
   function renderTabs() {
+    if (state.selectedRace && state.selectedRace.preSeasonTesting) {
+      state.activeTab = 'testing';
+      return '<button type="button" class="rw-tab rw-tab--active" aria-pressed="true">🧪 Pre-Season Testing</button>';
+    }
     var tabs = [];
     var hasPractice = state.practiceP1.length || state.practiceP2.length || state.practiceP3.length;
     var hasSprintQuali = state.sprintQualiQ1.length || state.sprintQualiQ2.length || state.sprintQualiQ3.length;
@@ -1282,6 +1325,7 @@ window.BTG = window.BTG || {};
   }
 
   function renderActiveTab() {
+    if (state.selectedRace && state.selectedRace.preSeasonTesting) return renderTestingClassification();
     switch (state.activeTab) {
       case 'practice': return renderPracticeGrid();
       case 'quali': return renderQualiGrid(state.qualiQ1, state.qualiQ2, state.qualiQ3, poleTimeFrom(state.qualiQ3));
@@ -1293,6 +1337,55 @@ window.BTG = window.BTG || {};
       case 'race':
       default: return renderRaceWeekendDetail(state.raceResult, false);
     }
+  }
+
+  function renderTestingClassification() {
+    var data = state.testingData;
+    if (!data || !Array.isArray(data.results)) {
+      return '<div class="text-center text-sm text-muted-text py-8">Pre-season testing classification is not available.</div>';
+    }
+    var rows = data.results;
+    var html = '<section class="rounded-md border border-white/[0.07] bg-[#161618] p-4 mb-4">';
+    html += '<div class="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-light">XGT · ' + esc(data.session || 'Pre-Season Testing') + '</div>';
+    html += '<h3 class="mt-1 text-xl font-black text-white">Kyalami Classification</h3>';
+    html += '<p class="mt-2 text-sm text-secondary-text">' + esc(data.date || '3 February 2024') + ' · Non-championship session — no points awarded.</p>';
+    html += '<div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">';
+    html += statTile(data.fastestLap || '—', 'Session Best', data.fastestDriver || '', 'text-purple-400');
+    html += statTile(data.theoreticalBest || '—', 'Theoretical Best', 'Combined sectors', 'text-sky-300');
+    html += statTile(data.ambient || '—', 'Ambient', 'Track conditions', 'text-amber-300');
+    html += statTile(data.track || '—', 'Circuit', data.trackTemperature || '', 'text-emerald-300');
+    html += '</div></section>';
+
+    var headers = ['Pos', 'Driver', 'Team', 'Vehicle', 'S1', 'S2', 'S3', 'Best Lap', 'Gap'];
+    html += '<section class="overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]">';
+    html += '<div class="rw-result-grid grid min-w-[900px]" style="grid-template-columns:42px minmax(150px,1.4fr) minmax(145px,1.2fr) minmax(130px,1fr) repeat(3,minmax(78px,.7fr)) minmax(90px,.8fr) minmax(70px,.6fr);font-size:11px;">';
+    headers.forEach(function (h) {
+      html += '<div class="px-2 py-2 border-b border-white/10 bg-base-header font-black uppercase tracking-[0.04em] text-muted-text">' + h + '</div>';
+    });
+    rows.forEach(function (r, i) {
+      var bg = i % 2 ? 'bg-black/25' : 'bg-white/[0.018]';
+      var vals = [String(i + 1), r.driver, r.team || '—', r.vehicle || '—', r.s1 || '—', r.s2 || '—', r.s3 || '—', r.bestLap, r.gap || '—'];
+      vals.forEach(function (v, j) {
+        var cls = 'min-w-0 overflow-hidden truncate px-2 py-2 border-b border-white/[0.04] ' + bg;
+        if (j === 0) cls += ' font-mono text-muted-text';
+        else if (j === 1) cls += ' font-black text-white';
+        else if (j >= 4) cls += ' font-mono text-secondary-text';
+        else cls += ' text-secondary-text';
+        if (j === 7 && i === 0) cls += ' text-purple-300 font-black';
+        html += '<div class="' + cls + '" title="' + escAttr(v) + '">' + esc(v) + '</div>';
+      });
+    });
+    html += '</div></section>';
+
+    html += '<section class="mt-4 rounded border border-white/[0.07] bg-white/[0.02] p-4">';
+    html += '<div class="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-light">Sector benchmarks</div>';
+    html += '<div class="mt-3 grid gap-2 sm:grid-cols-4">';
+    (data.sectors || []).forEach(function (s) {
+      html += '<div class="rounded border border-white/[0.06] bg-black/20 p-3"><div class="text-[9px] uppercase tracking-wider text-muted-text">' + esc(s.label) + '</div><div class="mt-1 font-mono font-black text-white">' + esc(s.time) + '</div><div class="text-xs text-secondary-text">' + esc(s.driver) + ' · ' + esc(s.team) + '</div></div>';
+    });
+    html += '</div></section>';
+    html += '<p class="mt-3 text-xs text-muted-text">Additional testing data will be added after the next data-capture session.</p>';
+    return html;
   }
 
   /* ── Head-to-Head: compare drivers on the same car ─────────────────────── */
