@@ -907,6 +907,7 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
         ? BTG.DBCache.preSeasonTestingResults().slice(0, 3) : [];
       if (testRows.length) {
         var testStage = testRows.map(function (r, i) { return { position: i + 1, name: r.driver }; });
+        var testWinnerBand = BTG.teamBandFor ? BTG.teamBandFor(testRows[0].team) : null;
         var testCircuit = BTG.circuitBySlug ? BTG.circuitBySlug('Kyalami') : null;
         var testFlag = testCircuit && testCircuit.flag ? 'Flags/' + testCircuit.flag + '.svg' : '';
         html += '<div class="hx-card hx-last hx-testing-card"><span class="hx-card__body">'
@@ -918,7 +919,7 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
             return '<span class="hx-podium__row"><b class="hx-podium__pos">P' + (i + 1) + '</b>'
               + '<span class="hx-podium__name">' + esc(r.driver) + '<small>' + esc((r.team || '') + (make ? ' · ' + make : '')) + '</small></span>'
               + '<span class="hx-podium__time">' + esc(r.bestLap || '—') + '<small>' + esc(r.gap || '—') + '</small></span></span>';
-          }).join('') + '</span></span>' + driverStage(testStage, false, null, year) + '</div>';
+          }).join('') + '</span></span>' + driverStage(testStage, false, testWinnerBand && testWinnerBand.style, year) + '</div>';
       } else {
         html += '<div class="hx-card hx-last hx-card--empty"><span class="hx-card__body"><span class="hx-kicker">' + esc(seriesId) + ' ' + esc(year) + '</span><span class="hx-place">Season not started</span><span class="hx-gp">No races have been run yet.</span></span></div>';
       }
