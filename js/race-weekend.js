@@ -411,7 +411,7 @@ window.BTG = window.BTG || {};
     // championship round. Keep it as its own event so testing carries no points.
     if (seriesId === 'XGT' && Number(year) === 2024) {
       var kyalamiRaceIndex = state.races.findIndex(function (r) {
-        return /kyalami/i.test(String(r.name || '') + ' ' + String(r.slug || ''));
+        return /kyalami/i.test(String(r.circuit || '') + ' ' + String(r.name || '') + ' ' + String(r.slug || ''));
       });
       if (kyalamiRaceIndex >= 0 && !state.races.some(function (r) { return r.preSeasonTesting; })) {
         var kyalami = state.races[kyalamiRaceIndex];
@@ -655,6 +655,7 @@ window.BTG = window.BTG || {};
           id: String(r.race_id),
           slug: String(r.race_id),
           name: name,
+          circuit: circuit,
           flag: c ? c.flag : '',
           tag: (c && c.img) ? c.img.slice(0, 3).toUpperCase() : circuit.slice(0, 3).toUpperCase(),
           day: i,
@@ -1395,10 +1396,9 @@ window.BTG = window.BTG || {};
   }
 
   function testingTeamLogo(teamName) {
-    var logo = BTG.teamLogoImg(teamName, 'XGT', 24);
+    var logo = BTG.teamLogoImg(teamName, 'XGT', 32);
     logo = logo.replace(/style="[^"]*"/, 'style="width:100%;height:100%;object-fit:contain;padding:2px;"');
-    var color = BTG.DBCache && BTG.DBCache.teamColorHex ? BTG.DBCache.teamColorHex(teamName) : '';
-    return '<span class="rw-test-logo-square mr-1" style="background-color:' + escAttr(color || '#303038') + ';">' + logo + '</span>';
+    return '<span class="rw-test-logo-square mr-1" style="background-color:' + escAttr(testingLogoBackground(teamName)) + ';">' + logo + '</span>';
   }
 
   function testingManufacturerLogo(vehicle, teamName) {
@@ -1408,11 +1408,29 @@ window.BTG = window.BTG || {};
       BMW: 'Schubert Motorsport'
     };
     return String(vehicle || '').split(/\s*\+\s*/).filter(Boolean).map(function (make) {
-      var logo = BTG.carLogoImg(make, 'XGT', 24);
+      var logo = BTG.carLogoImg(make, 'XGT', 32);
       logo = logo.replace(/style="[^"]*"/, 'style="width:100%;height:100%;object-fit:contain;padding:2px;"');
-      var color = BTG.DBCache && BTG.DBCache.teamColorHex ? BTG.DBCache.teamColorHex(teamName || teamForMake[make] || '') : '';
-      return '<span class="rw-test-logo-square mr-1" style="background-color:' + escAttr(color || '#303038') + ';">' + logo + '</span>';
+      return '<span class="rw-test-logo-square mr-1" style="background-color:' + escAttr(testingLogoBackground(teamName || teamForMake[make] || '')) + ';">' + logo + '</span>';
     }).join('');
+  }
+
+  function testingLogoBackground(teamName) {
+    var contrastColors = {
+      'ARC Bratislava': '#0e0ecc',
+      'TF Sport': '#616161',
+      'Baxi DC Racing': '#65d8ec',
+      'Inter Europol Competition': '#fcd116',
+      'Schubert Motorsport': '#c90000',
+      'B-Max': '#dedede',
+      'Haas Racing': '#570000',
+      'Andretti Global': '#ffffff',
+      'Scuderia Cetilar Shell': '#ffd500',
+      'High Class Racing': '#ffffff'
+    };
+    if (contrastColors[teamName]) return contrastColors[teamName];
+    return BTG.DBCache && BTG.DBCache.teamColorHex
+      ? (BTG.DBCache.teamColorHex(teamName, true) || BTG.DBCache.teamColorHex(teamName) || '#303038')
+      : '#303038';
   }
 
   /* ── Head-to-Head: compare drivers on the same car ─────────────────────── */
