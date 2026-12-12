@@ -189,7 +189,7 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
   <div class="st-grid" id="st-overview">
     <div class="st-col">
       <div class="st-col__head">
-        <span class="st-col__title">Drivers' Championship</span>
+          <span class="st-col__title" id="st-driver-title">Drivers' Championship</span>
         <span class="st-col__title" id="st-series-name" style="color:var(--text-muted);font-weight:600;"></span>
       </div>
       <div class="standings-range" id="st-range">
@@ -253,10 +253,10 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
 <script src="js/common.js?v=20261210-lineupstudio-2"></script>
 <script src="js/driver-numbers.js?v=20261208-xgt-numbers-1"></script>
 <script src="js/border-glow.js"></script>
-<script src="teams/f1.js?v=20261117-lineups-photos"></script>
+<script src="teams/f1.js?v=20261212-manufacturer-brand-priority"></script>
 <script src="js/circuits.js"></script>
 <script src="js/roster.js"></script>
-<script src="js/db-cache.js?v=20261210-module-teams-1"></script>
+<script src="js/db-cache.js?v=20261212-provisional-standings-order"></script>
 <script src="js/data-loader.js?v=20261117-profile-team-16"></script>
 <script>
 (function() {
@@ -385,10 +385,13 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
   function loadDrivers() {
     var listEl = document.getElementById('st-drivers');
     var previous = BTG.DBCache.getPreviousRacePositions(activeSeries, activeSeason);
+    var orderInfo = BTG.DBCache.getStandingsOrderInfo(activeSeries, activeSeason);
+    var titleEl = document.getElementById('st-driver-title');
+    if (titleEl) titleEl.textContent = orderInfo.type === 'points' ? "Drivers' Championship" : 'Provisional Drivers · ' + orderInfo.label;
     var list = BTG.Data.buildDriverList(activeSeries, activeSeason, { includeAll: true })
       .slice().sort(function (a, b) {
-        var pa = (a.standings && a.standings.pos !== '—') ? Number(a.standings.pos) : 999;
-        var pb = (b.standings && b.standings.pos !== '—') ? Number(b.standings.pos) : 999;
+        var pa = (a.standings && a.standings.pos !== '—') ? Number(a.standings.pos) : (Number(a.championshipPosition) || 999);
+        var pb = (b.standings && b.standings.pos !== '—') ? Number(b.standings.pos) : (Number(b.championshipPosition) || 999);
         if (pa !== pb) return pa - pb;
         var ta = a.teamOrder != null ? a.teamOrder : 99, tb = b.teamOrder != null ? b.teamOrder : 99;
         if (ta !== tb) return ta - tb;
@@ -398,7 +401,7 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
     drivers = list;
     var shown = standingsRange === 'all' ? list : list.slice(0, standingsRange);
     listEl.innerHTML = shown.map(function (d, i) {
-      var pos = (d.standings && d.standings.pos !== '—') ? Number(d.standings.pos) : i + 1;
+      var pos = (d.standings && d.standings.pos !== '—') ? Number(d.standings.pos) : (Number(d.championshipPosition) || i + 1);
       var posMod = pos === 1 ? 'gold' : pos === 2 ? 'silver' : pos === 3 ? 'bronze' : 'normal';
       var rgb = teamRgb(d.team);
       var ss = d.seasonStats || {};
@@ -536,8 +539,8 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
     // 2. Seed drivers from the standings so totals stay correct.
     var rows = BTG.Data.buildDriverList(activeSeries, activeSeason, { includeAll: true })
       .slice().sort(function (a, b) {
-        var pa = (a.standings && a.standings.pos !== '—') ? Number(a.standings.pos) : 999;
-        var pb = (b.standings && b.standings.pos !== '—') ? Number(b.standings.pos) : 999;
+        var pa = (a.standings && a.standings.pos !== '—') ? Number(a.standings.pos) : (Number(a.championshipPosition) || 999);
+        var pb = (b.standings && b.standings.pos !== '—') ? Number(b.standings.pos) : (Number(b.championshipPosition) || 999);
         if (pa !== pb) return pa - pb;
         var ta = a.teamOrder != null ? a.teamOrder : 99, tb = b.teamOrder != null ? b.teamOrder : 99;
         if (ta !== tb) return ta - tb;
@@ -557,7 +560,7 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
         carNum: d.carNumber != null ? d.carNumber : '',
         cells: {}, // colIdx -> { racePos, racePts, raceDnf, sprintPos, sprintPts, sprintDnf, qualiPos }
         total: (d.standings && d.standings.pts != null) ? Number(d.standings.pts) : 0,
-        pos: (d.standings && d.standings.pos !== '—') ? Number(d.standings.pos) : 999
+        pos: (d.standings && d.standings.pos !== '—') ? Number(d.standings.pos) : (Number(d.championshipPosition) || 999)
       };
     });
 

@@ -73,6 +73,7 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
 }
 .home-col__head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border-subtle); }
 .home-col__title { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.home-col__order { margin-left: auto; margin-right: 12px; color: var(--text-muted); font-size: 9px; font-weight: 600; letter-spacing: .04em; text-align: right; }
 .home-col__link { font-size: 10px; color: var(--text-muted); text-decoration: none; }
 .home-col__link:hover { color: var(--text-primary); }
 .home-col__list { display: flex; flex-direction: column; }
@@ -408,14 +409,14 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
   <div class="hx-head"><h2 class="hx-title" id="home-rounds-title">Upcoming rounds</h2><a class="hx-link" href="calendar.html">Full calendar</a></div>
   <div class="hx-rounds" id="home-rounds"></div>
 
-  <div class="hx-head"><h2 class="hx-title">Championship top three</h2><a class="hx-link" href="standings.html">Full standings</a></div>
+  <div class="hx-head"><h2 class="hx-title" id="home-championship-title">Championship top three</h2><a class="hx-link" href="standings.html">Full standings</a></div>
   <div class="hx-championship" id="home-championship"><div class="hx-empty">Loading…</div></div>
 
   <!-- Standings snapshot -->
   <div class="hx-head"><h2 class="hx-title">Standings</h2><a class="hx-link" href="standings.html">Full standings</a></div>
   <div class="home-grid hx-snap">
     <div class="home-col">
-      <div class="home-col__head"><span class="home-col__title">Drivers</span><a class="home-col__link" href="standings.html">View all</a></div>
+      <div class="home-col__head"><span class="home-col__title">Drivers</span><span class="home-col__order" id="home-standings-order"></span><a class="home-col__link" href="standings.html">View all</a></div>
       <div class="home-col__list" id="home-drivers"><div class="hx-empty">Loading…</div></div>
     </div>
     <div class="home-col">
@@ -511,10 +512,10 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
 <script src="js/common.js?v=20261210-lineupstudio-2"></script>
 <script src="js/driver-numbers.js?v=20261208-xgt-numbers-1"></script>
 <script src="js/border-glow.js"></script>
-<script src="teams/f1.js?v=20261117-lineups-photos"></script>
+<script src="teams/f1.js?v=20261212-manufacturer-brand-priority"></script>
 <script src="js/circuits.js"></script>
 <script src="js/roster.js"></script>
-<script src="js/db-cache.js?v=20261210-module-teams-1"></script>
+<script src="js/db-cache.js?v=20261212-provisional-standings-order"></script>
 <script src="js/data-loader.js?v=20261117-profile-team-16"></script>
 <script>
 (function() {
@@ -623,16 +624,21 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
         var year = activeSeason == null ? (Number(clock && clock.year) || years[0]) : activeSeason;
         var available = year != null && years.map(Number).indexOf(Number(year)) >= 0;
         var list = available ? BTG.Data.buildDriverList(id, year, {includeAll:true}).slice() : [];
-        list.sort(function(a,b) { return (Number(a.standings && a.standings.pos) || 999) - (Number(b.standings && b.standings.pos) || 999); });
+        list.sort(function(a,b) { return driverChampionshipPosition(a) - driverChampionshipPosition(b); });
+        var orderInfo = available && BTG.DBCache.getStandingsOrderInfo
+          ? BTG.DBCache.getStandingsOrderInfo(id, year) : {type:'points',label:'Championship points'};
         var info = available ? roundInfo(id, year) : {list:[],last:null,next:null};
         var accent = String(BTG.seriesAccent(id)).replace(/[^0-9, ]/g, '');
         if (!/^\d+\s*,\s*\d+\s*,\s*\d+$/.test(accent)) accent = '185,29,46';
-        var leaders = list.filter(function(d) { var position = Number(d.standings && d.standings.pos); return position >= 1 && position <= 3; }).map(function(d) { return {position:Number(d.standings.pos),name:d.fullName || d.name}; });
+        var leaders = list.filter(function(d) { var position = driverChampionshipPosition(d); return position >= 1 && position <= 3; }).map(function(d) { return {position:driverChampionshipPosition(d),name:d.fullName || d.name}; });
         if (leaders.length) {
           leaderColors.push('rgb(' + accent + ')');
-          leaderCards.push('<div class="all-leader" role="img" aria-label="' + esc(id + ' championship top three: ' + leaders.map(function(d) { return 'P' + d.position + ' ' + d.name; }).join(', ')) + '">' + driverStage(leaders, false, null, year) + '</div>');
+          var leaderLabel = orderInfo.type === 'points' ? 'championship top three' : 'provisional top three by ' + orderInfo.label.toLowerCase();
+          leaderCards.push('<div class="all-leader" role="img" aria-label="' + esc(id + ' ' + leaderLabel + ': ' + leaders.map(function(d) { return 'P' + d.position + ' ' + d.name; }).join(', ')) + '">' + driverStage(leaders, false, null, year) + '</div>');
         }
-        return '<article class="all-series-card" style="--series-rgb:' + accent + '"><div class="all-series-card__head"><div><div class="all-series-card__eyebrow">' + (year ? 'Season ' + esc(year) : 'Season unavailable') + '</div><h2>' + esc(id) + '</h2></div>' + BTG.seriesLogoImg(id, 30) + '</div>'
+        var seasonLabel = year ? 'Season ' + esc(year) : 'Season unavailable';
+        if (orderInfo.type !== 'points') seasonLabel += ' · Provisional: ' + esc(orderInfo.label);
+        return '<article class="all-series-card" style="--series-rgb:' + accent + '"><div class="all-series-card__head"><div><div class="all-series-card__eyebrow">' + seasonLabel + '</div><h2>' + esc(id) + '</h2></div>' + BTG.seriesLogoImg(id, 30) + '</div>'
           + '<div class="hx-hero all-series-card__hero">' + heroMarkup(info, list, id, year) + '</div>'
           + '<button type="button" class="all-series-card__open" data-open-series="' + esc(id) + '">View ' + esc(id) + '</button></article>';
       } catch (e) { return '<article class="all-series-card" style="--series-rgb:185,29,46"><div class="all-series-card__body"><h2>' + esc(id) + '</h2><p>Series details are unavailable.</p></div><button type="button" class="all-series-card__open" data-open-series="' + esc(id) + '">View ' + esc(id) + '</button></article>'; }
@@ -668,8 +674,8 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
   function getTopDrivers() {
     return BTG.Data.buildDriverList(activeSeries, activeSeason, { includeAll: true })
       .slice().sort(function (a, b) {
-        var pa = (a.standings && a.standings.pos !== '—') ? Number(a.standings.pos) : 999;
-        var pb = (b.standings && b.standings.pos !== '—') ? Number(b.standings.pos) : 999;
+        var pa = driverChampionshipPosition(a);
+        var pb = driverChampionshipPosition(b);
         if (pa !== pb) return pa - pb;
         var ta = a.teamOrder != null ? a.teamOrder : 99, tb = b.teamOrder != null ? b.teamOrder : 99;
         if (ta !== tb) return ta - tb;
@@ -677,11 +683,42 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
       });
   }
 
+  function driverChampionshipPosition(driver) {
+    var official = driver && driver.standings && driver.standings.pos !== '—' ? Number(driver.standings.pos) : 0;
+    return official > 0 ? official : (Number(driver && driver.championshipPosition) || 999);
+  }
+
+  function standingsOrderInfo() {
+    return BTG.DBCache && BTG.DBCache.getStandingsOrderInfo
+      ? BTG.DBCache.getStandingsOrderInfo(activeSeries, activeSeason)
+      : { type: 'points', label: 'Championship points' };
+  }
+
+  function renderStandingsOrderMarker() {
+    var marker = document.getElementById('home-standings-order');
+    if (!marker) return;
+    var info = standingsOrderInfo();
+    marker.textContent = info.type === 'points' ? 'Ordered by points' : 'Provisional order · ' + info.label;
+    var title = info.type === 'points' ? 'Official championship standings, ordered by points and position'
+      : 'Provisional driver order based on ' + info.label.toLowerCase();
+    marker.title = title;
+    marker.setAttribute('aria-label', title);
+    var championshipTitle = document.getElementById('home-championship-title');
+    if (championshipTitle) championshipTitle.textContent = info.type === 'points' ? 'Championship top three' : 'Provisional top three';
+  }
+
   function renderHeadline(topDrivers, topTeams) {
     document.getElementById('home-season').textContent = 'Season ' + activeSeason;
     var el = document.getElementById('home-headline');
     var lead = topDrivers[0], second = topDrivers[1];
     var teamLead = topTeams[0];
+    var order = standingsOrderInfo();
+    if (order.type !== 'points') {
+      el.textContent = lead
+        ? 'Provisional driver order led by ' + (lead.fullName || lead.name) + ' based on ' + order.label.toLowerCase() + '. Championship points begin after the first race.'
+        : 'No provisional driver order is available yet.';
+      return;
+    }
     if (lead && teamLead) {
       var gap = (lead.standings ? lead.standings.pts : 0) - (second && second.standings ? second.standings.pts : 0);
       if (gap > 0) el.textContent = lead.name + ' leads the ' + esc(activeSeries) + ' championship with a ' + gap + '-point gap as ' + teamLead.team + ' top the constructors\' battle.';
@@ -698,8 +735,10 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
     var lead = topDrivers[0];
     if (lead) {
       cards.push({
-        icon: '👑', iconCls: 'amber', title: 'Championship Leader',
-        value: lead.fullName || lead.name, sub: (lead.standings ? lead.standings.pts : 0) + ' pts',
+        icon: '👑', iconCls: 'amber',
+        title: standingsOrderInfo().type === 'points' ? 'Championship Leader' : 'Provisional Order',
+        value: lead.fullName || lead.name,
+        sub: standingsOrderInfo().type === 'points' ? (lead.standings ? lead.standings.pts : 0) + ' pts' : 'P' + driverChampionshipPosition(lead) + ' · ' + standingsOrderInfo().label,
         photo: lead, team: lead.team
       });
     }
@@ -744,7 +783,7 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
     drivers = topDrivers;
     if (!topDrivers.length) { el.innerHTML = '<div class="hx-empty">No data.</div>'; return; }
     el.innerHTML = topDrivers.slice(0, 5).map(function (d, i) {
-      var pos = (d.standings && d.standings.pos !== '—') ? Number(d.standings.pos) : i + 1;
+      var pos = driverChampionshipPosition(d);
       var full = d.fullName || d.name;
       var priorPos = previous.drivers[String(full || '').trim().toLowerCase()];
       var parts = full.split(' ');
@@ -832,8 +871,8 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
     }).join('') + '</span>';
   }
   function renderChampionshipPodium(topDrivers) {
-    var entries = topDrivers.filter(function (d) { var p = Number(d.standings && d.standings.pos); return p >= 1 && p <= 3; })
-      .map(function (d) { return { position: Number(d.standings.pos), name: d.fullName || d.name }; });
+    var entries = topDrivers.filter(function (d) { var p = driverChampionshipPosition(d); return p >= 1 && p <= 3; })
+      .map(function (d) { return { position: driverChampionshipPosition(d), name: d.fullName || d.name }; });
     document.getElementById('home-championship').innerHTML = entries.length ? driverStage(entries, true) : '<div class="hx-empty">Championship standings are not available yet.</div>';
   }
   function heroMarkup(info, topDrivers, seriesId, year) {
@@ -1380,6 +1419,7 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
     document.getElementById('home-series-content').hidden = all;
     if (all) { renderAllSeries(); return; }
     var topDrivers = getTopDrivers();
+    renderStandingsOrderMarker();
     var topTeams = BTG.DBCache.getTeamStandings(activeSeries, activeSeason);
     var rounds = roundInfo();
     renderHero(rounds, topDrivers);

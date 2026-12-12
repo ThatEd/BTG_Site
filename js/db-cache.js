@@ -22,6 +22,7 @@
   if (!window.BTG) window.BTG = {};
   var D = null;           // raw cache data
   var ready = null;       // init promise
+  var preSeasonTestResults = [];
 
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
   function str(v) { return v == null ? '' : String(v); }
@@ -674,6 +675,106 @@
       .slice().sort(function (a, b) { return num(a.round_number) - num(b.round_number); });
   }
 
+  function getStandingsOrderInfo(series, year) {
+    var races = getRaces(series, year);
+    var raceById = Object.create(null);
+    races.forEach(function (race) { raceById[String(race.race_id)] = race; });
+    var raceIds = Object.keys(raceById);
+    var raceResults = (D && D.race_results || []).filter(function (row) {
+      return raceIds.indexOf(String(row.race_id)) !== -1;
+    });
+    if (raceResults.length) {
+      var pointsByDriver = Object.create(null);
+      raceResults.forEach(function (row) {
+        var key = nameKey(row.driver_name);
+        if (key) pointsByDriver[key] = (pointsByDriver[key] || 0) + num(row.points) + num(row.bonus_points);
+      });
+      return { type: 'points', label: 'Championship points', points: pointsByDriver };
+    }
+
+    var qualiRows = (D && D.race_qualifying || []).filter(function (row) {
+      return raceIds.indexOf(String(row.race_id)) !== -1
+        && Number(row.position) > 0
+        && !/sprint/i.test(str(row.session));
+    });
+    if (qualiRows.length) {
+      var latestRound = Math.max.apply(null, qualiRows.map(function (row) {
+        return num(raceById[String(row.race_id)] && raceById[String(row.race_id)].round_number);
+      }));
+      var latestRows = qualiRows.filter(function (row) {
+        return num(raceById[String(row.race_id)] && raceById[String(row.race_id)].round_number) === latestRound;
+      });
+      function sessionRank(session) {
+        var s = String(session || '').toUpperCase();
+        if (/Q3|QUALIFYING\s*3/.test(s)) return 3;
+        if (/Q2|QUALIFYING\s*2/.test(s)) return 2;
+        if (/Q1|QUALIFYING\s*1/.test(s)) return 1;
+        return 2;
+      }
+      var ranks = Object.create(null);
+      latestRows.forEach(function (row) {
+        var key = nameKey(row.driver_name);
+        var pos = Number(row.position);
+        var stage = sessionRank(row.session);
+        if (key && pos > 0 && (!ranks[key] || stage > ranks[key].stage || (stage === ranks[key].stage && pos < ranks[key].position))) {
+          ranks[key] = { stage: stage, position: pos };
+        }
+      });
+      return { type: 'qualifying', label: 'Qualifying', ranks: ranks };
+    }
+
+    if (String(series) === 'XGT' && Number(year) === 2024 && preSeasonTestResults.length) {
+      var testRanks = Object.create(null);
+      preSeasonTestResults.forEach(function (row, index) {
+        var key = nameKey(row.driver);
+        if (key) testRanks[key] = index + 1;
+      });
+      return { type: 'testing', label: 'Pre-season testing', ranks: testRanks };
+    }
+    return { type: 'roster', label: 'Entry order', ranks: Object.create(null) };
+  }
+
+  function applyStandingsOrder(list, info) {
+    var ranks = info.ranks || Object.create(null);
+    list.sort(function (a, b) {
+      if (info.type === 'points') {
+        var ap = a.standings && a.standings.pos !== '—' ? num(a.standings.pos) : 999;
+        var bp = b.standings && b.standings.pos !== '—' ? num(b.standings.pos) : 999;
+        var aPts = a.standings ? num(a.standings.pts) : num(info.points && info.points[nameKey(a.fullName || a.name)]);
+        var bPts = b.standings ? num(b.standings.pts) : num(info.points && info.points[nameKey(b.fullName || b.name)]);
+        var pts = bPts - aPts;
+        if (pts) return pts;
+        if (ap !== bp) return ap - bp;
+      } else if (info.type === 'qualifying' || info.type === 'testing') {
+        var ar = ranks[nameKey(a.fullName || a.name)];
+        var br = ranks[nameKey(b.fullName || b.name)];
+        if (info.type === 'qualifying') {
+          var aStage = ar ? ar.stage : 0, bStage = br ? br.stage : 0;
+          if (aStage !== bStage) return bStage - aStage;
+          var aQualPos = ar ? ar.position : 999, bQualPos = br ? br.position : 999;
+          if (aQualPos !== bQualPos) return aQualPos - bQualPos;
+        } else {
+          ar = ar == null ? 999 : ar;
+          br = br == null ? 999 : br;
+          if (ar !== br) return ar - br;
+        }
+        var apos = a.standings && a.standings.pos !== '—' ? num(a.standings.pos) : 999;
+        var bpos = b.standings && b.standings.pos !== '—' ? num(b.standings.pos) : 999;
+        if (apos !== bpos) return apos - bpos;
+      }
+      var ta = a.teamOrder != null ? a.teamOrder : 99;
+      var tb = b.teamOrder != null ? b.teamOrder : 99;
+      if (ta !== tb) return ta - tb;
+      return (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+    });
+    list.forEach(function (driver, index) {
+      driver.championshipPosition = info.type === 'points' && driver.standings && driver.standings.pos !== '—'
+        ? num(driver.standings.pos) : index + 1;
+      driver.standingsOrderSource = info.label;
+    });
+    return list;
+  }
+
   function getCarPerformance(raceId) {
     return by(D && D.race_car_performance || [], 'race_id', raceId);
   }
@@ -833,7 +934,7 @@
       var preseason=preSeasonList(series, year);
       if(opts.driver && !preseason.some(function(d){return (d.fullName||d.name)===opts.driver;})
         && (D.drivers||[]).some(function(d){return (d.full_name||d.driver_name||d.name)===opts.driver;}))preseason.push(buildDriver(opts.driver));
-      return preseason;
+      return applyStandingsOrder(preseason, getStandingsOrderInfo(series, year));
     }
 
     var list = [];
@@ -1236,13 +1337,7 @@
         ||num(a.standings?a.standings.pos:999)-num(b.standings?b.standings.pos:999);
     }).forEach(function(d,i){if(d.standings)d.standings.pos=i+1;});
 
-    return list.sort(function (a, b) {
-      var ta = a.teamOrder != null ? a.teamOrder : 99, tb = b.teamOrder != null ? b.teamOrder : 99;
-      if (ta !== tb) return ta - tb;
-      var pa = a.standings ? num(a.standings.pos) : 99, pb = b.standings ? num(b.standings.pos) : 99;
-      if (pa !== pb) return pa - pb;
-      return (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-    });
+    return applyStandingsOrder(list, getStandingsOrderInfo(series, year));
   }
 
   window.BTG.DBCache = {
@@ -1259,9 +1354,16 @@
             D.number_sheets=live.number_sheets||[];
             if(BTG.registerNumberSheets)BTG.registerNumberSheets(D.number_sheets);
           }
-          try{var saved=JSON.parse(localStorage.getItem('btg-public-branding-v1')||'null');
+           try{var saved=JSON.parse(localStorage.getItem('btg-public-branding-v1')||'null');
             if(saved&&saved.savedAt>Date.parse(D.generatedAt||0)&&Array.isArray(saved.data.teams)&&Array.isArray(saved.data.settings))applyBranding(saved.data);
           }catch(e){}
+          try {
+            var testResponse = await fetch('Data/XGT/2024/preseason_kyalami.json', { cache: 'no-store' });
+            if (testResponse.ok) {
+              var testData = await testResponse.json();
+              preSeasonTestResults = Array.isArray(testData.results) ? testData.results : [];
+            }
+          } catch (e) { preSeasonTestResults = []; }
           if(BTG.registerNumberSheets)BTG.registerNumberSheets(D.number_sheets||[]);
           // Small public branding payload keeps admin changes current without
           // replacing the cached race dataset or blocking on a full rebuild.
@@ -1288,6 +1390,7 @@
     getRaces: getRaces,
     getCarPerformance: getCarPerformance,
     getTeamStandings: getTeamStandings,
+    getStandingsOrderInfo: getStandingsOrderInfo,
     getPreviousRacePositions: getPreviousRacePositions,
     finishCountback: finishCountback,
     profileTeam: profileTeam,
