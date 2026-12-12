@@ -197,6 +197,7 @@ BTG.teamLogoCandidates = function(teamName, series) {
   variants.forEach(function(v) {
     push('logos/brands/' + v + '.png');
     push('logos/brands/' + v + '.webp');
+    push('logos/brands/' + v + '.svg');
   });
 
   // 4. Colored mini logos: logos/mini/{name} (and logos/mini/f2/{name})

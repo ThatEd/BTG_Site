@@ -603,6 +603,8 @@ select option { background: #3a3a3a; color: #ffffff; }
 .article-body table td .logo-bg-bmax { background: #dedede; }
 .article-body table td .logo-bg-haas { background: #570000; }
 .article-body table td .logo-bg-andretti { background: #ffffff; }
+.article-body table td .logo-bg-cadillac { background: #016ffd; }
+.article-body table td .logo-bg-cadillac img { filter: brightness(0) invert(1); }
 .article-body table td .logo-bg-cetilar { background: #ffd500; }
 .article-body table td .logo-bg-highclass { background: #530101; }
 .article-body tr:last-child td { border-bottom: none; }

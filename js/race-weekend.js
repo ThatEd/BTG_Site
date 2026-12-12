@@ -1404,8 +1404,12 @@ window.BTG = window.BTG || {};
     };
     return String(vehicle || '').split(/\s*\+\s*/).filter(Boolean).map(function (make) {
       var logo = BTG.carLogoImg(make, 'XGT', 32);
+      if (String(make).toLowerCase() === 'cadillac') logo = logo.replace('<img ', '<img class="rw-cadillac-logo" ');
       logo = logo.replace(/style="[^"]*"/, 'style="width:100%;height:100%;object-fit:contain;padding:2px;"');
-      return '<span class="rw-test-logo-square mr-1" style="background-color:' + escAttr(testingLogoBackground(teamName || teamForMake[make] || '')) + ';">' + logo + '</span>';
+      var background = String(make).toLowerCase() === 'cadillac'
+        ? '#016ffd'
+        : testingLogoBackground(teamName || teamForMake[make] || '');
+      return '<span class="rw-test-logo-square mr-1" style="background-color:' + escAttr(background) + ';">' + logo + '</span>';
     }).join('');
   }
 
