@@ -221,6 +221,14 @@ async function main() {
     if(Array.isArray(data[key]))data[key]=data[key].filter(row=>visibleSeries(row.series_id||row.series));
   });
 
+  // Salaries and contract money are private. This cache is served publicly.
+  const PRIVATE_FIELDS = { contract_history: ['salary', 'signing_bonus', 'buyout_multiplier', 'loan_percent'], team_staff: ['salary'] };
+  Object.keys(PRIVATE_FIELDS).forEach(function (key) {
+    (data[key] || []).forEach(function (row) {
+      PRIVATE_FIELDS[key].forEach(function (field) { delete row[field]; });
+    });
+  });
+
   // Atomic write: temp file then rename so readers never see a partial cache.
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
   const tmpFile = OUT_FILE + '.tmp';

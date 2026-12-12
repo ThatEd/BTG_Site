@@ -879,12 +879,12 @@ async function sessionPayload(user, token) {
       bank: bank, salary: salaryFor(annual, state.month),
       month: state.month, year: state.year,
       allDrivers: (await pg('GET', 'Drivers', { select: 'full_name' })).map(function (d) { return str(d.full_name); }),
-      teamPrincipals: (await pg('GET', 'Team Principals', { select: '*' })).map(function (t) { return tpFromRow(t, byId, {}); }),
+      teamPrincipals: (await pg('GET', 'Team Principals', { select: '*' })).map(function (t) { var o = tpFromRow(t, byId, {}); o.salary = null; return o; }),
       blocked: await ownBlocked(identity),
       autoDeny: rules.filter(function (r) { return r.name === identity; })[0] || null,
       chatRooms: chatRooms,
       importantSenders: importantSenders,
-      contracts: contracts, offers: offers, mail: mail,
+      contracts: contracts.filter(function (c) { return c.driver === identity; }), offers: offers, mail: mail,
       terminations: await listContractTerminations({ role: 'driver', driverName: identity })
     };
   }
@@ -964,7 +964,7 @@ async function sessionPayload(user, token) {
         }
       },
       month: state.month, year: state.year,
-      teamPrincipals: (await pg('GET', 'Team Principals', { select: '*' })).map(function (t) { return tpFromRow(t, byId, {}); }),
+      teamPrincipals: (await pg('GET', 'Team Principals', { select: '*' })).map(function (t) { var o = tpFromRow(t, byId, {}); o.salary = null; return o; }),
       blocked: await ownBlocked(identity),
       autoDeny: rules.filter(function (r) { return r.name === identity; })[0] || null,
       allDrivers: allDrivers,
@@ -6866,6 +6866,14 @@ async function publicData() {
       out[t.key] = await pg('GET', t.table, { select: t.cols, limit: 100000 });
     } catch (e) { out[t.key] = []; }
   }
+  // Salaries and contract money are private. The static cache is public.
+  var PRIVATE_FIELDS = { contract_history: ['salary', 'signing_bonus', 'buyout_multiplier', 'loan_percent'], team_staff: ['salary'] };
+  Object.keys(PRIVATE_FIELDS).forEach(function (key) {
+    (out[key] || []).forEach(function (row) {
+      PRIVATE_FIELDS[key].forEach(function (field) { delete row[field]; });
+    });
+  });
+
   // Car/seat map — who drives which car (Contracts.seat: 1-2 are the race cars,
   // 3+ reserve/junior/affiliate). The static site orders every team's drivers
   // by car from this (car 1 first) instead of contract-creation/alphabetical

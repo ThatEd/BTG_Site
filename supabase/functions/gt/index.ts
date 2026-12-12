@@ -284,6 +284,56 @@ async function loadGt3Extras(db: any) {
   }
 }
 
+function redactState(state: any, identityId: string, role: string) {
+  if (!state || role === 'admin') return state;
+  const ownedTeams: Record<string, boolean> = {};
+  (state.teams || []).forEach((t: any) => { if (String(t.ownerId) === String(identityId)) ownedTeams[String(t.id)] = true; });
+  const allowed: Record<string, boolean> = { [String(identityId)]: true };
+  (state.teams || []).forEach((t: any) => {
+    if (!ownedTeams[String(t.id)]) return;
+    (t.driverIds || []).concat(t.juniorIds || []).forEach((id: string) => { allowed[String(id)] = true; });
+  });
+  const mine = (type: string, id: string) => type === 'team' ? !!ownedTeams[String(id)] : String(id) === String(identityId);
+
+  state.drivers = (state.drivers || []).map((d: any) => String(d.id) === String(identityId) ? d : Object.assign({}, d, { wallet: null }));
+  state.users = (state.users || []).map((u: any) => String(u.id) === String(identityId) ? u : Object.assign({}, u, { wallet: null }));
+  state.teams = (state.teams || []).map((t: any) => ownedTeams[String(t.id)] ? t : Object.assign({}, t, {
+    budget: null, racingIncome: null, salaryAnnual: null, salaryMonthly: null, soldFor: null
+  }));
+  state.ownedCars = (state.ownedCars || []).map((c: any) => mine(c.ownerType, c.ownerId) ? c : Object.assign({}, c, {
+    price: null, basePrice: null, shippingCost: null, runningCostAnnual: null, runningCostBaseAnnual: null,
+    runningCosts: null, transit: c.transit ? Object.assign({}, c.transit, { cost: null }) : c.transit
+  }));
+  state.ownedGarages = (state.ownedGarages || []).map((g: any) => mine(g.ownerType, g.ownerId) ? g : Object.assign({}, g, {
+    price: null, unitPrice: null, rentMonthly: null, runningCostAnnual: null, runningCosts: null
+  }));
+  state.entries = (state.entries || []).map((e: any) => mine(e.entrantType === 'team' ? 'team' : 'driver', e.entrantId) ? e : Object.assign({}, e, {
+    entryFee: null, supportCost: null, total: null,
+    transport: e.transport ? Object.assign({}, e.transport, { cost: null, baseCost: null }) : e.transport
+  }));
+  state.seasonEntries = (state.seasonEntries || []).map((e: any) => {
+    const type = e.ownerType || e.entrantType || 'driver';
+    const id = e.ownerId || e.entrantId;
+    return mine(type, id) ? e : Object.assign({}, e, { price: null });
+  });
+  state.gt3Contracts = (state.gt3Contracts || []).map((c: any) => ownedTeams[String(c.teamId)] ? c : Object.assign({}, c, {
+    seatFee: null, minimumSeatFee: null, costBasis: null
+  }));
+  state.transactions = (state.transactions || []).filter((t: any) => mine(t.ownerType, t.ownerId));
+
+  Object.keys(state.gt3DriverCosts || {}).forEach((k) => {
+    if (allowed[k]) return;
+    state.gt3DriverCosts[k] = Object.assign({}, state.gt3DriverCosts[k], { salaryAnnual: null });
+  });
+  ['gt3Permissions', 'gt3Controlled', 'gt3PermissionTeams', 'gt3DriverSeries'].forEach((mapKey) => {
+    const src = state[mapKey] || {};
+    const out: any = {};
+    Object.keys(src).forEach((k) => { if (allowed[k]) out[k] = src[k]; });
+    state[mapKey] = out;
+  });
+  return state;
+}
+
 async function run(p: any) {
   const actor = await actorFor(String(p.token || ''));
   if (!actor) return { ok: false, error: 'unauthorized' };
@@ -338,11 +388,11 @@ async function run(p: any) {
       const deltas = moneyDeltas(db, money);
       const saved = savedVersion(await rpc('gt3_commit', { p_data: db, p_version: row.version, p_money: deltas }));
       if (saved != null && !Number.isNaN(saved)) {
-        return { ok: true, result, state: gt3PublicDb(db), identityId, version: saved };
+        return { ok: true, result, state: redactState(gt3PublicDb(db), identityId, actor.role), identityId, version: saved };
       }
       continue;
     }
-    return { ok: true, result, state: gt3PublicDb(db), identityId, version: row.version };
+    return { ok: true, result, state: redactState(gt3PublicDb(db), identityId, actor.role), identityId, version: row.version };
   }
   return { ok: false, error: 'gt3_busy' };
 }
