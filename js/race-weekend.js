@@ -1396,6 +1396,7 @@ window.BTG = window.BTG || {};
 
   function testingTeamLogo(teamName) {
     var logos = {
+      'Baxi DC Racing': 'Xiaomi.webp',
       'B-Max': 'B-Max.png',
       'Inter Europol Competition': 'IEC.png',
       'Haas Racing': 'Haas.png',
