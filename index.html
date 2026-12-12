@@ -519,7 +519,7 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
 <script src="teams/f1.js?v=20261212-manufacturer-brand-priority"></script>
 <script src="js/circuits.js"></script>
 <script src="js/roster.js"></script>
-<script src="js/db-cache.js?v=20261212-preseason-home-podium"></script>
+<script src="js/db-cache.js?v=20261212-dynamic-weekend-hero"></script>
 <script src="js/data-loader.js?v=20261117-profile-team-16"></script>
 <script>
 (function() {
@@ -903,9 +903,40 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
         + driverStage(rows.map(function (r) { return {position:Number(r.finish_position), name:r.driver_name}; }), false, band && band.style, year)
         + '</a>';
     } else {
-      var testRows = BTG.DBCache.preSeasonTestingResults && seriesId === 'XGT' && Number(year) === 2024
-        ? BTG.DBCache.preSeasonTestingResults().slice(0, 3) : [];
-      if (testRows.length) {
+      var qualifying = BTG.DBCache.getLatestQualifying ? BTG.DBCache.getLatestQualifying(seriesId, year) : null;
+      if (qualifying && qualifying.rows.length) {
+        var qualiTop = qualifying.rows.slice(0, 3);
+        var qualiEntries = qualiTop.map(function (r, i) { return { position: i + 1, name: r.driver }; });
+        var qualiLead = (topDrivers || []).find(function (d) { return (d.fullName || d.name) === qualiTop[0].driver; });
+        var qualiBand = qualiLead && BTG.teamBandFor ? BTG.teamBandFor(qualiLead.team) : null;
+        var qualiCircuit = qualifying.race && BTG.circuitBySlug ? BTG.circuitBySlug(qualifying.race.circuit) : null;
+        var qualiPlace = qualiCircuit ? qualiCircuit.noun : (qualifying.race && (qualifying.race.country || qualifying.race.circuit)) || 'Qualifying';
+        var qualiFlag = qualiCircuit && qualiCircuit.flag ? 'Flags/' + qualiCircuit.flag + '.svg' : '';
+        var qualiGp = qualiCircuit && BTG.gpNameFor
+          ? BTG.gpNameFor(qualifying.race.circuit, qualifying.race.format)
+          : (qualifying.race && qualifying.race.name) || 'Qualifying';
+        var qualiRoundIndex = info.list.findIndex(function (item) {
+          return qualifying.race && String(item.r.race_id) === String(qualifying.race.race_id);
+        });
+        var qualiWeekendRound = qualiRoundIndex + 1 + (seriesId === 'XGT' && Number(year) === 2024 ? 1 : 0);
+        var qualiResultHref = 'race-weekend.html?series=' + encodeURIComponent(seriesId) + '&season=' + encodeURIComponent(year) + '&round=' + qualiWeekendRound;
+        html += '<div class="hx-card hx-last hx-testing-card"><span class="hx-card__body">'
+          + '<span class="hx-kicker">' + esc(seriesId) + ' · Qualifying</span>'
+          + '<span class="hx-place">' + (qualiFlag ? '<img src="' + esc(qualiFlag) + '" alt="">' : '') + esc(qualiPlace) + '</span>'
+          + '<span class="hx-gp">' + esc(qualiGp) + ' Qualifying</span>'
+          + '<span class="hx-podium">' + qualiTop.map(function (r, i) {
+            var d = (topDrivers || []).find(function (driver) { return (driver.fullName || driver.name) === r.driver; });
+            var gap = r.gapSeconds == null || r.gapSeconds === 0 ? '—' : '+' + r.gapSeconds.toFixed(3) + 's';
+            return '<span class="hx-podium__row"><b class="hx-podium__pos">P' + (i + 1) + '</b>'
+              + '<span class="hx-podium__name">' + esc(r.driver) + '<small>' + esc(d && d.team || '') + '</small></span>'
+              + '<span class="hx-podium__time">' + esc(r.timeSeconds == null ? '—' : fmtTime(r.timeSeconds)) + '<small>' + esc(gap) + '</small></span></span>';
+          }).join('') + '</span>'
+          + '<a class="hx-cta" href="' + esc(qualiResultHref) + '">Full result</a></span>'
+          + driverStage(qualiEntries, false, qualiBand && qualiBand.style, year) + '</div>';
+      } else {
+        var testRows = BTG.DBCache.preSeasonTestingResults && seriesId === 'XGT' && Number(year) === 2024
+          ? BTG.DBCache.preSeasonTestingResults().slice(0, 3) : [];
+        if (testRows.length) {
         var testStage = testRows.map(function (r, i) { return { position: i + 1, name: r.driver }; });
         var testWinnerBand = BTG.teamBandFor ? BTG.teamBandFor(testRows[0].team) : null;
         var testCircuit = BTG.circuitBySlug ? BTG.circuitBySlug('Kyalami') : null;
@@ -919,9 +950,12 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
             return '<span class="hx-podium__row"><b class="hx-podium__pos">P' + (i + 1) + '</b>'
               + '<span class="hx-podium__name">' + esc(r.driver) + '<small>' + esc((r.team || '') + (make ? ' · ' + make : '')) + '</small></span>'
               + '<span class="hx-podium__time">' + esc(r.bestLap || '—') + '<small>' + esc(r.gap || '—') + '</small></span></span>';
-          }).join('') + '</span></span>' + driverStage(testStage, false, testWinnerBand && testWinnerBand.style, year) + '</div>';
-      } else {
-        html += '<div class="hx-card hx-last hx-card--empty"><span class="hx-card__body"><span class="hx-kicker">' + esc(seriesId) + ' ' + esc(year) + '</span><span class="hx-place">Season not started</span><span class="hx-gp">No races have been run yet.</span></span></div>';
+          }).join('') + '</span>'
+          + '<a class="hx-cta" href="race-weekend.html?series=XGT&amp;season=2024&amp;round=1">Full result</a></span>'
+          + driverStage(testStage, false, testWinnerBand && testWinnerBand.style, year) + '</div>';
+        } else {
+          html += '<div class="hx-card hx-last hx-card--empty"><span class="hx-card__body"><span class="hx-kicker">' + esc(seriesId) + ' ' + esc(year) + '</span><span class="hx-place">Season not started</span><span class="hx-gp">No races have been run yet.</span></span></div>';
+        }
       }
     }
     // Next race

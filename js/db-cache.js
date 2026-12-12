@@ -675,11 +675,62 @@
       .slice().sort(function (a, b) { return num(a.round_number) - num(b.round_number); });
   }
 
-  function getStandingsOrderInfo(series, year) {
+  function qualifyingSessionRank(session) {
+    var s = String(session || '').toUpperCase();
+    if (/Q3|QUALIFYING\s*3/.test(s)) return 3;
+    if (/Q2|QUALIFYING\s*2/.test(s)) return 2;
+    if (/Q1|QUALIFYING\s*1/.test(s)) return 1;
+    return 2;
+  }
+
+  function getLatestQualifying(series, year) {
     var races = getRaces(series, year);
     var raceById = Object.create(null);
     races.forEach(function (race) { raceById[String(race.race_id)] = race; });
     var raceIds = Object.keys(raceById);
+    var qualiRows = (D && D.race_qualifying || []).filter(function (row) {
+      return raceIds.indexOf(String(row.race_id)) !== -1
+        && Number(row.position) > 0
+        && !/sprint/i.test(str(row.session));
+    });
+    if (!qualiRows.length) return null;
+
+    var latestRound = Math.max.apply(null, qualiRows.map(function (row) {
+      return num(raceById[String(row.race_id)] && raceById[String(row.race_id)].round_number);
+    }));
+    var latestRows = qualiRows.filter(function (row) {
+      return num(raceById[String(row.race_id)] && raceById[String(row.race_id)].round_number) === latestRound;
+    });
+    var latestRace = raceById[String(latestRows[0].race_id)];
+    var byDriver = Object.create(null);
+    latestRows.forEach(function (row) {
+      var key = nameKey(row.driver_name);
+      var stage = qualifyingSessionRank(row.session);
+      var position = Number(row.position);
+      var timeCandidates = stage === 3
+        ? [row.q3_time_seconds, row.q2_time_seconds, row.q1_time_seconds]
+        : stage === 2 ? [row.q2_time_seconds, row.q1_time_seconds, row.q3_time_seconds]
+          : [row.q1_time_seconds, row.q2_time_seconds, row.q3_time_seconds];
+      var time = timeCandidates.map(function (value) { return value != null && value !== '' ? num(value) : null; })
+        .filter(function (value) { return value != null; })[0];
+      if (key && position > 0 && (!byDriver[key] || stage > byDriver[key].stage || (stage === byDriver[key].stage && position < byDriver[key].position))) {
+        byDriver[key] = { driver: str(row.driver_name), position: position, stage: stage, timeSeconds: time == null ? null : time };
+      }
+    });
+    var rows = Object.keys(byDriver).map(function (key) { return byDriver[key]; })
+      .sort(function (a, b) { return b.stage - a.stage || a.position - b.position; });
+    var fastest = rows.filter(function (row) { return rows.length && row.stage === rows[0].stage && row.timeSeconds != null; })
+      .reduce(function (best, row) { return best == null || row.timeSeconds < best ? row.timeSeconds : best; }, null);
+    rows.forEach(function (row) {
+      row.gapSeconds = fastest != null && row.stage === rows[0].stage && row.timeSeconds != null
+        ? Math.max(0, row.timeSeconds - fastest) : null;
+    });
+    return { race: latestRace, rows: rows, session: rows[0] ? rows[0].stage : 0 };
+  }
+
+  function getStandingsOrderInfo(series, year) {
+    var races = getRaces(series, year);
+    var raceIds = races.map(function (race) { return String(race.race_id); });
     var raceResults = (D && D.race_results || []).filter(function (row) {
       return raceIds.indexOf(String(row.race_id)) !== -1;
     });
@@ -692,33 +743,11 @@
       return { type: 'points', label: 'Championship points', points: pointsByDriver };
     }
 
-    var qualiRows = (D && D.race_qualifying || []).filter(function (row) {
-      return raceIds.indexOf(String(row.race_id)) !== -1
-        && Number(row.position) > 0
-        && !/sprint/i.test(str(row.session));
-    });
-    if (qualiRows.length) {
-      var latestRound = Math.max.apply(null, qualiRows.map(function (row) {
-        return num(raceById[String(row.race_id)] && raceById[String(row.race_id)].round_number);
-      }));
-      var latestRows = qualiRows.filter(function (row) {
-        return num(raceById[String(row.race_id)] && raceById[String(row.race_id)].round_number) === latestRound;
-      });
-      function sessionRank(session) {
-        var s = String(session || '').toUpperCase();
-        if (/Q3|QUALIFYING\s*3/.test(s)) return 3;
-        if (/Q2|QUALIFYING\s*2/.test(s)) return 2;
-        if (/Q1|QUALIFYING\s*1/.test(s)) return 1;
-        return 2;
-      }
+    var qualifying = getLatestQualifying(series, year);
+    if (qualifying) {
       var ranks = Object.create(null);
-      latestRows.forEach(function (row) {
-        var key = nameKey(row.driver_name);
-        var pos = Number(row.position);
-        var stage = sessionRank(row.session);
-        if (key && pos > 0 && (!ranks[key] || stage > ranks[key].stage || (stage === ranks[key].stage && pos < ranks[key].position))) {
-          ranks[key] = { stage: stage, position: pos };
-        }
+      qualifying.rows.forEach(function (row) {
+        ranks[nameKey(row.driver)] = { stage: row.stage, position: row.position };
       });
       return { type: 'qualifying', label: 'Qualifying', ranks: ranks };
     }
@@ -1391,6 +1420,7 @@
     getCarPerformance: getCarPerformance,
     getTeamStandings: getTeamStandings,
     getStandingsOrderInfo: getStandingsOrderInfo,
+    getLatestQualifying: getLatestQualifying,
     preSeasonTestingResults: function () { return preSeasonTestResults.slice(); },
     getPreviousRacePositions: getPreviousRacePositions,
     finishCountback: finishCountback,
