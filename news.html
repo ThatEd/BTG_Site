@@ -113,7 +113,7 @@
 
   function sanitizeHtml(html) {
     if (!html) return '';
-    var allowed = { p:1, br:1, hr:1, strong:1, b:1, em:1, i:1, u:1, s:1, span:1, a:1, ul:1, ol:1, li:1, h1:1, h2:1, h3:1, h4:1, h5:1, h6:1, blockquote:1, img:1 };
+    var allowed = { p:1, br:1, hr:1, strong:1, b:1, em:1, i:1, u:1, s:1, span:1, a:1, ul:1, ol:1, li:1, h1:1, h2:1, h3:1, h4:1, h5:1, h6:1, blockquote:1, img:1, figure:1, figcaption:1, table:1, thead:1, tbody:1, tr:1, th:1, td:1 };
     var attrs = { a: ['href','title','target'], img: ['src','alt','title'], span: ['class'], '*': ['class'] };
     var tpl = document.createElement('template');
     tpl.innerHTML = html;
