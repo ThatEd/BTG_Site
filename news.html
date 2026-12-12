@@ -146,7 +146,7 @@
       }
       if (tag === 'img') {
         var s = node.getAttribute('src') || '';
-        if (!/^\s*(https?:\/\/|data:image\/|\/|\.{0,2}\/|logos\/)/i.test(s.replace(/[\u0000-\u0020]+/g, ''))) {
+        if (!/^\s*(https?:\/\/|data:image\/|\/|\.{0,2}\/|images\/|logos\/)/i.test(s.replace(/[\u0000-\u0020]+/g, ''))) {
           node.removeAttribute('src');
         }
       }
@@ -360,12 +360,20 @@
   /* Rewrite inline body <img> srcs (images/x or bare names → news/images/x). */
   function fixBodyImages(root) {
     if (!root) return;
+    var siteRoot = location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1);
     root.querySelectorAll('img').forEach(function(img) {
       var src = img.getAttribute('src');
       if (!src || /^(https?:|data:|\/)/i.test(src)) return;
       src = src.replace(/^\.?\//, '');
-      if (src.indexOf('news/') === 0 || src.indexOf('logos/') === 0) return;
-      img.setAttribute('src', src.indexOf('images/') === 0 ? 'news/' + src : 'news/images/' + src);
+      if (src.indexOf('news/') === 0) {
+        img.setAttribute('src', siteRoot + src);
+        return;
+      }
+      if (src.indexOf('logos/') === 0) {
+        img.setAttribute('src', siteRoot + src);
+        return;
+      }
+      img.setAttribute('src', siteRoot + (src.indexOf('images/') === 0 ? 'news/' + src : 'news/images/' + src));
     });
   }
 
