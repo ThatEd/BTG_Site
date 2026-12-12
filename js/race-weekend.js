@@ -1349,13 +1349,8 @@ window.BTG = window.BTG || {};
     var html = '<section class="rounded-md border border-white/[0.07] bg-[#161618] p-4 mb-4">';
     html += '<div class="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-light">XGT · ' + esc(data.session || 'Pre-Season Testing') + '</div>';
     html += '<h3 class="mt-1 text-xl font-black text-white">Kyalami Classification</h3>';
-    html += '<p class="mt-2 text-sm text-secondary-text">' + esc(data.date || '3 February 2024') + ' · Non-championship session — no points awarded.</p>';
-    html += '<div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">';
-    html += statTile(data.fastestLap || '—', 'Session Best', data.fastestDriver || '', 'text-purple-400');
-    html += statTile(data.theoreticalBest || '—', 'Theoretical Best', 'Combined sectors', 'text-sky-300');
-    html += statTile(data.ambient || '—', 'Ambient', 'Track conditions', 'text-amber-300');
-    html += statTile(data.track || '—', 'Circuit', data.trackTemperature || '', 'text-emerald-300');
-    html += '</div></section>';
+    html += '<p class="mt-2 text-sm text-secondary-text">' + esc(data.date || '3 February 2024') + ' · Extended practice session · No championship points.</p>';
+    html += '</section>';
 
     var headers = ['Pos', 'Driver', 'Team', 'Manufacturer', 'Vehicle', 'S1', 'S2', 'S3', 'Best Lap', 'Gap'];
     html += '<section class="overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]">';
