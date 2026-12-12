@@ -1391,6 +1391,7 @@
     getCarPerformance: getCarPerformance,
     getTeamStandings: getTeamStandings,
     getStandingsOrderInfo: getStandingsOrderInfo,
+    preSeasonTestingResults: function () { return preSeasonTestResults.slice(); },
     getPreviousRacePositions: getPreviousRacePositions,
     finishCountback: finishCountback,
     profileTeam: profileTeam,
