@@ -906,16 +906,17 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
       var testRows = BTG.DBCache.preSeasonTestingResults && seriesId === 'XGT' && Number(year) === 2024
         ? BTG.DBCache.preSeasonTestingResults().slice(0, 3) : [];
       if (testRows.length) {
-        html += '<div class="hx-card hx-last hx-card--empty hx-testing-card"><span class="hx-card__body">'
+        var testStage = testRows.map(function (r, i) { return { position: i + 1, name: r.driver }; });
+        html += '<div class="hx-card hx-last hx-testing-card"><span class="hx-card__body">'
           + '<span class="hx-kicker">XGT · Pre-season testing</span>'
-          + '<span class="hx-place">Testing top three</span>'
-          + '<span class="hx-gp">Season not started · no championship points awarded.</span>'
+          + '<span class="hx-place">Kyalami</span>'
+          + '<span class="hx-gp">Pre-season testing · no championship points awarded.</span>'
           + '<span class="hx-podium">' + testRows.map(function (r, i) {
             var make = String(r.vehicle || '').split(/\s+/)[0];
             return '<span class="hx-podium__row"><b class="hx-podium__pos">P' + (i + 1) + '</b>'
               + '<span class="hx-podium__name">' + esc(r.driver) + '<small>' + esc((r.team || '') + (make ? ' · ' + make : '')) + '</small></span>'
               + '<span class="hx-podium__time">' + esc(r.bestLap || '—') + '<small>' + esc(r.gap || '—') + '</small></span></span>';
-          }).join('') + '</span></span></div>';
+          }).join('') + '</span></span>' + driverStage(testStage, false, null, year) + '</div>';
       } else {
         html += '<div class="hx-card hx-last hx-card--empty"><span class="hx-card__body"><span class="hx-kicker">' + esc(seriesId) + ' ' + esc(year) + '</span><span class="hx-place">Season not started</span><span class="hx-gp">No races have been run yet.</span></span></div>';
       }
