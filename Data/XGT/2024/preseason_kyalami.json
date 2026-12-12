@@ -8,35 +8,1063 @@
   "fastestDriver": "Rikun Ryujin",
   "theoreticalBest": "1:29.795",
   "sectors": [
-    { "label": "Sector 1", "time": "0:30.466", "driver": "Robert Mand", "team": "Baxi DC Racing", "manufacturer": "Porsche" },
-    { "label": "Sector 2", "time": "0:31.335", "driver": "Wilhelm Murkov", "team": "Inter Europol Competition", "manufacturer": "Toyota" },
-    { "label": "Sector 3", "time": "0:27.994", "driver": "Richard Hicks", "team": "Schubert Motorsport", "manufacturer": "BMW" },
-    { "label": "Theoretical best", "time": "1:29.795", "driver": "Combined sectors", "team": "—", "manufacturer": "Porsche + Toyota + BMW" }
+    {
+      "label": "Sector 1",
+      "time": "0:30.466",
+      "driver": "Robert Mand",
+      "team": "Baxi DC Racing",
+      "manufacturer": "Porsche"
+    },
+    {
+      "label": "Sector 2",
+      "time": "0:31.335",
+      "driver": "Wilhelm Murkov",
+      "team": "Inter Europol Competition",
+      "manufacturer": "Toyota"
+    },
+    {
+      "label": "Sector 3",
+      "time": "0:27.994",
+      "driver": "Richard Hicks",
+      "team": "Schubert Motorsport",
+      "manufacturer": "BMW"
+    },
+    {
+      "label": "Theoretical best",
+      "time": "1:29.795",
+      "driver": "Combined sectors",
+      "team": "—",
+      "manufacturer": "Porsche + Toyota + BMW"
+    }
   ],
   "results": [
-    { "driver": "Rikun Ryujin", "team": "B-Max", "vehicle": "Honda ARX-06", "s1": "0:30.526", "s2": "0:31.634", "s3": "0:28.201", "bestLap": "1:30.361", "gap": "—" },
-    { "driver": "Wilhelm Murkov", "team": "Inter Europol Competition", "vehicle": "Toyota GR010", "s1": "0:30.685", "s2": "0:31.335", "s3": "0:28.466", "bestLap": "1:30.486", "gap": "+0.125" },
-    { "driver": "Mael Vauclair", "team": "Haas Racing", "vehicle": "Ferrari 499P", "s1": "0:30.859", "s2": "0:31.521", "s3": "0:28.119", "bestLap": "1:30.499", "gap": "+0.138" },
-    { "driver": "Robin Sato", "team": "Haas Racing", "vehicle": "Ferrari 499P", "s1": "0:30.821", "s2": "0:31.436", "s3": "0:28.245", "bestLap": "1:30.502", "gap": "+0.141" },
-    { "driver": "Adrian Eisenberg", "team": "Inter Europol Competition", "vehicle": "Toyota GR010", "s1": "0:30.639", "s2": "0:31.439", "s3": "0:28.460", "bestLap": "1:30.538", "gap": "+0.177" },
-    { "driver": "Ricky Johnson", "team": "Andretti Global", "vehicle": "Cadillac V-Series.R", "s1": "0:30.877", "s2": "0:31.359", "s3": "0:28.382", "bestLap": "1:30.618", "gap": "+0.257" },
-    { "driver": "Robert Mand", "team": "Baxi DC Racing", "vehicle": "Porsche 963", "s1": "0:30.466", "s2": "0:31.734", "s3": "0:28.679", "bestLap": "1:30.879", "gap": "+0.518" },
-    { "driver": "Jake Tildesley", "team": "B-Max", "vehicle": "Honda ARX-06", "s1": "0:30.861", "s2": "0:31.781", "s3": "0:28.240", "bestLap": "1:30.882", "gap": "+0.521" },
-    { "driver": "Jaxson Struth", "team": "Scuderia Cetilar Shell", "vehicle": "Lamborghini SC63", "s1": "0:30.603", "s2": "0:31.918", "s3": "0:28.441", "bestLap": "1:30.962", "gap": "+0.601" },
-    { "driver": "Mathias Kanst", "team": "High Class Racing", "vehicle": "Porsche 963", "s1": "0:30.880", "s2": "0:31.959", "s3": "0:28.162", "bestLap": "1:31.001", "gap": "+0.640" },
-    { "driver": "Mookie Maverick", "team": "United Autosports", "vehicle": "Alpine A424", "s1": "0:30.758", "s2": "0:31.864", "s3": "0:28.423", "bestLap": "1:31.046", "gap": "+0.685" },
-    { "driver": "Seijuro Akashi", "team": "High Class Racing", "vehicle": "Porsche 963", "s1": "0:30.879", "s2": "0:31.920", "s3": "0:28.260", "bestLap": "1:31.060", "gap": "+0.699" },
-    { "driver": "Max Hartmann", "team": "Baxi DC Racing", "vehicle": "Porsche 963", "s1": "0:30.863", "s2": "0:31.937", "s3": "0:28.282", "bestLap": "1:31.082", "gap": "+0.721" },
-    { "driver": "Alex Thompson", "team": "IDEC Sport", "vehicle": "Peugeot 9X8", "s1": "0:30.540", "s2": "0:31.959", "s3": "0:28.600", "bestLap": "1:31.099", "gap": "+0.738" },
-    { "driver": "Rini Kaipo", "team": "United Autosports", "vehicle": "Alpine A424", "s1": "0:30.930", "s2": "0:31.886", "s3": "0:28.400", "bestLap": "1:31.217", "gap": "+0.856" },
-    { "driver": "Richard Hicks", "team": "Schubert Motorsport", "vehicle": "BMW M Hybrid", "s1": "0:31.006", "s2": "0:32.219", "s3": "0:27.994", "bestLap": "1:31.218", "gap": "+0.857" },
-    { "driver": "Rage Potter", "team": "Schubert Motorsport", "vehicle": "BMW M Hybrid", "s1": "0:30.795", "s2": "0:31.900", "s3": "0:28.526", "bestLap": "1:31.221", "gap": "+0.860" },
-    { "driver": "Nixon Brownlie", "team": "Scuderia Cetilar Shell", "vehicle": "Lamborghini SC63", "s1": "0:31.019", "s2": "0:32.140", "s3": "0:28.120", "bestLap": "1:31.279", "gap": "+0.918" },
-    { "driver": "Killua Zoldyck", "team": "IDEC Sport", "vehicle": "Peugeot 9X8", "s1": "0:30.882", "s2": "0:32.178", "s3": "0:28.485", "bestLap": "1:31.545", "gap": "+1.184" },
-    { "driver": "Sunny Sunman", "team": "Andretti Global", "vehicle": "Cadillac V-Series.R", "s1": "0:31.199", "s2": "0:31.960", "s3": "0:28.662", "bestLap": "1:31.821", "gap": "+1.460" },
-    { "driver": "Matheus Vinicius", "team": "TF Sport", "vehicle": "SCG 007", "s1": "0:30.782", "s2": "0:32.618", "s3": "0:28.783", "bestLap": "1:32.183", "gap": "+1.822" },
-    { "driver": "Marko Zajc", "team": "ARC Bratislava", "vehicle": "SCG 007", "s1": "0:31.219", "s2": "0:32.542", "s3": "0:28.818", "bestLap": "1:32.579", "gap": "+2.218" },
-    { "driver": "Adam Pleskot", "team": "ARC Bratislava", "vehicle": "SCG 007", "s1": "0:30.938", "s2": "0:33.141", "s3": "0:29.284", "bestLap": "1:33.362", "gap": "+3.001" },
-    { "driver": "Stanisław Stonoga", "team": "TF Sport", "vehicle": "SCG 007", "s1": "0:31.527", "s2": "0:33.074", "s3": "0:29.079", "bestLap": "1:33.680", "gap": "+3.319" }
-  ]
+    {
+      "driver": "Rikun Ryujin",
+      "team": "B-Max",
+      "vehicle": "Honda ARX-06",
+      "s1": "0:30.526",
+      "s2": "0:31.634",
+      "s3": "0:28.201",
+      "bestLap": "1:30.361",
+      "gap": "—",
+      "timedLaps": 13,
+      "averageLap": "1:31.804",
+      "medianLap": "1:31.040",
+      "bestFiveAverage": "1:30.688",
+      "standardDeviation": "1.595s",
+      "topSpeed": 307.1,
+      "gapAhead": "—",
+      "sectorAverages": {
+        "s1": "30.878",
+        "s2": "32.375",
+        "s3": "28.657"
+      }
+    },
+    {
+      "driver": "Wilhelm Murkov",
+      "team": "Inter Europol Competition",
+      "vehicle": "Toyota GR010",
+      "s1": "0:30.685",
+      "s2": "0:31.335",
+      "s3": "0:28.466",
+      "bestLap": "1:30.486",
+      "gap": "+0.125",
+      "timedLaps": 14,
+      "averageLap": "1:32.173",
+      "medianLap": "1:31.372",
+      "bestFiveAverage": "1:30.956",
+      "standardDeviation": "1.500s",
+      "topSpeed": 305.2,
+      "gapAhead": "+0.125",
+      "sectorAverages": {
+        "s1": "30.927",
+        "s2": "31.891",
+        "s3": "28.774"
+      }
+    },
+    {
+      "driver": "Mael Vauclair",
+      "team": "Haas Racing",
+      "vehicle": "Ferrari 499P",
+      "s1": "0:30.859",
+      "s2": "0:31.521",
+      "s3": "0:28.119",
+      "bestLap": "1:30.499",
+      "gap": "+0.138",
+      "timedLaps": 13,
+      "averageLap": "1:31.419",
+      "medianLap": "1:31.000",
+      "bestFiveAverage": "1:30.786",
+      "standardDeviation": "1.085s",
+      "topSpeed": 306,
+      "gapAhead": "+0.013",
+      "sectorAverages": {
+        "s1": "30.994",
+        "s2": "31.843",
+        "s3": "28.677"
+      }
+    },
+    {
+      "driver": "Robin Sato",
+      "team": "Haas Racing",
+      "vehicle": "Ferrari 499P",
+      "s1": "0:30.821",
+      "s2": "0:31.436",
+      "s3": "0:28.245",
+      "bestLap": "1:30.502",
+      "gap": "+0.141",
+      "timedLaps": 14,
+      "averageLap": "1:31.543",
+      "medianLap": "1:31.112",
+      "bestFiveAverage": "1:30.874",
+      "standardDeviation": "0.999s",
+      "topSpeed": 306.7,
+      "gapAhead": "+0.003",
+      "sectorAverages": {
+        "s1": "31.108",
+        "s2": "31.746",
+        "s3": "28.634"
+      }
+    },
+    {
+      "driver": "Adrian Eisenberg",
+      "team": "Inter Europol Competition",
+      "vehicle": "Toyota GR010",
+      "s1": "0:30.639",
+      "s2": "0:31.439",
+      "s3": "0:28.460",
+      "bestLap": "1:30.538",
+      "gap": "+0.177",
+      "timedLaps": 14,
+      "averageLap": "1:31.905",
+      "medianLap": "1:31.463",
+      "bestFiveAverage": "1:31.136",
+      "standardDeviation": "1.009s",
+      "topSpeed": 304.1,
+      "gapAhead": "+0.036",
+      "sectorAverages": {
+        "s1": "30.910",
+        "s2": "31.979",
+        "s3": "28.694"
+      }
+    },
+    {
+      "driver": "Ricky Johnson",
+      "team": "Andretti Global",
+      "vehicle": "Cadillac V-Series.R",
+      "s1": "0:30.877",
+      "s2": "0:31.359",
+      "s3": "0:28.382",
+      "bestLap": "1:30.618",
+      "gap": "+0.257",
+      "timedLaps": 15,
+      "averageLap": "1:31.673",
+      "medianLap": "1:30.903",
+      "bestFiveAverage": "1:30.804",
+      "standardDeviation": "1.713s",
+      "topSpeed": 299.7,
+      "gapAhead": "+0.080",
+      "sectorAverages": {
+        "s1": "31.496",
+        "s2": "31.909",
+        "s3": "28.612"
+      }
+    },
+    {
+      "driver": "Robert Mand",
+      "team": "Baxi DC Racing",
+      "vehicle": "Porsche 963",
+      "s1": "0:30.466",
+      "s2": "0:31.734",
+      "s3": "0:28.679",
+      "bestLap": "1:30.879",
+      "gap": "+0.518",
+      "timedLaps": 14,
+      "averageLap": "1:32.506",
+      "medianLap": "1:31.890",
+      "bestFiveAverage": "1:31.536",
+      "standardDeviation": "1.402s",
+      "topSpeed": 307.9,
+      "gapAhead": "+0.261",
+      "sectorAverages": {
+        "s1": "31.014",
+        "s2": "32.271",
+        "s3": "29.107"
+      }
+    },
+    {
+      "driver": "Jake Tildesley",
+      "team": "B-Max",
+      "vehicle": "Honda ARX-06",
+      "s1": "0:30.861",
+      "s2": "0:31.781",
+      "s3": "0:28.240",
+      "bestLap": "1:30.882",
+      "gap": "+0.521",
+      "timedLaps": 12,
+      "averageLap": "1:32.038",
+      "medianLap": "1:31.382",
+      "bestFiveAverage": "1:31.101",
+      "standardDeviation": "1.434s",
+      "topSpeed": 304.6,
+      "gapAhead": "+0.003",
+      "sectorAverages": {
+        "s1": "30.929",
+        "s2": "31.901",
+        "s3": "28.463"
+      }
+    },
+    {
+      "driver": "Jaxson Struth",
+      "team": "Scuderia Cetilar Shell",
+      "vehicle": "Lamborghini SC63",
+      "s1": "0:30.603",
+      "s2": "0:31.918",
+      "s3": "0:28.441",
+      "bestLap": "1:30.962",
+      "gap": "+0.601",
+      "timedLaps": 14,
+      "averageLap": "1:32.570",
+      "medianLap": "1:31.908",
+      "bestFiveAverage": "1:31.504",
+      "standardDeviation": "1.251s",
+      "topSpeed": 306.1,
+      "gapAhead": "+0.080",
+      "sectorAverages": {
+        "s1": "31.135",
+        "s2": "32.374",
+        "s3": "28.627"
+      }
+    },
+    {
+      "driver": "Mathias Kanst",
+      "team": "High Class Racing",
+      "vehicle": "Porsche 963",
+      "s1": "0:30.880",
+      "s2": "0:31.959",
+      "s3": "0:28.162",
+      "bestLap": "1:31.001",
+      "gap": "+0.640",
+      "timedLaps": 13,
+      "averageLap": "1:31.548",
+      "medianLap": "1:31.280",
+      "bestFiveAverage": "1:31.145",
+      "standardDeviation": "0.719s",
+      "topSpeed": 304.3,
+      "gapAhead": "+0.039",
+      "sectorAverages": {
+        "s1": "30.958",
+        "s2": "32.203",
+        "s3": "28.556"
+      }
+    },
+    {
+      "driver": "Mookie Maverick",
+      "team": "United Autosports",
+      "vehicle": "Alpine A424",
+      "s1": "0:30.758",
+      "s2": "0:31.864",
+      "s3": "0:28.423",
+      "bestLap": "1:31.046",
+      "gap": "+0.685",
+      "timedLaps": 15,
+      "averageLap": "1:32.289",
+      "medianLap": "1:31.760",
+      "bestFiveAverage": "1:31.355",
+      "standardDeviation": "1.244s",
+      "topSpeed": 300.8,
+      "gapAhead": "+0.045",
+      "sectorAverages": {
+        "s1": "31.126",
+        "s2": "32.423",
+        "s3": "29.030"
+      }
+    },
+    {
+      "driver": "Seijuro Akashi",
+      "team": "High Class Racing",
+      "vehicle": "Porsche 963",
+      "s1": "0:30.879",
+      "s2": "0:31.920",
+      "s3": "0:28.260",
+      "bestLap": "1:31.060",
+      "gap": "+0.699",
+      "timedLaps": 16,
+      "averageLap": "1:31.702",
+      "medianLap": "1:31.298",
+      "bestFiveAverage": "1:31.157",
+      "standardDeviation": "0.984s",
+      "topSpeed": 302.7,
+      "gapAhead": "+0.014",
+      "sectorAverages": {
+        "s1": "31.026",
+        "s2": "32.204",
+        "s3": "28.456"
+      }
+    },
+    {
+      "driver": "Max Hartmann",
+      "team": "Baxi DC Racing",
+      "vehicle": "Porsche 963",
+      "s1": "0:30.863",
+      "s2": "0:31.937",
+      "s3": "0:28.282",
+      "bestLap": "1:31.082",
+      "gap": "+0.721",
+      "timedLaps": 14,
+      "averageLap": "1:32.058",
+      "medianLap": "1:31.391",
+      "bestFiveAverage": "1:31.265",
+      "standardDeviation": "1.452s",
+      "topSpeed": 302.4,
+      "gapAhead": "+0.022",
+      "sectorAverages": {
+        "s1": "31.157",
+        "s2": "32.227",
+        "s3": "28.402"
+      }
+    },
+    {
+      "driver": "Alex Thompson",
+      "team": "IDEC Sport",
+      "vehicle": "Peugeot 9X8",
+      "s1": "0:30.540",
+      "s2": "0:31.959",
+      "s3": "0:28.600",
+      "bestLap": "1:31.099",
+      "gap": "+0.738",
+      "timedLaps": 15,
+      "averageLap": "1:32.569",
+      "medianLap": "1:31.801",
+      "bestFiveAverage": "1:31.474",
+      "standardDeviation": "1.833s",
+      "topSpeed": 312.3,
+      "gapAhead": "+0.017",
+      "sectorAverages": {
+        "s1": "30.935",
+        "s2": "32.753",
+        "s3": "29.297"
+      }
+    },
+    {
+      "driver": "Rini Kaipo",
+      "team": "United Autosports",
+      "vehicle": "Alpine A424",
+      "s1": "0:30.930",
+      "s2": "0:31.886",
+      "s3": "0:28.400",
+      "bestLap": "1:31.217",
+      "gap": "+0.856",
+      "timedLaps": 14,
+      "averageLap": "1:32.052",
+      "medianLap": "1:31.406",
+      "bestFiveAverage": "1:31.307",
+      "standardDeviation": "1.381s",
+      "topSpeed": 300.9,
+      "gapAhead": "+0.118",
+      "sectorAverages": {
+        "s1": "31.043",
+        "s2": "32.343",
+        "s3": "28.820"
+      }
+    },
+    {
+      "driver": "Richard Hicks",
+      "team": "Schubert Motorsport",
+      "vehicle": "BMW M Hybrid",
+      "s1": "0:31.006",
+      "s2": "0:32.219",
+      "s3": "0:27.994",
+      "bestLap": "1:31.218",
+      "gap": "+0.857",
+      "timedLaps": 13,
+      "averageLap": "1:32.258",
+      "medianLap": "1:32.116",
+      "bestFiveAverage": "1:31.790",
+      "standardDeviation": "0.922s",
+      "topSpeed": 304.5,
+      "gapAhead": "+0.001",
+      "sectorAverages": {
+        "s1": "31.082",
+        "s2": "32.669",
+        "s3": "28.719"
+      }
+    },
+    {
+      "driver": "Rage Potter",
+      "team": "Schubert Motorsport",
+      "vehicle": "BMW M Hybrid",
+      "s1": "0:30.795",
+      "s2": "0:31.900",
+      "s3": "0:28.526",
+      "bestLap": "1:31.221",
+      "gap": "+0.860",
+      "timedLaps": 14,
+      "averageLap": "1:32.005",
+      "medianLap": "1:31.778",
+      "bestFiveAverage": "1:31.491",
+      "standardDeviation": "0.870s",
+      "topSpeed": 305.1,
+      "gapAhead": "+0.003",
+      "sectorAverages": {
+        "s1": "31.377",
+        "s2": "32.470",
+        "s3": "28.573"
+      }
+    },
+    {
+      "driver": "Nixon Brownlie",
+      "team": "Scuderia Cetilar Shell",
+      "vehicle": "Lamborghini SC63",
+      "s1": "0:31.019",
+      "s2": "0:32.140",
+      "s3": "0:28.120",
+      "bestLap": "1:31.279",
+      "gap": "+0.918",
+      "timedLaps": 14,
+      "averageLap": "1:31.975",
+      "medianLap": "1:31.692",
+      "bestFiveAverage": "1:31.524",
+      "standardDeviation": "0.602s",
+      "topSpeed": 304.7,
+      "gapAhead": "+0.058",
+      "sectorAverages": {
+        "s1": "31.080",
+        "s2": "32.935",
+        "s3": "28.599"
+      }
+    },
+    {
+      "driver": "Killua Zoldyck",
+      "team": "IDEC Sport",
+      "vehicle": "Peugeot 9X8",
+      "s1": "0:30.882",
+      "s2": "0:32.178",
+      "s3": "0:28.485",
+      "bestLap": "1:31.545",
+      "gap": "+1.184",
+      "timedLaps": 15,
+      "averageLap": "1:32.334",
+      "medianLap": "1:31.880",
+      "bestFiveAverage": "1:31.653",
+      "standardDeviation": "1.143s",
+      "topSpeed": 314,
+      "gapAhead": "+0.266",
+      "sectorAverages": {
+        "s1": "31.048",
+        "s2": "32.755",
+        "s3": "29.018"
+      }
+    },
+    {
+      "driver": "Sunny Sunman",
+      "team": "Andretti Global",
+      "vehicle": "Cadillac V-Series.R",
+      "s1": "0:31.199",
+      "s2": "0:31.960",
+      "s3": "0:28.662",
+      "bestLap": "1:31.821",
+      "gap": "+1.460",
+      "timedLaps": 13,
+      "averageLap": "1:32.698",
+      "medianLap": "1:32.019",
+      "bestFiveAverage": "1:31.912",
+      "standardDeviation": "1.071s",
+      "topSpeed": 300,
+      "gapAhead": "+0.276",
+      "sectorAverages": {
+        "s1": "31.252",
+        "s2": "32.314",
+        "s3": "28.957"
+      }
+    },
+    {
+      "driver": "Matheus Vinicius",
+      "team": "TF Sport",
+      "vehicle": "SCG 007",
+      "s1": "0:30.782",
+      "s2": "0:32.618",
+      "s3": "0:28.783",
+      "bestLap": "1:32.183",
+      "gap": "+1.822",
+      "timedLaps": 16,
+      "averageLap": "1:33.695",
+      "medianLap": "1:33.000",
+      "bestFiveAverage": "1:32.453",
+      "standardDeviation": "1.678s",
+      "topSpeed": 325.8,
+      "gapAhead": "+0.362",
+      "sectorAverages": {
+        "s1": "31.212",
+        "s2": "33.326",
+        "s3": "29.281"
+      }
+    },
+    {
+      "driver": "Marko Zajc",
+      "team": "ARC Bratislava",
+      "vehicle": "SCG 007",
+      "s1": "0:31.219",
+      "s2": "0:32.542",
+      "s3": "0:28.818",
+      "bestLap": "1:32.579",
+      "gap": "+2.218",
+      "timedLaps": 15,
+      "averageLap": "1:33.176",
+      "medianLap": "1:32.980",
+      "bestFiveAverage": "1:32.804",
+      "standardDeviation": "0.846s",
+      "topSpeed": 328.8,
+      "gapAhead": "+0.396",
+      "sectorAverages": {
+        "s1": "31.248",
+        "s2": "32.770",
+        "s3": "29.048"
+      }
+    },
+    {
+      "driver": "Adam Pleskot",
+      "team": "ARC Bratislava",
+      "vehicle": "SCG 007",
+      "s1": "0:30.938",
+      "s2": "0:33.141",
+      "s3": "0:29.284",
+      "bestLap": "1:33.362",
+      "gap": "+3.001",
+      "timedLaps": 15,
+      "averageLap": "1:35.177",
+      "medianLap": "1:34.262",
+      "bestFiveAverage": "1:33.916",
+      "standardDeviation": "1.644s",
+      "topSpeed": 328.1,
+      "gapAhead": "+0.783",
+      "sectorAverages": {
+        "s1": "31.601",
+        "s2": "33.608",
+        "s3": "29.412"
+      }
+    },
+    {
+      "driver": "Stanisław Stonoga",
+      "team": "TF Sport",
+      "vehicle": "SCG 007",
+      "s1": "0:31.527",
+      "s2": "0:33.074",
+      "s3": "0:29.079",
+      "bestLap": "1:33.680",
+      "gap": "+3.319",
+      "timedLaps": 16,
+      "averageLap": "1:35.038",
+      "medianLap": "1:34.570",
+      "bestFiveAverage": "1:34.115",
+      "standardDeviation": "1.576s",
+      "topSpeed": 327.9,
+      "gapAhead": "+0.318",
+      "sectorAverages": {
+        "s1": "31.934",
+        "s2": "33.930",
+        "s3": "29.510"
+      }
+    }
+  ],
+  "report": {
+    "summary": {
+      "fastestDriver": "Rikun Ryujin",
+      "fastestLap": "1:30.361",
+      "fastestManufacturer": "Honda",
+      "bestAverageDriver": "Mael Vauclair",
+      "bestAverageLap": "1:31.419",
+      "bestAverageManufacturer": "Ferrari",
+      "highestTopSpeed": 328.8,
+      "topSpeedDriver": "Marko Zajc",
+      "topSpeedManufacturer": "SCG",
+      "mostConsistentDriver": "Nixon Brownlie",
+      "mostConsistentDeviation": "0.602s",
+      "drivers": 24,
+      "manufacturers": 10,
+      "timedLaps": 341,
+      "fieldSpread": "3.319s"
+    },
+    "manufacturerClassification": [
+      {
+        "manufacturer": "Honda",
+        "drivers": 2,
+        "bestLap": "1:30.361",
+        "gap": "—",
+        "timedLaps": 25,
+        "averageLap": "1:31.916",
+        "topSpeed": 307.1
+      },
+      {
+        "manufacturer": "Toyota",
+        "drivers": 2,
+        "bestLap": "1:30.486",
+        "gap": "+0.125",
+        "timedLaps": 28,
+        "averageLap": "1:32.039",
+        "topSpeed": 305.2
+      },
+      {
+        "manufacturer": "Ferrari",
+        "drivers": 2,
+        "bestLap": "1:30.499",
+        "gap": "+0.138",
+        "timedLaps": 27,
+        "averageLap": "1:31.484",
+        "topSpeed": 306.7
+      },
+      {
+        "manufacturer": "Cadillac",
+        "drivers": 2,
+        "bestLap": "1:30.618",
+        "gap": "+0.257",
+        "timedLaps": 28,
+        "averageLap": "1:32.149",
+        "topSpeed": 300
+      },
+      {
+        "manufacturer": "Porsche",
+        "drivers": 4,
+        "bestLap": "1:30.879",
+        "gap": "+0.518",
+        "timedLaps": 57,
+        "averageLap": "1:31.952",
+        "topSpeed": 307.9
+      },
+      {
+        "manufacturer": "Lamborghini",
+        "drivers": 2,
+        "bestLap": "1:30.962",
+        "gap": "+0.601",
+        "timedLaps": 28,
+        "averageLap": "1:32.272",
+        "topSpeed": 306.1
+      },
+      {
+        "manufacturer": "Alpine",
+        "drivers": 2,
+        "bestLap": "1:31.046",
+        "gap": "+0.685",
+        "timedLaps": 29,
+        "averageLap": "1:32.175",
+        "topSpeed": 300.9
+      },
+      {
+        "manufacturer": "Peugeot",
+        "drivers": 2,
+        "bestLap": "1:31.099",
+        "gap": "+0.738",
+        "timedLaps": 30,
+        "averageLap": "1:32.451",
+        "topSpeed": 314
+      },
+      {
+        "manufacturer": "BMW",
+        "drivers": 2,
+        "bestLap": "1:31.218",
+        "gap": "+0.857",
+        "timedLaps": 27,
+        "averageLap": "1:32.127",
+        "topSpeed": 305.1
+      },
+      {
+        "manufacturer": "SCG",
+        "drivers": 4,
+        "bestLap": "1:32.183",
+        "gap": "+1.822",
+        "timedLaps": 62,
+        "averageLap": "1:34.275",
+        "topSpeed": 328.8
+      }
+    ],
+    "speedTrap": [
+      {
+        "driver": "Marko Zajc",
+        "speed": 328.8
+      },
+      {
+        "driver": "Adam Pleskot",
+        "speed": 328.1
+      },
+      {
+        "driver": "Stanisław Stonoga",
+        "speed": 327.9
+      },
+      {
+        "driver": "Matheus Vinicius",
+        "speed": 325.8
+      },
+      {
+        "driver": "Killua Zoldyck",
+        "speed": 314
+      },
+      {
+        "driver": "Alex Thompson",
+        "speed": 312.3
+      },
+      {
+        "driver": "Robert Mand",
+        "speed": 307.9
+      },
+      {
+        "driver": "Rikun Ryujin",
+        "speed": 307.1
+      },
+      {
+        "driver": "Robin Sato",
+        "speed": 306.7
+      },
+      {
+        "driver": "Jaxson Struth",
+        "speed": 306.1
+      }
+    ],
+    "averagePaceOrder": [
+      "Mael Vauclair",
+      "Robin Sato",
+      "Mathias Kanst",
+      "Ricky Johnson",
+      "Seijuro Akashi",
+      "Rikun Ryujin",
+      "Adrian Eisenberg",
+      "Nixon Brownlie",
+      "Rage Potter",
+      "Jake Tildesley",
+      "Rini Kaipo",
+      "Max Hartmann",
+      "Wilhelm Murkov",
+      "Richard Hicks",
+      "Mookie Maverick",
+      "Killua Zoldyck",
+      "Robert Mand",
+      "Alex Thompson",
+      "Jaxson Struth",
+      "Sunny Sunman",
+      "Marko Zajc",
+      "Matheus Vinicius",
+      "Stanisław Stonoga",
+      "Adam Pleskot"
+    ],
+    "sectorClassification": {
+      "rows": [
+        {
+          "driver": "Rikun Ryujin",
+          "vehicle": "Honda ARX-06",
+          "bestS1": "0:30.526",
+          "bestS2": "0:31.634",
+          "bestS3": "0:28.201",
+          "averageS1": "30.878",
+          "averageS2": "32.375",
+          "averageS3": "28.657"
+        },
+        {
+          "driver": "Wilhelm Murkov",
+          "vehicle": "Toyota GR010",
+          "bestS1": "0:30.685",
+          "bestS2": "0:31.335",
+          "bestS3": "0:28.466",
+          "averageS1": "30.927",
+          "averageS2": "31.891",
+          "averageS3": "28.774"
+        },
+        {
+          "driver": "Mael Vauclair",
+          "vehicle": "Ferrari 499P",
+          "bestS1": "0:30.859",
+          "bestS2": "0:31.521",
+          "bestS3": "0:28.119",
+          "averageS1": "30.994",
+          "averageS2": "31.843",
+          "averageS3": "28.677"
+        },
+        {
+          "driver": "Robin Sato",
+          "vehicle": "Ferrari 499P",
+          "bestS1": "0:30.821",
+          "bestS2": "0:31.436",
+          "bestS3": "0:28.245",
+          "averageS1": "31.108",
+          "averageS2": "31.746",
+          "averageS3": "28.634"
+        },
+        {
+          "driver": "Adrian Eisenberg",
+          "vehicle": "Toyota GR010",
+          "bestS1": "0:30.639",
+          "bestS2": "0:31.439",
+          "bestS3": "0:28.460",
+          "averageS1": "30.910",
+          "averageS2": "31.979",
+          "averageS3": "28.694"
+        },
+        {
+          "driver": "Ricky Johnson",
+          "vehicle": "Cadillac V-Series.R",
+          "bestS1": "0:30.877",
+          "bestS2": "0:31.359",
+          "bestS3": "0:28.382",
+          "averageS1": "31.496",
+          "averageS2": "31.909",
+          "averageS3": "28.612"
+        },
+        {
+          "driver": "Robert Mand",
+          "vehicle": "Porsche 963",
+          "bestS1": "0:30.466",
+          "bestS2": "0:31.734",
+          "bestS3": "0:28.679",
+          "averageS1": "31.014",
+          "averageS2": "32.271",
+          "averageS3": "29.107"
+        },
+        {
+          "driver": "Jake Tildesley",
+          "vehicle": "Honda ARX-06",
+          "bestS1": "0:30.861",
+          "bestS2": "0:31.781",
+          "bestS3": "0:28.240",
+          "averageS1": "30.929",
+          "averageS2": "31.901",
+          "averageS3": "28.463"
+        },
+        {
+          "driver": "Jaxson Struth",
+          "vehicle": "Lamborghini SC63",
+          "bestS1": "0:30.603",
+          "bestS2": "0:31.918",
+          "bestS3": "0:28.441",
+          "averageS1": "31.135",
+          "averageS2": "32.374",
+          "averageS3": "28.627"
+        },
+        {
+          "driver": "Mathias Kanst",
+          "vehicle": "Porsche 963",
+          "bestS1": "0:30.880",
+          "bestS2": "0:31.959",
+          "bestS3": "0:28.162",
+          "averageS1": "30.958",
+          "averageS2": "32.203",
+          "averageS3": "28.556"
+        },
+        {
+          "driver": "Mookie Maverick",
+          "vehicle": "Alpine A424",
+          "bestS1": "0:30.758",
+          "bestS2": "0:31.864",
+          "bestS3": "0:28.423",
+          "averageS1": "31.126",
+          "averageS2": "32.423",
+          "averageS3": "29.030"
+        },
+        {
+          "driver": "Seijuro Akashi",
+          "vehicle": "Porsche 963",
+          "bestS1": "0:30.879",
+          "bestS2": "0:31.920",
+          "bestS3": "0:28.260",
+          "averageS1": "31.026",
+          "averageS2": "32.204",
+          "averageS3": "28.456"
+        },
+        {
+          "driver": "Max Hartmann",
+          "vehicle": "Porsche 963",
+          "bestS1": "0:30.863",
+          "bestS2": "0:31.937",
+          "bestS3": "0:28.282",
+          "averageS1": "31.157",
+          "averageS2": "32.227",
+          "averageS3": "28.402"
+        },
+        {
+          "driver": "Alex Thompson",
+          "vehicle": "Peugeot 9X8",
+          "bestS1": "0:30.540",
+          "bestS2": "0:31.959",
+          "bestS3": "0:28.600",
+          "averageS1": "30.935",
+          "averageS2": "32.753",
+          "averageS3": "29.297"
+        },
+        {
+          "driver": "Rini Kaipo",
+          "vehicle": "Alpine A424",
+          "bestS1": "0:30.930",
+          "bestS2": "0:31.886",
+          "bestS3": "0:28.400",
+          "averageS1": "31.043",
+          "averageS2": "32.343",
+          "averageS3": "28.820"
+        },
+        {
+          "driver": "Richard Hicks",
+          "vehicle": "BMW M Hybrid",
+          "bestS1": "0:31.006",
+          "bestS2": "0:32.219",
+          "bestS3": "0:27.994",
+          "averageS1": "31.082",
+          "averageS2": "32.669",
+          "averageS3": "28.719"
+        },
+        {
+          "driver": "Rage Potter",
+          "vehicle": "BMW M Hybrid",
+          "bestS1": "0:30.795",
+          "bestS2": "0:31.900",
+          "bestS3": "0:28.526",
+          "averageS1": "31.377",
+          "averageS2": "32.470",
+          "averageS3": "28.573"
+        },
+        {
+          "driver": "Nixon Brownlie",
+          "vehicle": "Lamborghini SC63",
+          "bestS1": "0:31.019",
+          "bestS2": "0:32.140",
+          "bestS3": "0:28.120",
+          "averageS1": "31.080",
+          "averageS2": "32.935",
+          "averageS3": "28.599"
+        },
+        {
+          "driver": "Killua Zoldyck",
+          "vehicle": "Peugeot 9X8",
+          "bestS1": "0:30.882",
+          "bestS2": "0:32.178",
+          "bestS3": "0:28.485",
+          "averageS1": "31.048",
+          "averageS2": "32.755",
+          "averageS3": "29.018"
+        },
+        {
+          "driver": "Sunny Sunman",
+          "vehicle": "Cadillac V-Series.R",
+          "bestS1": "0:31.199",
+          "bestS2": "0:31.960",
+          "bestS3": "0:28.662",
+          "averageS1": "31.252",
+          "averageS2": "32.314",
+          "averageS3": "28.957"
+        },
+        {
+          "driver": "Matheus Vinicius",
+          "vehicle": "SCG 007",
+          "bestS1": "0:30.782",
+          "bestS2": "0:32.618",
+          "bestS3": "0:28.783",
+          "averageS1": "31.212",
+          "averageS2": "33.326",
+          "averageS3": "29.281"
+        },
+        {
+          "driver": "Marko Zajc",
+          "vehicle": "SCG 007",
+          "bestS1": "0:31.219",
+          "bestS2": "0:32.542",
+          "bestS3": "0:28.818",
+          "averageS1": "31.248",
+          "averageS2": "32.770",
+          "averageS3": "29.048"
+        },
+        {
+          "driver": "Adam Pleskot",
+          "vehicle": "SCG 007",
+          "bestS1": "0:30.938",
+          "bestS2": "0:33.141",
+          "bestS3": "0:29.284",
+          "averageS1": "31.601",
+          "averageS2": "33.608",
+          "averageS3": "29.412"
+        },
+        {
+          "driver": "Stanisław Stonoga",
+          "vehicle": "SCG 007",
+          "bestS1": "0:31.527",
+          "bestS2": "0:33.074",
+          "bestS3": "0:29.079",
+          "averageS1": "31.934",
+          "averageS2": "33.930",
+          "averageS3": "29.510"
+        }
+      ],
+      "fastest": [
+        {
+          "sector": "Sector 1",
+          "time": "0:30.466",
+          "driver": "Robert Mand",
+          "manufacturer": "Porsche"
+        },
+        {
+          "sector": "Sector 2",
+          "time": "0:31.335",
+          "driver": "Wilhelm Murkov",
+          "manufacturer": "Toyota"
+        },
+        {
+          "sector": "Sector 3",
+          "time": "0:27.994",
+          "driver": "Richard Hicks",
+          "manufacturer": "BMW"
+        }
+      ]
+    },
+    "awards": [
+      {
+        "category": "Outright fastest lap",
+        "driver": "Rikun Ryujin",
+        "result": "1:30.361"
+      },
+      {
+        "category": "Fastest average lap",
+        "driver": "Mael Vauclair",
+        "result": "1:31.419"
+      },
+      {
+        "category": "Fastest median lap",
+        "driver": "Ricky Johnson",
+        "result": "1:30.903"
+      },
+      {
+        "category": "Best five-lap average",
+        "driver": "Rikun Ryujin",
+        "result": "1:30.688"
+      },
+      {
+        "category": "Most consistent",
+        "driver": "Nixon Brownlie",
+        "result": "0.602s deviation"
+      },
+      {
+        "category": "Smallest average deficit to personal best",
+        "driver": "Mathias Kanst",
+        "result": "+0.547s"
+      },
+      {
+        "category": "Fastest sector 1",
+        "driver": "Robert Mand",
+        "result": "30.466s"
+      },
+      {
+        "category": "Fastest sector 2",
+        "driver": "Wilhelm Murkov",
+        "result": "31.335s"
+      },
+      {
+        "category": "Fastest sector 3",
+        "driver": "Richard Hicks",
+        "result": "27.994s"
+      },
+      {
+        "category": "Highest top speed",
+        "driver": "Marko Zajc",
+        "result": "328.8 km/h"
+      },
+      {
+        "category": "Best average manufacturer pace",
+        "driver": "Ferrari",
+        "result": "1:31.484"
+      }
+    ]
+  }
 }

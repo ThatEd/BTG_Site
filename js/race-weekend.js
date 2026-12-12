@@ -1346,29 +1346,48 @@ window.BTG = window.BTG || {};
       return '<div class="text-center text-sm text-muted-text py-8">Pre-season testing classification is not available.</div>';
     }
     var rows = data.results;
+    var report = data.report || {};
+    var summary = report.summary || {};
     var html = '<section class="rounded-md border border-white/[0.07] bg-[#161618] p-4 mb-4">';
     html += '<div class="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-light">XGT · ' + esc(data.session || 'Pre-Season Testing') + '</div>';
-    html += '<h3 class="mt-1 text-xl font-black text-white">Kyalami Classification</h3>';
+    html += '<h3 class="mt-1 text-xl font-black text-white">Kyalami — Pre-Season Testing Report</h3>';
     html += '<p class="mt-2 text-sm text-secondary-text">' + esc(data.date || '3 February 2024') + ' · Extended practice session · No championship points.</p>';
     html += '</section>';
 
-    var headers = ['Pos', 'Driver', 'Team', 'Manufacturer', 'Vehicle', 'S1', 'S2', 'S3', 'Best Lap', 'Gap'];
+    html += '<section class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">';
+    html += testingHighlight('Fastest driver', summary.fastestDriver, summary.fastestLap + ' · ' + summary.fastestManufacturer);
+    html += testingHighlight('Best average pace', summary.bestAverageDriver, summary.bestAverageLap + ' · ' + summary.bestAverageManufacturer);
+    html += testingHighlight('Highest top speed', summary.highestTopSpeed + ' km/h', summary.topSpeedDriver + ' · ' + summary.topSpeedManufacturer);
+    html += testingHighlight('Most consistent', summary.mostConsistentDriver, summary.mostConsistentDeviation + ' standard deviation');
+    html += '</section>';
+    html += '<section class="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">';
+    html += testingKpi(summary.drivers, 'Drivers');
+    html += testingKpi(summary.manufacturers, 'Manufacturers');
+    html += testingKpi(summary.timedLaps, 'Available timed laps');
+    html += testingKpi(summary.fieldSpread, 'Field spread');
+    html += '</section>';
+
+    html += testingSectionHeading('Overall testing classification', 'Ranked by fastest lap; original benchmark times retained with session performance statistics.');
+    var headers = ['Pos', 'Driver', 'Team', 'Manufacturer', 'Best Lap', 'Gap', 'Gap Ahead', 'Timed Laps', 'Avg Lap', 'Median Lap', 'Best 5 Avg', 'Std. Dev.', 'Top Speed'];
     html += '<section class="overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]">';
-    html += '<div class="rw-result-grid grid min-w-[1040px]" style="grid-template-columns:42px minmax(150px,1.3fr) minmax(145px,1.2fr) minmax(110px,.9fr) minmax(130px,1fr) repeat(3,minmax(78px,.7fr)) minmax(90px,.8fr) minmax(70px,.6fr);font-size:11px;">';
+    html += '<div class="rw-result-grid grid min-w-[1700px]" style="grid-template-columns:42px minmax(155px,1.3fr) minmax(175px,1.35fr) minmax(118px,.9fr) repeat(3,minmax(88px,.75fr)) minmax(74px,.55fr) repeat(4,minmax(92px,.8fr)) minmax(88px,.7fr);font-size:11px;">';
     headers.forEach(function (h) {
       html += '<div class="px-2 py-2 border-b border-white/10 bg-base-header font-black uppercase tracking-[0.04em] text-muted-text">' + h + '</div>';
     });
     rows.forEach(function (r, i) {
       var bg = i % 2 ? 'bg-black/25' : 'bg-white/[0.018]';
       var manufacturer = String(r.vehicle || '').split(/\s+/)[0];
-      var vals = [String(i + 1), r.driver, r.team || '—', manufacturer || '—', r.vehicle || '—', r.s1 || '—', r.s2 || '—', r.s3 || '—', r.bestLap, r.gap || '—'];
+      var vals = [String(i + 1), r.driver, r.team || '—', manufacturer || '—', r.bestLap, r.gap || '—', r.gapAhead || '—', r.timedLaps == null ? '—' : String(r.timedLaps), r.averageLap || '—', r.medianLap || '—', r.bestFiveAverage || '—', r.standardDeviation || '—', r.topSpeed == null ? '—' : r.topSpeed.toFixed(1)];
       vals.forEach(function (v, j) {
         var cls = 'min-w-0 overflow-hidden truncate px-2 py-2 border-b border-white/[0.04] ' + bg;
         if (j === 0) cls += ' font-mono text-muted-text';
         else if (j === 1) cls += ' font-black text-white';
-        else if (j >= 5) cls += ' font-mono text-secondary-text';
+        else if (j >= 4) cls += ' font-mono text-secondary-text';
         else cls += ' text-secondary-text';
-        if (j === 8 && i === 0) cls += ' text-purple-300 font-black';
+        if ((j === 4 || j === 10) && i === 0) cls += ' text-purple-300 font-black';
+        if (j === 8 && r.driver === summary.bestAverageDriver) cls += ' text-emerald-300 font-black';
+        if (j === 11 && r.driver === summary.mostConsistentDriver) cls += ' text-emerald-300 font-black';
+        if (j === 12 && r.driver === summary.topSpeedDriver) cls += ' text-amber-300 font-black';
         var content = esc(v);
         if (j === 2 && r.team) content = testingTeamLogo(r.team) + content;
         if (j === 3 && r.vehicle) content = testingManufacturerLogo(manufacturer, r.team) + content;
@@ -1377,17 +1396,100 @@ window.BTG = window.BTG || {};
     });
     html += '</div></section>';
 
-    html += '<section class="mt-4 rounded border border-white/[0.07] bg-white/[0.02] p-4">';
-    html += '<div class="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-light">Sector benchmarks</div>';
-    html += '<div class="mt-3 grid gap-2 sm:grid-cols-4">';
+    html += testingSectionHeading('Sector timing classification', 'Best and average sector times for every driver.');
+    var sectorRows = report.sectorClassification && report.sectorClassification.rows || [];
+    html += '<section class="mb-5 overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]"><div class="grid min-w-[980px]" style="grid-template-columns:42px minmax(160px,1.2fr) minmax(150px,1fr) repeat(6,minmax(90px,.8fr));font-size:11px;">';
+    ['Pos','Driver','Vehicle','Best S1','Best S2','Best S3','Avg S1','Avg S2','Avg S3'].forEach(function(h){html += testingTableHeader(h);});
+    sectorRows.forEach(function(s,i){
+      var bg=i%2?'bg-black/25':'bg-white/[0.018]';
+      var vals=[String(i+1),s.driver,s.vehicle,s.bestS1,s.bestS2,s.bestS3,s.averageS1,s.averageS2,s.averageS3];
+      vals.forEach(function(v,j){
+        var cls='min-w-0 overflow-hidden truncate px-2 py-2 border-b border-white/[0.04] '+bg+(j===1?' font-black text-white':j===0?' font-mono text-muted-text':' font-mono text-secondary-text');
+        var content=esc(v||'—');
+        if(j===2&&s.vehicle)content=testingManufacturerLogo(String(s.vehicle).split(/\s+/)[0],'')+content;
+        html+='<div class="'+cls+'" title="'+escAttr(v||'—')+'">'+content+'</div>';
+      });
+    });
+    html += '</div></section>';
+
+    html += testingSectionHeading('Sector benchmarks');
+    html += '<section class="mb-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">';
     (data.sectors || []).forEach(function (s) {
       var sectorTeamLogo = s.team && s.team !== '—' ? testingTeamLogo(s.team) : '';
       var sectorMakeLogo = s.manufacturer && s.manufacturer !== '—' ? testingManufacturerLogo(s.manufacturer, s.team) : '';
       html += '<div class="rounded border border-white/[0.06] bg-black/20 p-3"><div class="text-[9px] uppercase tracking-wider text-muted-text">' + esc(s.label) + '</div><div class="mt-1 font-mono font-black text-white">' + esc(s.time) + '</div><div class="mt-1 flex items-center gap-1 text-xs text-secondary-text">' + sectorTeamLogo + esc(s.team) + '</div><div class="mt-1 flex items-center gap-1 text-[10px] text-muted-text">' + sectorMakeLogo + esc(s.manufacturer || '—') + '</div><div class="text-xs text-secondary-text">' + esc(s.driver) + '</div></div>';
     });
     html += '</div></section>';
-    html += '<p class="mt-3 text-xs text-muted-text">Additional testing data will be added after the next data-capture session.</p>';
+
+    var paceOrder=report.averagePaceOrder||[];
+    html += testingSectionHeading('Average pace classification', 'Ranked by average lap time rather than outright best lap.');
+    html += '<section class="mb-5 overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]"><div class="grid min-w-[760px]" style="grid-template-columns:42px minmax(170px,1.3fr) minmax(170px,1.3fr) minmax(100px,.8fr) minmax(110px,.9fr);font-size:11px;">';
+    ['Pos','Driver','Team','Average Lap','Gap to Leader'].forEach(function(h){html += testingTableHeader(h);});
+    paceOrder.forEach(function(name,i){
+      var r=rows.find(function(x){return x.driver===name;}); if(!r)return;
+      var gap=i===0?'—':'+'+(secondsFromLap(r.averageLap)-secondsFromLap(rows.find(function(x){return x.driver===paceOrder[0];}).averageLap)).toFixed(3);
+      var bg=i%2?'bg-black/25':'bg-white/[0.018]';
+      [String(i+1),r.driver,r.team||'—',r.averageLap,gap].forEach(function(v,j){
+        var content=esc(v);
+        if(j===2&&r.team)content=testingTeamLogo(r.team)+content;
+        html+='<div class="min-w-0 overflow-hidden truncate px-2 py-2 border-b border-white/[0.04] '+bg+(j===1?' font-black text-white':' text-secondary-text')+'" title="'+escAttr(v)+'">'+content+'</div>';
+      });
+    });
+    html += '</div></section>';
+
+    html += testingSectionHeading('Manufacturer classification', 'Best lap, aggregate pace, timed laps and top speed by manufacturer.');
+    var makes=report.manufacturerClassification||[];
+    html += '<section class="mb-5 overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]"><div class="grid min-w-[950px]" style="grid-template-columns:42px minmax(145px,1.2fr) 80px repeat(5,minmax(100px,.9fr));font-size:11px;">';
+    ['Pos','Manufacturer','Drivers','Best Lap','Gap','Timed Laps','Avg Lap','Top Speed'].forEach(function(h){html += testingTableHeader(h);});
+    makes.forEach(function(m,i){
+      var bg=i%2?'bg-black/25':'bg-white/[0.018]';
+      var vals=[String(i+1),m.manufacturer,String(m.drivers),m.bestLap,m.gap,m.timedLaps,m.averageLap,m.topSpeed.toFixed(1)+' km/h'];
+      vals.forEach(function(v,j){
+        var content=esc(v);
+        if(j===1)content=testingManufacturerLogo(m.manufacturer,'')+content;
+        html+='<div class="min-w-0 overflow-hidden truncate px-2 py-2 border-b border-white/[0.04] '+bg+(j===1?' font-black text-white':' text-secondary-text')+'" title="'+escAttr(v)+'">'+content+'</div>';
+      });
+    });
+    html += '</div></section>';
+
+    html += testingSectionHeading('Speed trap classification', 'Top 10 recorded maximum speeds · Top speeds in km/h.');
+    html += '<section class="mb-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">';
+    (report.speedTrap||[]).forEach(function(x,i){
+      html+='<div class="rounded border border-white/[0.06] bg-black/20 p-3"><div class="text-[9px] uppercase tracking-wider text-muted-text">#'+(i+1)+'</div><div class="mt-1 text-sm font-bold text-white">'+esc(x.driver)+'</div><div class="font-mono font-black text-amber-300">'+Number(x.speed).toFixed(1)+' km/h</div></div>';
+    });
+    html+='</section>';
+
+    html += testingSectionHeading('Testing performance awards');
+    html += '<section class="mb-5 overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]"><div class="grid min-w-[620px]" style="grid-template-columns:minmax(260px,1.4fr) minmax(180px,1fr) minmax(160px,.9fr);font-size:11px;">';
+    ['Category','Award','Result'].forEach(function(h){html += testingTableHeader(h);});
+    (report.awards||[]).forEach(function(a,i){
+      var bg=i%2?'bg-black/25':'bg-white/[0.018]';
+      [a.category,a.driver,a.result].forEach(function(v,j){html+='<div class="min-w-0 overflow-hidden truncate px-2 py-2 border-b border-white/[0.04] '+bg+(j===0?' font-semibold text-white':' text-secondary-text')+'" title="'+escAttr(v)+'">'+esc(v)+'</div>';});
+    });
+    html+='</div></section>';
+    html += '<p class="mt-3 text-xs text-muted-text">Best 5 Avg is the average of each driver’s five fastest eligible laps. All 341 available timed laps are included in the aggregate metrics.</p>';
     return html;
+  }
+
+  function testingHighlight(label, value, detail) {
+    return '<div class="rounded-md border border-white/[0.07] bg-[#161618] p-3"><div class="text-[9px] font-bold uppercase tracking-wider text-muted-text">'+esc(label)+'</div><div class="mt-1 text-base font-black text-white">'+esc(value||'—')+'</div><div class="mt-1 text-xs text-secondary-text">'+esc(detail||'')+'</div></div>';
+  }
+
+  function testingKpi(value,label) {
+    return '<div class="rounded border border-white/[0.07] bg-white/[0.03] p-3"><div class="text-xl font-black text-white">'+esc(value==null?'—':value)+'</div><div class="text-[10px] uppercase tracking-wider text-muted-text">'+esc(label)+'</div></div>';
+  }
+
+  function testingSectionHeading(title,subtitle) {
+    return '<div class="mb-2 mt-5"><h4 class="text-sm font-black text-white">'+esc(title)+'</h4>'+(subtitle?'<p class="mt-1 text-xs text-muted-text">'+esc(subtitle)+'</p>':'')+'</div>';
+  }
+
+  function testingTableHeader(label) {
+    return '<div class="px-2 py-2 border-b border-white/10 bg-base-header font-black uppercase tracking-[0.04em] text-muted-text">'+esc(label)+'</div>';
+  }
+
+  function secondsFromLap(time) {
+    var match=String(time||'').match(/^(\d+):(\d+\.\d+)$/);
+    return match?Number(match[1])*60+Number(match[2]):0;
   }
 
   function testingTeamLogo(teamName) {
