@@ -1375,7 +1375,7 @@ window.BTG = window.BTG || {};
         if (j === 8 && i === 0) cls += ' text-purple-300 font-black';
         var content = esc(v);
         if (j === 2 && r.team) content = testingTeamLogo(r.team) + content;
-        if (j === 3 && r.vehicle) content = testingManufacturerLogo(r.vehicle) + content;
+        if (j === 3 && r.vehicle) content = testingManufacturerLogo(manufacturer, r.team) + content;
         html += '<div class="' + cls + '" title="' + escAttr(v) + '">' + content + '</div>';
       });
     });
@@ -1386,7 +1386,7 @@ window.BTG = window.BTG || {};
     html += '<div class="mt-3 grid gap-2 sm:grid-cols-4">';
     (data.sectors || []).forEach(function (s) {
       var sectorTeamLogo = s.team && s.team !== '—' ? testingTeamLogo(s.team) : '';
-      var sectorMakeLogo = s.manufacturer && s.manufacturer !== '—' ? testingManufacturerLogo(s.manufacturer) : '';
+      var sectorMakeLogo = s.manufacturer && s.manufacturer !== '—' ? testingManufacturerLogo(s.manufacturer, s.team) : '';
       html += '<div class="rounded border border-white/[0.06] bg-black/20 p-3"><div class="text-[9px] uppercase tracking-wider text-muted-text">' + esc(s.label) + '</div><div class="mt-1 font-mono font-black text-white">' + esc(s.time) + '</div><div class="mt-1 flex items-center gap-1 text-xs text-secondary-text">' + sectorTeamLogo + esc(s.team) + '</div><div class="mt-1 flex items-center gap-1 text-[10px] text-muted-text">' + sectorMakeLogo + esc(s.manufacturer || '—') + '</div><div class="text-xs text-secondary-text">' + esc(s.driver) + '</div></div>';
     });
     html += '</div></section>';
@@ -1395,27 +1395,24 @@ window.BTG = window.BTG || {};
   }
 
   function testingTeamLogo(teamName) {
-    var logos = {
-      'Baxi DC Racing': 'Xiaomi.webp',
-      'B-Max': 'B-Max.png',
-      'Inter Europol Competition': 'IEC.png',
-      'Haas Racing': 'Haas.png',
-      'Andretti Global': 'Andretti.png',
-      'Scuderia Cetilar Shell': 'Cetilar_Racing.png',
-      'High Class Racing': 'High_Class_Racing_team_full_logo.png',
-      'Schubert Motorsport': 'Schubert.png',
-      'ARC Bratislava': 'ARC_Bratislava.png',
-      'TF Sport': 'TF_SPORT.png'
-    };
-    var file = logos[teamName];
-    if (file) return '<img class="rw-team-logo mr-1 inline-block" src="logos/teams/' + file + '" alt="' + escAttr(teamName) + '" style="height:18px;max-width:62px;object-fit:contain;vertical-align:middle;" onerror="this.style.display=\'none\'">';
-    if (BTG.teamLogoCandidates(teamName, 'XGT').length) return teamLogoHtml(teamName, 18);
-    return '';
+    var logo = BTG.teamLogoImg(teamName, 'XGT', 24);
+    logo = logo.replace(/style="[^"]*"/, 'style="width:100%;height:100%;object-fit:contain;padding:2px;"');
+    var color = BTG.DBCache && BTG.DBCache.teamColorHex ? BTG.DBCache.teamColorHex(teamName) : '';
+    return '<span class="rw-test-logo-square mr-1" style="background-color:' + escAttr(color || '#303038') + ';">' + logo + '</span>';
   }
 
-  function testingManufacturerLogo(vehicle) {
-    var logo = BTG.carLogoImg(vehicle, 'XGT', 18);
-    return logo.replace(/style="object-fit:contain;max-width:90px;"/, 'class="rw-team-logo mr-1 inline-block" style="height:18px;max-width:42px;object-fit:contain;vertical-align:middle;"');
+  function testingManufacturerLogo(vehicle, teamName) {
+    var teamForMake = {
+      Porsche: 'Baxi DC Racing',
+      Toyota: 'Inter Europol Competition',
+      BMW: 'Schubert Motorsport'
+    };
+    return String(vehicle || '').split(/\s*\+\s*/).filter(Boolean).map(function (make) {
+      var logo = BTG.carLogoImg(make, 'XGT', 24);
+      logo = logo.replace(/style="[^"]*"/, 'style="width:100%;height:100%;object-fit:contain;padding:2px;"');
+      var color = BTG.DBCache && BTG.DBCache.teamColorHex ? BTG.DBCache.teamColorHex(teamName || teamForMake[make] || '') : '';
+      return '<span class="rw-test-logo-square mr-1" style="background-color:' + escAttr(color || '#303038') + ';">' + logo + '</span>';
+    }).join('');
   }
 
   /* ── Head-to-Head: compare drivers on the same car ─────────────────────── */

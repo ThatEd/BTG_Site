@@ -592,7 +592,19 @@ select option { background: #3a3a3a; color: #ffffff; }
   border-bottom: 2px solid var(--art-accent, var(--team-accent));
 }
 .article-body td { padding: 8px 12px; border-bottom: 1px solid var(--edge); color: var(--art-soft, var(--copy-soft)); }
-.article-body table td img { display: inline-block; width: auto; height: 19px; max-width: 46px; margin: 0 7px 0 0; border: 0; object-fit: contain; vertical-align: middle; }
+.article-body table td img { display: inline-block; width: 24px; height: 24px; max-width: 24px; margin: 0; border: 0; object-fit: contain; vertical-align: middle; }
+.article-body table td .team-logo-square { display: inline-flex; flex: 0 0 24px; width: 24px; height: 24px; margin-right: 7px; padding: 2px; box-sizing: border-box; align-items: center; justify-content: center; vertical-align: middle; }
+.article-body table td .team-logo-square img { display: block; width: 100%; height: 100%; max-width: 100%; margin: 0; padding: 0; border: 0; object-fit: contain; }
+.article-body table td .logo-bg-arc { background: #ffff00; }
+.article-body table td .logo-bg-tf { background: #fcb026; }
+.article-body table td .logo-bg-baxi { background: #ff6900; }
+.article-body table td .logo-bg-iec { background: #80e465; }
+.article-body table td .logo-bg-schubert { background: #ffffff; }
+.article-body table td .logo-bg-bmax { background: #af0000; }
+.article-body table td .logo-bg-haas { background: #c40003; }
+.article-body table td .logo-bg-andretti { background: #016ffd; }
+.article-body table td .logo-bg-cetilar { background: #ffd500; }
+.article-body table td .logo-bg-highclass { background: #530101; }
 .article-body tr:last-child td { border-bottom: none; }
 .article-body tr:hover td { background: var(--card-raised); }
 
