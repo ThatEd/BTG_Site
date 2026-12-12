@@ -304,16 +304,19 @@ BTG.carLogoCandidates = function(carName, series) {
   function push(p) { if (p && out.indexOf(p) === -1) out.push(p); }
   var variants = BTG.logoNameVariants(mfr);
 
+  // Manufacturer marks must win over series/team artwork (e.g. Cadillac
+  // manufacturer logo must never resolve to Andretti's team logo).
+  variants.forEach(function(v) {
+    push('logos/brands/' + v + '.png');
+    push('logos/brands/' + v + '.webp');
+    push('logos/brands/' + v + '.svg');
+  });
   if (series) {
     variants.forEach(function(v) {
       push('logos/teams/' + series + '/' + v + '.png');
       push('logos/teams/' + series + '/' + v + '.webp');
     });
   }
-  variants.forEach(function(v) {
-    push('logos/brands/' + v + '.png');
-    push('logos/brands/' + v + '.webp');
-  });
   variants.forEach(function(v) {
     push('logos/teams/' + v + '.png');
     push('logos/teams/' + v + '.webp');

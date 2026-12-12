@@ -1367,72 +1367,44 @@ window.BTG = window.BTG || {};
     html += testingKpi(summary.fieldSpread, 'Field spread');
     html += '</section>';
 
-    html += testingSectionHeading('Overall testing classification', 'Ranked by fastest lap; original benchmark times retained with session performance statistics.');
-    var headers = ['Pos', 'Driver', 'Team', 'Manufacturer', 'Best Lap', 'Gap', 'Gap Ahead', 'Timed Laps', 'Avg Lap', 'Median Lap', 'Best 5 Avg', 'Std. Dev.', 'Top Speed'];
-    html += '<section class="overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]">';
-    html += '<div class="rw-result-grid grid min-w-[1700px]" style="grid-template-columns:42px minmax(155px,1.3fr) minmax(175px,1.35fr) minmax(118px,.9fr) repeat(3,minmax(88px,.75fr)) minmax(74px,.55fr) repeat(4,minmax(92px,.8fr)) minmax(88px,.7fr);font-size:11px;">';
-    headers.forEach(function (h) {
-      html += '<div class="px-2 py-2 border-b border-white/10 bg-base-header font-black uppercase tracking-[0.04em] text-muted-text">' + h + '</div>';
-    });
-    rows.forEach(function (r, i) {
-      var bg = i % 2 ? 'bg-black/25' : 'bg-white/[0.018]';
-      var manufacturer = String(r.vehicle || '').split(/\s+/)[0];
-      var vals = [String(i + 1), r.driver, r.team || '—', manufacturer || '—', r.bestLap, r.gap || '—', r.gapAhead || '—', r.timedLaps == null ? '—' : String(r.timedLaps), r.averageLap || '—', r.medianLap || '—', r.bestFiveAverage || '—', r.standardDeviation || '—', r.topSpeed == null ? '—' : r.topSpeed.toFixed(1)];
-      vals.forEach(function (v, j) {
-        var cls = 'min-w-0 overflow-hidden truncate px-2 py-2 border-b border-white/[0.04] ' + bg;
-        if (j === 0) cls += ' font-mono text-muted-text';
-        else if (j === 1) cls += ' font-black text-white';
-        else if (j >= 4) cls += ' font-mono text-secondary-text';
-        else cls += ' text-secondary-text';
-        if ((j === 4 || j === 10) && i === 0) cls += ' text-purple-300 font-black';
-        if (j === 8 && r.driver === summary.bestAverageDriver) cls += ' text-emerald-300 font-black';
-        if (j === 11 && r.driver === summary.mostConsistentDriver) cls += ' text-emerald-300 font-black';
-        if (j === 12 && r.driver === summary.topSpeedDriver) cls += ' text-amber-300 font-black';
-        var content = esc(v);
-        if (j === 2 && r.team) content = testingTeamLogo(r.team) + content;
-        if (j === 3 && r.vehicle) content = testingManufacturerLogo(manufacturer, r.team) + content;
-        html += '<div class="' + cls + '" title="' + escAttr(v) + '">' + content + '</div>';
-      });
-    });
-    html += '</div></section>';
-
-    html += testingSectionHeading('Sector timing classification', 'Best and average sector times for every driver.');
-    var sectorRows = report.sectorClassification && report.sectorClassification.rows || [];
-    html += '<section class="mb-5 overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]"><div class="grid min-w-[980px]" style="grid-template-columns:42px minmax(160px,1.2fr) minmax(150px,1fr) repeat(6,minmax(90px,.8fr));font-size:11px;">';
-    ['Pos','Driver','Vehicle','Best S1','Best S2','Best S3','Avg S1','Avg S2','Avg S3'].forEach(function(h){html += testingTableHeader(h);});
-    sectorRows.forEach(function(s,i){
-      var bg=i%2?'bg-black/25':'bg-white/[0.018]';
-      var vals=[String(i+1),s.driver,s.vehicle,s.bestS1,s.bestS2,s.bestS3,s.averageS1,s.averageS2,s.averageS3];
-      vals.forEach(function(v,j){
-        var cls='min-w-0 overflow-hidden truncate px-2 py-2 border-b border-white/[0.04] '+bg+(j===1?' font-black text-white':j===0?' font-mono text-muted-text':' font-mono text-secondary-text');
-        var content=esc(v||'—');
-        if(j===2&&s.vehicle)content=testingManufacturerLogo(String(s.vehicle).split(/\s+/)[0],'')+content;
-        html+='<div class="'+cls+'" title="'+escAttr(v||'—')+'">'+content+'</div>';
-      });
-    });
-    html += '</div></section>';
-
-    html += testingSectionHeading('Sector benchmarks');
-    html += '<section class="mb-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">';
-    (data.sectors || []).forEach(function (s) {
-      var sectorTeamLogo = s.team && s.team !== '—' ? testingTeamLogo(s.team) : '';
-      var sectorMakeLogo = s.manufacturer && s.manufacturer !== '—' ? testingManufacturerLogo(s.manufacturer, s.team) : '';
-      html += '<div class="rounded border border-white/[0.06] bg-black/20 p-3"><div class="text-[9px] uppercase tracking-wider text-muted-text">' + esc(s.label) + '</div><div class="mt-1 font-mono font-black text-white">' + esc(s.time) + '</div><div class="mt-1 flex items-center gap-1 text-xs text-secondary-text">' + sectorTeamLogo + esc(s.team) + '</div><div class="mt-1 flex items-center gap-1 text-[10px] text-muted-text">' + sectorMakeLogo + esc(s.manufacturer || '—') + '</div><div class="text-xs text-secondary-text">' + esc(s.driver) + '</div></div>';
-    });
-    html += '</div></section>';
-
+    html += testingSectionHeading('Overall testing classification', 'Ranked by fastest lap. All driver pace, sector, speed-trap, and award data is consolidated into this horizontally scrollable table.');
     var paceOrder=report.averagePaceOrder||[];
-    html += testingSectionHeading('Average pace classification', 'Ranked by average lap time rather than outright best lap.');
-    html += '<section class="mb-5 overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]"><div class="grid min-w-[760px]" style="grid-template-columns:42px minmax(170px,1.3fr) minmax(170px,1.3fr) minmax(100px,.8fr) minmax(110px,.9fr);font-size:11px;">';
-    ['Pos','Driver','Team','Average Lap','Gap to Leader'].forEach(function(h){html += testingTableHeader(h);});
-    paceOrder.forEach(function(name,i){
-      var r=rows.find(function(x){return x.driver===name;}); if(!r)return;
-      var gap=i===0?'—':'+'+(secondsFromLap(r.averageLap)-secondsFromLap(rows.find(function(x){return x.driver===paceOrder[0];}).averageLap)).toFixed(3);
+    var avgLeader=rows.find(function(r){return r.driver===paceOrder[0];});
+    var awardsByDriver={};
+    (report.awards||[]).forEach(function(a){
+      if(rows.some(function(r){return r.driver===a.driver;})){
+        (awardsByDriver[a.driver]=awardsByDriver[a.driver]||[]).push(a.category);
+      }
+    });
+    var sectorByDriver={};
+    (report.sectorClassification && report.sectorClassification.rows || []).forEach(function(s){sectorByDriver[s.driver]=s;});
+    var headers=['Pos','Driver','Team','Make','Best Lap','Gap','Gap Ahead','Laps','Avg #','Avg Lap','Avg Gap','Median','Best 5','Std. Dev.','Top km/h','Best S1','Avg S1','Best S2','Avg S2','Best S3','Avg S3','Awards'];
+    html += '<section class="mb-5 overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]">';
+    html += '<div class="rw-result-grid grid min-w-[2500px]" style="grid-template-columns:42px minmax(150px,1.2fr) minmax(170px,1.3fr) minmax(105px,.8fr) repeat(3,minmax(80px,.7fr)) 54px 58px repeat(4,minmax(84px,.75fr)) 82px repeat(6,minmax(78px,.7fr)) minmax(190px,1.5fr);font-size:10px;">';
+    headers.forEach(function(h){html+=testingTableHeader(h);});
+    rows.forEach(function(r,i){
       var bg=i%2?'bg-black/25':'bg-white/[0.018]';
-      [String(i+1),r.driver,r.team||'—',r.averageLap,gap].forEach(function(v,j){
+      var make=String(r.vehicle||'').split(/\s+/)[0];
+      var avgRank=paceOrder.indexOf(r.driver);
+      var avgGap=avgRank<=0?'—':secondsFromLap(r.averageLap)-secondsFromLap(avgLeader&&avgLeader.averageLap);
+      avgGap=avgRank<=0?'—':'+'+avgGap.toFixed(3);
+      var sr=sectorByDriver[r.driver]||{};
+      var awardText=(awardsByDriver[r.driver]||[]).join(' · ')||'—';
+      var vals=[String(i+1),r.driver,r.team||'—',make||'—',r.bestLap,r.gap||'—',r.gapAhead||'—',String(r.timedLaps==null?'—':r.timedLaps),avgRank<0?'—':String(avgRank+1),r.averageLap||'—',avgGap,r.medianLap||'—',r.bestFiveAverage||'—',r.standardDeviation||'—',r.topSpeed==null?'—':r.topSpeed.toFixed(1),sr.bestS1||r.s1||'—',sr.averageS1||'—',sr.bestS2||r.s2||'—',sr.averageS2||'—',sr.bestS3||r.s3||'—',sr.averageS3||'—',awardText];
+      vals.forEach(function(v,j){
+        var cls='min-w-0 overflow-hidden truncate px-2 py-2 border-b border-white/[0.04] '+bg;
+        if(j===0||j===7||j===8)cls+=' font-mono text-muted-text';
+        else if(j===1)cls+=' font-black text-white';
+        else if(j===21)cls+=' text-amber-200';
+        else cls+=' font-mono text-secondary-text';
+        if(j===4&&i===0)cls+=' text-purple-300 font-black';
+        if(j===9&&r.driver===summary.bestAverageDriver)cls+=' text-emerald-300 font-black';
+        if(j===13&&r.driver===summary.mostConsistentDriver)cls+=' text-emerald-300 font-black';
+        if(j===14&&r.driver===summary.topSpeedDriver)cls+=' text-amber-300 font-black';
         var content=esc(v);
         if(j===2&&r.team)content=testingTeamLogo(r.team)+content;
-        html+='<div class="min-w-0 overflow-hidden truncate px-2 py-2 border-b border-white/[0.04] '+bg+(j===1?' font-black text-white':' text-secondary-text')+'" title="'+escAttr(v)+'">'+content+'</div>';
+        if(j===3&&make)content=testingManufacturerLogo(make,r.team)+content;
+        html+='<div class="'+cls+'" title="'+escAttr(v)+'">'+content+'</div>';
       });
     });
     html += '</div></section>';
@@ -1452,22 +1424,7 @@ window.BTG = window.BTG || {};
     });
     html += '</div></section>';
 
-    html += testingSectionHeading('Speed trap classification', 'Top 10 recorded maximum speeds · Top speeds in km/h.');
-    html += '<section class="mb-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">';
-    (report.speedTrap||[]).forEach(function(x,i){
-      html+='<div class="rounded border border-white/[0.06] bg-black/20 p-3"><div class="text-[9px] uppercase tracking-wider text-muted-text">#'+(i+1)+'</div><div class="mt-1 text-sm font-bold text-white">'+esc(x.driver)+'</div><div class="font-mono font-black text-amber-300">'+Number(x.speed).toFixed(1)+' km/h</div></div>';
-    });
-    html+='</section>';
-
-    html += testingSectionHeading('Testing performance awards');
-    html += '<section class="mb-5 overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]"><div class="grid min-w-[620px]" style="grid-template-columns:minmax(260px,1.4fr) minmax(180px,1fr) minmax(160px,.9fr);font-size:11px;">';
-    ['Category','Award','Result'].forEach(function(h){html += testingTableHeader(h);});
-    (report.awards||[]).forEach(function(a,i){
-      var bg=i%2?'bg-black/25':'bg-white/[0.018]';
-      [a.category,a.driver,a.result].forEach(function(v,j){html+='<div class="min-w-0 overflow-hidden truncate px-2 py-2 border-b border-white/[0.04] '+bg+(j===0?' font-semibold text-white':' text-secondary-text')+'" title="'+escAttr(v)+'">'+esc(v)+'</div>';});
-    });
-    html+='</div></section>';
-    html += '<p class="mt-3 text-xs text-muted-text">Best 5 Avg is the average of each driver’s five fastest eligible laps. All 341 available timed laps are included in the aggregate metrics.</p>';
+    html += '<p class="mt-3 text-xs text-muted-text">Best 5 is each driver’s five fastest eligible laps. Avg # is position by average lap; Avg Gap is the deficit to the average-pace leader. Awards are listed in each driver’s row. Theoretical best: ' + esc(data.theoreticalBest || '—') + ' (combined sector records). All 341 available timed laps are included in the aggregate metrics.</p>';
     return html;
   }
 
