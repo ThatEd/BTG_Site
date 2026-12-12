@@ -8,10 +8,10 @@
   "fastestDriver": "Rikun Ryujin",
   "theoreticalBest": "1:29.795",
   "sectors": [
-    { "label": "Sector 1", "time": "0:30.466", "driver": "Robert Mand", "team": "Baxi DC Racing" },
-    { "label": "Sector 2", "time": "0:31.335", "driver": "Wilhelm Murkov", "team": "Inter Europol Competition" },
-    { "label": "Sector 3", "time": "0:27.994", "driver": "Richard Hicks", "team": "Schubert Motorsport" },
-    { "label": "Theoretical best", "time": "1:29.795", "driver": "Combined sectors", "team": "—" }
+    { "label": "Sector 1", "time": "0:30.466", "driver": "Robert Mand", "team": "Baxi DC Racing", "manufacturer": "Porsche" },
+    { "label": "Sector 2", "time": "0:31.335", "driver": "Wilhelm Murkov", "team": "Inter Europol Competition", "manufacturer": "Toyota" },
+    { "label": "Sector 3", "time": "0:27.994", "driver": "Richard Hicks", "team": "Schubert Motorsport", "manufacturer": "BMW" },
+    { "label": "Theoretical best", "time": "1:29.795", "driver": "Combined sectors", "team": "—", "manufacturer": "—" }
   ],
   "results": [
     { "driver": "Rikun Ryujin", "team": "B-Max", "vehicle": "Honda ARX-06", "s1": "0:30.526", "s2": "0:31.634", "s3": "0:28.201", "bestLap": "1:30.361", "gap": "—" },

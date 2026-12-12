@@ -1356,23 +1356,27 @@ window.BTG = window.BTG || {};
     html += statTile(data.track || '—', 'Circuit', data.trackTemperature || '', 'text-emerald-300');
     html += '</div></section>';
 
-    var headers = ['Pos', 'Driver', 'Team', 'Vehicle', 'S1', 'S2', 'S3', 'Best Lap', 'Gap'];
+    var headers = ['Pos', 'Driver', 'Team', 'Manufacturer', 'Vehicle', 'S1', 'S2', 'S3', 'Best Lap', 'Gap'];
     html += '<section class="overflow-x-auto rounded border border-white/[0.07] bg-white/[0.03]">';
-    html += '<div class="rw-result-grid grid min-w-[900px]" style="grid-template-columns:42px minmax(150px,1.4fr) minmax(145px,1.2fr) minmax(130px,1fr) repeat(3,minmax(78px,.7fr)) minmax(90px,.8fr) minmax(70px,.6fr);font-size:11px;">';
+    html += '<div class="rw-result-grid grid min-w-[1040px]" style="grid-template-columns:42px minmax(150px,1.3fr) minmax(145px,1.2fr) minmax(110px,.9fr) minmax(130px,1fr) repeat(3,minmax(78px,.7fr)) minmax(90px,.8fr) minmax(70px,.6fr);font-size:11px;">';
     headers.forEach(function (h) {
       html += '<div class="px-2 py-2 border-b border-white/10 bg-base-header font-black uppercase tracking-[0.04em] text-muted-text">' + h + '</div>';
     });
     rows.forEach(function (r, i) {
       var bg = i % 2 ? 'bg-black/25' : 'bg-white/[0.018]';
-      var vals = [String(i + 1), r.driver, r.team || '—', r.vehicle || '—', r.s1 || '—', r.s2 || '—', r.s3 || '—', r.bestLap, r.gap || '—'];
+      var manufacturer = String(r.vehicle || '').split(/\s+/)[0];
+      var vals = [String(i + 1), r.driver, r.team || '—', manufacturer || '—', r.vehicle || '—', r.s1 || '—', r.s2 || '—', r.s3 || '—', r.bestLap, r.gap || '—'];
       vals.forEach(function (v, j) {
         var cls = 'min-w-0 overflow-hidden truncate px-2 py-2 border-b border-white/[0.04] ' + bg;
         if (j === 0) cls += ' font-mono text-muted-text';
         else if (j === 1) cls += ' font-black text-white';
-        else if (j >= 4) cls += ' font-mono text-secondary-text';
+        else if (j >= 5) cls += ' font-mono text-secondary-text';
         else cls += ' text-secondary-text';
-        if (j === 7 && i === 0) cls += ' text-purple-300 font-black';
-        html += '<div class="' + cls + '" title="' + escAttr(v) + '">' + esc(v) + '</div>';
+        if (j === 8 && i === 0) cls += ' text-purple-300 font-black';
+        var content = esc(v);
+        if (j === 2 && r.team) content = testingTeamLogo(r.team) + content;
+        if (j === 3 && r.vehicle) content = testingManufacturerLogo(r.vehicle) + content;
+        html += '<div class="' + cls + '" title="' + escAttr(v) + '">' + content + '</div>';
       });
     });
     html += '</div></section>';
@@ -1381,11 +1385,36 @@ window.BTG = window.BTG || {};
     html += '<div class="text-[10px] font-bold uppercase tracking-[0.14em] text-accent-light">Sector benchmarks</div>';
     html += '<div class="mt-3 grid gap-2 sm:grid-cols-4">';
     (data.sectors || []).forEach(function (s) {
-      html += '<div class="rounded border border-white/[0.06] bg-black/20 p-3"><div class="text-[9px] uppercase tracking-wider text-muted-text">' + esc(s.label) + '</div><div class="mt-1 font-mono font-black text-white">' + esc(s.time) + '</div><div class="text-xs text-secondary-text">' + esc(s.driver) + ' · ' + esc(s.team) + '</div></div>';
+      var sectorTeamLogo = s.team && s.team !== '—' ? testingTeamLogo(s.team) : '';
+      var sectorMakeLogo = s.manufacturer && s.manufacturer !== '—' ? testingManufacturerLogo(s.manufacturer) : '';
+      html += '<div class="rounded border border-white/[0.06] bg-black/20 p-3"><div class="text-[9px] uppercase tracking-wider text-muted-text">' + esc(s.label) + '</div><div class="mt-1 font-mono font-black text-white">' + esc(s.time) + '</div><div class="mt-1 flex items-center gap-1 text-xs text-secondary-text">' + sectorTeamLogo + esc(s.team) + '</div><div class="mt-1 flex items-center gap-1 text-[10px] text-muted-text">' + sectorMakeLogo + esc(s.manufacturer || '—') + '</div><div class="text-xs text-secondary-text">' + esc(s.driver) + '</div></div>';
     });
     html += '</div></section>';
     html += '<p class="mt-3 text-xs text-muted-text">Additional testing data will be added after the next data-capture session.</p>';
     return html;
+  }
+
+  function testingTeamLogo(teamName) {
+    var logos = {
+      'B-Max': 'B-Max.png',
+      'Inter Europol Competition': 'IEC.png',
+      'Haas Racing': 'Haas.png',
+      'Andretti Global': 'Andretti.png',
+      'Scuderia Cetilar Shell': 'Cetilar_Racing.png',
+      'High Class Racing': 'High_Class_Racing_team_full_logo.png',
+      'Schubert Motorsport': 'Schubert.png',
+      'ARC Bratislava': 'ARC_Bratislava.png',
+      'TF Sport': 'TF_SPORT.png'
+    };
+    var file = logos[teamName];
+    if (file) return '<img class="rw-team-logo mr-1 inline-block" src="logos/teams/' + file + '" alt="' + escAttr(teamName) + '" style="height:18px;max-width:62px;object-fit:contain;vertical-align:middle;" onerror="this.style.display=\'none\'">';
+    if (BTG.teamLogoCandidates(teamName, 'XGT').length) return teamLogoHtml(teamName, 18);
+    return '';
+  }
+
+  function testingManufacturerLogo(vehicle) {
+    var logo = BTG.carLogoImg(vehicle, 'XGT', 18);
+    return logo.replace(/style="object-fit:contain;max-width:90px;"/, 'class="rw-team-logo mr-1 inline-block" style="height:18px;max-width:42px;object-fit:contain;vertical-align:middle;"');
   }
 
   /* ── Head-to-Head: compare drivers on the same car ─────────────────────── */

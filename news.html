@@ -146,7 +146,7 @@
       }
       if (tag === 'img') {
         var s = node.getAttribute('src') || '';
-        if (!/^\s*(https?:\/\/|data:image\/|\/|\.{0,2}\/)/i.test(s.replace(/[\u0000-\u0020]+/g, ''))) {
+        if (!/^\s*(https?:\/\/|data:image\/|\/|\.{0,2}\/|logos\/)/i.test(s.replace(/[\u0000-\u0020]+/g, ''))) {
           node.removeAttribute('src');
         }
       }
@@ -364,7 +364,7 @@
       var src = img.getAttribute('src');
       if (!src || /^(https?:|data:|\/)/i.test(src)) return;
       src = src.replace(/^\.?\//, '');
-      if (src.indexOf('news/') === 0) return;
+      if (src.indexOf('news/') === 0 || src.indexOf('logos/') === 0) return;
       img.setAttribute('src', src.indexOf('images/') === 0 ? 'news/' + src : 'news/images/' + src);
     });
   }
