@@ -732,6 +732,31 @@ function teamSeriesFor(db, team, season) {
   return normalizeSeriesList(team && team.series);
 }
 
+function ensureDriverDiscounts(driver) {
+  if (!driver.discounts || typeof driver.discounts !== 'object') {
+    const legacy = !!driver.firstPurchaseDiscount;
+    driver.discounts = {
+      garage: { enabled: legacy, used: legacy ? !!driver.discountUsedGarage : false },
+      GT3: { enabled: legacy, used: legacy ? !!driver.discountUsedCar : false },
+      TCR: { enabled: false, used: false }
+    };
+  }
+  ['garage', 'GT3', 'TCR'].forEach(function (k) {
+    if (!driver.discounts[k]) driver.discounts[k] = { enabled: false, used: false };
+  });
+  return driver.discounts;
+}
+
+function useDriverDiscount(driver, kind) {
+  const d = ensureDriverDiscounts(driver);
+  const slot = d[kind];
+  if (!slot || !slot.enabled || slot.used) return false;
+  slot.used = true;
+  if (kind === 'garage') driver.discountUsedGarage = true;
+  else driver.discountUsedCar = true;
+  return true;
+}
+
 function teamMemberIds(team) {
   return (team.driverIds || []).concat(team.juniorIds || []);
 }
@@ -1131,13 +1156,12 @@ const actions = {
     if (p.admin !== true) fail('admin_only', 'Only an admin can set driver discounts.');
     const driver = findDriver(db, p.driverId);
     if (!driver) fail('driver_not_found');
+    const kind = ['garage', 'GT3', 'TCR'].indexOf(String(p.kind)) !== -1 ? String(p.kind) : 'GT3';
+    const discounts = ensureDriverDiscounts(driver);
     const enabled = p.enabled === true;
-    driver.firstPurchaseDiscount = enabled;
-    if (enabled) {
-      driver.discountUsedCar = false;
-      driver.discountUsedGarage = false;
-    }
-    return { driver: driver };
+    discounts[kind] = { enabled: enabled, used: false };
+    driver.firstPurchaseDiscount = !!(discounts.garage.enabled || discounts.GT3.enabled || discounts.TCR.enabled);
+    return { driver: driver, kind: kind, enabled: enabled };
   },
 
   buyGarage(db, p) {
@@ -1157,9 +1181,8 @@ const actions = {
     let discountApplied = null;
     if (ownerType === 'driver') {
       const buyer = findDriver(db, ownerId);
-      if (buyer && buyer.firstPurchaseDiscount && !buyer.discountUsedGarage) {
+      if (buyer && useDriverDiscount(buyer, 'garage')) {
         price = Math.round(price * 0.5);
-        buyer.discountUsedGarage = true;
         discountApplied = 'first_garage_50';
       }
     }
@@ -1311,10 +1334,9 @@ const actions = {
     let discountApplied = null;
     if (ownerType === 'driver') {
       const buyer = findDriver(db, ownerId);
-      if (buyer && buyer.firstPurchaseDiscount && !buyer.discountUsedCar) {
+      if (buyer && useDriverDiscount(buyer, requestedType === 'TCR' ? 'TCR' : 'GT3')) {
         price = Math.round(price * 0.5);
-        buyer.discountUsedCar = true;
-        discountApplied = 'first_car_50';
+        discountApplied = (requestedType === 'TCR' ? 'first_tcr_50' : 'first_gt3_50');
       }
     }
 
