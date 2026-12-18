@@ -9,7 +9,14 @@
   var choices=(data.series||[]).filter(function(s){return BTG.seriesIsVisible(s.series_id) && (data.teams||[]).some(function(t){return t.series===s.series_id;})&&data.lineup_series_settings.some(function(c){return c.series===s.series_id;});}).sort(function(a,b){return a.sort_order-b.sort_order;});
   await BTG.loadLogoManifest();
   choices.forEach(function(s){var b=document.createElement('button');b.type='button';b.className='series-tab';b.dataset.series=s.series_id;b.title=s.name;b.setAttribute('aria-label',s.name);var cfg=data.lineup_series_settings.find(function(c){return c.series===s.series_id;});var im=document.createElement('img');im.src=cfg.series_logo;im.alt=s.name;b.appendChild(im);b.onclick=function(){activeSeries=s.series_id;seasons();};seriesEl.appendChild(b);});
-  function send(){if(lastPayload)BTG.NativeLineup.render(lastPayload);}
+  function syncSupportWindow(){
+    var main=document.querySelector('#native-lineup .board'),supportHost=document.getElementById('native-support');
+    if(!main||!supportHost)return;
+    var rect=main.getBoundingClientRect();
+    if(rect.width>0&&rect.height>0){supportHost.style.width=rect.width+'px';supportHost.style.height=rect.height+'px';}
+  }
+  new ResizeObserver(function(){requestAnimationFrame(syncSupportWindow);}).observe(document.getElementById('native-lineup'));
+  function send(){if(lastPayload){BTG.NativeLineup.render(lastPayload);requestAnimationFrame(syncSupportWindow);}}
   function seasonButtons(){seasonEl.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(Number(b.dataset.year)===activeYear));});}
   function seasons(){var series=activeSeries,cfg=data.lineup_series_settings.find(function(c){return c.series===series;});activeYear=BTG.LineupData.currentYear(data,series);seasonEl.innerHTML='';data.lineup_seasons.filter(function(s){return s.series===series;}).sort(function(a,b){return a.year-b.year;}).forEach(function(s){var b=document.createElement('button');b.type='button';b.className='season-btn';b.dataset.year=s.year;b.title=s.display_name;b.setAttribute('aria-label',s.display_name);b.textContent=cfg.numbered_seasons?s.season_number:s.year;b.onclick=function(){activeYear=Number(s.year);seasonButtons();render();};seasonEl.appendChild(b);});seriesEl.querySelectorAll('button').forEach(function(b){b.classList.toggle('active',b.dataset.series===series);});document.documentElement.style.setProperty('--team-accent',cfg.accent);seasonButtons();render();}
   async function imageUrl(urls){
@@ -25,7 +32,7 @@
     var rows=BTG.LineupData.supportFor(data,series,year),section=document.getElementById('lineup-support'),revision=renderId;
     section.hidden=!rows.length;document.getElementById('support-jump').hidden=!rows.length;
     if(!rows.length){if(supportView){supportView.destroy();supportView=null;}section.replaceChildren();return;}
-    if(!supportView){section.innerHTML='<h2>Reserves, Juniors & Affiliates · <span class="support-year"></span></h2><div id="native-support" class="native-lineup-root"><div class="wrap"><div class="board"></div></div></div>';supportView=BTG.NativeLineup.create(document.getElementById('native-support'),{content:true});}
+    if(!supportView){section.innerHTML='<h2>Reserves, Juniors & Affiliates · <span class="support-year"></span></h2><div id="native-support" class="native-lineup-root"><div class="wrap"><div class="board"></div></div></div>';supportView=BTG.NativeLineup.create(document.getElementById('native-support'),{content:false});}
     section.querySelector('.support-year').textContent=year;
     var cfg=data.lineup_series_settings.find(function(c){return c.series===series;}),teams=[],jobs=[];
     rows.forEach(function(g){var t=g.team,drivers=[];
