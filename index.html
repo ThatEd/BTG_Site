@@ -433,7 +433,7 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
   <!-- Fights: cumulative points charts with clickable legend -->
   <div class="home-fights" id="home-fights">
     <div class="home-chart">
-      <div class="home-chart__head"><span class="home-chart__title">Constructors</span><span class="home-chart__legend" id="cf-legend"></span></div>
+      <div class="home-chart__head"><span class="home-chart__title" id="home-team-chart-title">Teams</span><span class="home-chart__legend" id="cf-legend"></span></div>
       <div class="home-chart__body" id="cf-body"><div class="home-chart__empty">No data</div></div>
     </div>
     <div class="home-chart">
@@ -725,8 +725,9 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
     }
     if (lead && teamLead) {
       var gap = (lead.standings ? lead.standings.pts : 0) - (second && second.standings ? second.standings.pts : 0);
-      if (gap > 0) el.textContent = lead.name + ' leads the ' + esc(activeSeries) + ' championship with a ' + gap + '-point gap as ' + teamLead.team + ' top the constructors\' battle.';
-      else if (gap === 0) el.textContent = 'Dead heat at the top — ' + lead.name + ' tied for the championship lead. ' + teamLead.team + ' hold the constructors\' edge.';
+      var teamTitle = activeSeries === 'F1' ? "Constructors' Championship" : 'Teams Championship';
+      if (gap > 0) el.textContent = lead.name + ' leads the ' + esc(activeSeries) + ' championship with a ' + gap + '-point gap. ' + teamLead.team + ' lead the ' + teamTitle + '.';
+      else if (gap === 0) el.textContent = 'Dead heat at the top — ' + lead.name + ' tied for the championship lead. ' + teamLead.team + ' lead the ' + teamTitle + '.';
       else el.textContent = teamLead.team + ' top both championships as the ' + activeSeason + ' season unfolds.';
     } else {
       el.textContent = 'Season ' + activeSeason + ' — standings available once races are run.';
@@ -748,7 +749,7 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
     }
     if (topTeams[0]) {
       cards.push({
-        icon: '🏭', iconCls: 'sky', title: 'Constructors Leader',
+        icon: '🏭', iconCls: 'sky', title: activeSeries === 'F1' ? 'Constructors Leader' : 'Teams Leader',
         value: topTeams[0].team, sub: topTeams[0].points + ' pts',
         isTeam: true, teamName: topTeams[0].team
       });
@@ -1445,6 +1446,7 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
   }
 
   function render() {
+    document.getElementById('home-team-chart-title').textContent = activeSeries === 'F1' ? 'Constructors' : 'Teams';
     var all = activeSeries === 'all';
     document.getElementById('home-all').hidden = !all;
     document.getElementById('home-series-content').hidden = all;

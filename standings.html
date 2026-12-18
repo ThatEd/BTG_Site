@@ -207,7 +207,7 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
     </div>
     <div class="st-col">
       <div class="st-col__head">
-        <span class="st-col__title">Constructors' Championship</span>
+        <span class="st-col__title" id="st-team-title">Teams Championship</span>
       </div>
       <div class="st-col__list" id="st-teams">
         <div class="st-empty">Loading teams…</div>
@@ -430,10 +430,11 @@ body { background: var(--bg-base); color: var(--text-primary); font-variant-nume
 
   // ── Constructors ────────────────────────────────────────────────────────
   function loadTeams() {
+    document.getElementById('st-team-title').textContent = activeSeries === 'F1' ? "Constructors' Championship" : 'Teams Championship';
     var listEl = document.getElementById('st-teams');
     var list = BTG.DBCache.getTeamStandings(activeSeries, activeSeason);
     var previous = BTG.DBCache.getPreviousRacePositions(activeSeries, activeSeason);
-    if (!list.length) { listEl.innerHTML = '<div class="st-empty">No constructors standings for ' + esc(activeSeries) + '.</div>'; return; }
+    if (!list.length) { listEl.innerHTML = '<div class="st-empty">No ' + (activeSeries === 'F1' ? 'constructors' : 'team') + ' standings for ' + esc(activeSeries) + '.</div>'; return; }
     teams = list;
     listEl.innerHTML = list.map(function (t, i) {
       var pos = Number(t.position) || i + 1;
