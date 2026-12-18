@@ -992,7 +992,11 @@ window.BTG = window.BTG || {};
       if (ownerCarFilter === 'team' && c.ownerType !== 'team') return false;
       if (!query) return true;
       var g = findGarage(c.homeGarageId) || {};
-      var hay = (c.make + ' ' + c.model + ' ' + ownerLabelOf(c) + ' ' + (g.city || '') + ' ' + (g.country || '')).toLowerCase();
+      var buyListing = c.listingId ? (S.carListings || []).find(function (l) { return l.id === c.listingId; }) : null;
+      var saleListing = c.listingId ? (S.carListings || []).find(function (l) { return l.id === c.listingId && l.status === 'available'; }) : null;
+      var soldCity = buyListing && buyListing.city ? buyListing.city + ' ' + (buyListing.country || '') : '';
+      var saleCity = saleListing && saleListing.city ? saleListing.city + ' ' + (saleListing.country || '') : '';
+      var hay = (c.make + ' ' + c.model + ' ' + ownerLabelOf(c) + ' ' + (g.city || '') + ' ' + (g.country || '') + ' ' + soldCity + ' ' + saleCity).toLowerCase();
       return hay.indexOf(query) >= 0;
     });
     var perPage = 25;
@@ -1003,20 +1007,40 @@ window.BTG = window.BTG || {};
     var privateer = all.filter(function (c) { return c.ownerType === 'driver'; }).length;
     var teamCars = all.length - privateer;
     var filters = [['all', 'All', all.length], ['driver', 'Privateer', privateer], ['team', 'Team', teamCars]];
+    var marketListings = (S.carListings || []).filter(function (l) {
+      if (l.status !== 'available') return false;
+      if (!query) return true;
+      var m = findCar(l.carId) || {};
+      return ((m.make || '') + ' ' + (m.model || '') + ' ' + (l.city || '') + ' ' + (l.country || '') + ' ' + (l.condition || '')).toLowerCase().indexOf(query) >= 0;
+    });
+    var marketHtml = '<div class="gt3-section__head" style="margin-top:18px"><div><div class="gt3-section__title">Cars being sold right now</div><div class="gt3-section__note">Every available market listing and the city it is being sold from.</div></div><span class="gt3-tag">' + marketListings.length + ' listings</span></div>'
+      + (marketListings.length ? '<div class="gt3-card gt3-discounts"><div class="gt3-table-wrap"><table class="gt3-table"><thead><tr><th>Car</th><th>Class</th><th>Sold in</th><th>Condition</th><th>Price</th><th>Status</th></tr></thead><tbody>'
+        + marketListings.map(function (l) {
+            var m = findCar(l.carId) || {};
+            return '<tr><td class="gt3-table__strong">' + esc((m.make || '') + ' ' + (m.model || '')) + '</td><td><span class="gt3-pill">' + esc(String(m.type || m.class || 'GT3')) + '</span></td>'
+              + '<td>' + esc((l.city || '—') + (l.country ? ', ' + l.country : '')) + '</td><td>' + esc(l.condition || '') + '</td><td>' + esc(money(l.price || 0)) + '</td>'
+              + '<td class="gt3-table__muted">' + (l.published === false ? 'Hidden today' : 'On market') + '</td></tr>';
+          }).join('')
+        + '</tbody></table></div></div>' : '<div class="gt3-empty">No available market listings match this search.</div>');
     return '<div class="gt3-section__head"><div><div class="gt3-section__title">Car ownership</div><div class="gt3-section__note">Every car in the GT marketplace and who holds it. Admins only. In-world date: ' + esc(S.meta ? fmtDate(S.meta.currentDate) : '1 Jun 2024') + '</div></div><span class="gt3-tag">' + all.length + ' cars</span></div>'
       + '<div class="gt3-card gt3-discounts">'
       + '<div class="gt3-discounts__bar"><input class="gt3-input gt3-discounts__search" id="gt3-ownership-search" type="search" placeholder="Search car, owner or garage" value="' + esc(ownerCarQuery) + '">'
       + '<div class="gt3-discounts__filters">' + filters.map(function (f) {
         return '<button class="gt3-btn gt3-btn--sm' + (ownerCarFilter === f[0] ? ' gt3-btn--primary' : '') + '" type="button" data-owner-filter="' + f[0] + '">' + esc(f[1]) + ' <span class="gt3-discounts__count">' + f[2] + '</span></button>';
       }).join('') + '</div></div>'
-      + (pageRows.length ? '<div class="gt3-table-wrap"><table class="gt3-table"><thead><tr><th>Car</th><th>Owner</th><th>Garage</th><th>Condition</th><th>KM</th><th>Paid</th><th>Running</th><th>Purchased</th></tr></thead><tbody>'
+      + (pageRows.length ? '<div class="gt3-table-wrap"><table class="gt3-table"><thead><tr><th>Car</th><th>Owner</th><th>Garage</th><th>Sold in</th><th>Condition</th><th>KM</th><th>Paid</th><th>Running</th><th>Purchased</th></tr></thead><tbody>'
         + pageRows.map(function (c) {
           var g = findGarage(c.homeGarageId);
           var model = findCar(c.carId) || {};
+          var bought = c.listingId ? (S.carListings || []).find(function (l) { return l.id === c.listingId; }) : null;
+          var saleListing = c.listingId ? (S.carListings || []).find(function (l) { return l.id === c.listingId && l.status === 'available'; }) : null;
+          var soldIn = bought && bought.city ? bought.city + ', ' + (bought.country || '') : '—';
+          if (saleListing && saleListing.city) soldIn = (bought && bought.city ? soldIn + ' · ' : '') + 'For sale · ' + saleListing.city + ', ' + (saleListing.country || '');
           var img = c.image || model.image || '';
           return '<tr><td><div class="gt3-own-car">' + (img ? '<img class="gt3-own-thumb" src="' + esc(img) + '" alt="' + esc(c.make + ' ' + c.model) + '" loading="lazy" title="Click to enlarge" onerror="this.style.display=\'none\'">' : '<div class="gt3-own-thumb gt3-own-thumb--empty" aria-hidden="true"></div>') + '<div><div class="gt3-table__strong">' + esc(c.make + ' ' + c.model) + '</div><span class="gt3-pill">' + esc(carTypeOf(c.carId)) + '</span></div></div></td>'
             + '<td>' + (c.ownerType === 'team' ? '<span class="gt3-pill">Team</span> ' : '<span class="gt3-pill gt3-pill--muted">Privateer</span> ') + '<span class="gt3-table__strong">' + esc(ownerLabelOf(c)) + '</span></td>'
             + '<td class="gt3-table__muted">' + (g ? esc(g.city + ', ' + g.country) : '—') + '</td>'
+            + '<td class="gt3-table__muted">' + esc(soldIn) + '</td>'
             + '<td>' + esc(c.condition) + '</td>'
             + '<td>' + esc((c.km || 0).toLocaleString('en-GB')) + '</td>'
             + '<td>' + esc(money(c.price)) + '</td>'
@@ -1025,7 +1049,8 @@ window.BTG = window.BTG || {};
         }).join('') + '</tbody></table></div>' : '<div class="gt3-empty">No cars match this filter.</div>')
       + '<div class="gt3-discounts__foot"><span class="gt3-note">' + rows.length + ' car(s) · page ' + (ownerCarPage + 1) + ' of ' + pages + '</span>'
       + '<div class="gt3-inline"><button class="gt3-btn gt3-btn--sm" type="button" data-owner-page="prev"' + (ownerCarPage <= 0 ? ' disabled' : '') + '>Previous</button><button class="gt3-btn gt3-btn--sm" type="button" data-owner-page="next"' + (ownerCarPage >= pages - 1 ? ' disabled' : '') + '>Next</button></div></div>'
-      + '</div>';
+      + '</div>'
+      + marketHtml;
   }
 
   function viewGarage() {
