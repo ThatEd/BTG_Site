@@ -39,15 +39,23 @@
         max(position) observedPosition from session_samples
         where driver is not null and driver<>'' group by driver,car order by bestLapSeconds,driver`);
       results.forEach(function (r) { if (r.bestLapSeconds != null) r.bestLapSeconds = Math.round(r.bestLapSeconds * 1000) / 1000; });
-      var damage = rows(db, 'select * from damage order by elapsed');
+      var damage = rows(db, `select coalesce(nullif(driver_key,''),driver) driver_key,
+        max(driver) driver_name, part,
+        sum(case when event in ('increase','baseline') and damage_pct between 20 and 100
+          and coalesce(previous_pct,0)<20 then 1 else 0 end) damage_count,
+        max(case when damage_pct between 20 and 100 then damage_pct end) worst_damage_pct
+        from damage where part is not null and lower(part) not like '%tyre%'
+          and lower(part) not like '%tire%'
+        group by coalesce(nullif(driver_key,''),driver),part
+        having damage_count>0 and worst_damage_pct between 20 and 100`);
       if (!results.length) throw Error('No driver timing samples found.');
-      if (damage.length > 100000) throw Error('Damage journal exceeds the upload limit.');
+      if (damage.length > 100000) throw Error('Damage summary exceeds the upload limit.');
       if (id !== loadId) return;
       recording = { results: results, damage: damage };
       var kind = String(meta.session_name || '').toLowerCase();
       session.value = kind.includes('qual') ? 'qualifying' : kind.includes('practice') ? 'practice' : kind.includes('sprint') ? 'sprint' : 'race';
       note.value = 'Recorded telemetry · ' + String(meta.track || '') + ' · ' + String(meta.session_name || '');
-      status.textContent = results.length + ' drivers, ' + damage.length + ' damage entries. Verify the race and session before saving.';
+      status.textContent = results.length + ' drivers, ' + damage.length + ' damage summaries. Verify the race and session before saving.';
     } catch (e) { if (id === loadId) status.textContent = 'Could not read recording: ' + e.message; }
     finally { if (db) db.close(); ready(); }
   });
