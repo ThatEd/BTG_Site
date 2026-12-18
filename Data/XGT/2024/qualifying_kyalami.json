@@ -1,0 +1,151 @@
+{
+  "raceId": 168,
+  "session": "qualifying",
+  "note": "Recorded portion of qualifying (148 seconds). Times reflect the available telemetry.",
+  "results": [
+    {
+      "driver": "Wilhelm Murkov",
+      "car": "Toyota GR010",
+      "laps": 12,
+      "bestLapSeconds": 90.784
+    },
+    {
+      "driver": "Mael Vauclair",
+      "car": "Ferrari 499P",
+      "laps": 12,
+      "bestLapSeconds": 90.896
+    },
+    {
+      "driver": "Seijuro Akashi",
+      "car": "Porsche 963",
+      "laps": 11,
+      "bestLapSeconds": 91.126
+    },
+    {
+      "driver": "Max Hartmann",
+      "car": "Porsche 963",
+      "laps": 13,
+      "bestLapSeconds": 91.214
+    },
+    {
+      "driver": "Rikun Ryujin",
+      "car": "Honda ARX-06",
+      "laps": 12,
+      "bestLapSeconds": 91.238
+    },
+    {
+      "driver": "Adrian Eisenberg",
+      "car": "Toyota GR010",
+      "laps": 12,
+      "bestLapSeconds": 91.246
+    },
+    {
+      "driver": "Mathias Kanst",
+      "car": "Porsche 963",
+      "laps": 11,
+      "bestLapSeconds": 91.321
+    },
+    {
+      "driver": "Robin Sato",
+      "car": "Ferrari 499P",
+      "laps": 12,
+      "bestLapSeconds": 91.342
+    },
+    {
+      "driver": "Rage Potter",
+      "car": "BMW M Hybrid V8",
+      "laps": 14,
+      "bestLapSeconds": 91.44
+    },
+    {
+      "driver": "Ricky Johnson",
+      "car": "Cadillac V-Series.R",
+      "laps": 11,
+      "bestLapSeconds": 91.635
+    },
+    {
+      "driver": "Nixon Brownlie",
+      "car": "Lamborghini SC63",
+      "laps": 11,
+      "bestLapSeconds": 91.753
+    },
+    {
+      "driver": "Mookie Maverick",
+      "car": "Alpine A424",
+      "laps": 12,
+      "bestLapSeconds": 91.8
+    },
+    {
+      "driver": "Rini Kaipo",
+      "car": "Alpine A424",
+      "laps": 13,
+      "bestLapSeconds": 91.822
+    },
+    {
+      "driver": "Killua Zoldyck",
+      "car": "Peugeot 9X8",
+      "laps": 14,
+      "bestLapSeconds": 91.958
+    },
+    {
+      "driver": "Jake Tildesley",
+      "car": "Honda ARX-06",
+      "laps": 11,
+      "bestLapSeconds": 92.036
+    },
+    {
+      "driver": "Alex Thompson",
+      "car": "Peugeot 9X8",
+      "laps": 11,
+      "bestLapSeconds": 92.382
+    },
+    {
+      "driver": "Richard Hicks",
+      "car": "BMW M Hybrid V8",
+      "laps": 11,
+      "bestLapSeconds": 92.605
+    },
+    {
+      "driver": "Matheus Vinicius",
+      "car": "SCG 007",
+      "laps": 12,
+      "bestLapSeconds": 92.684
+    },
+    {
+      "driver": "Robert Mand",
+      "car": "Porsche 963",
+      "laps": 14,
+      "bestLapSeconds": 92.954
+    },
+    {
+      "driver": "Marko Zajc",
+      "car": "SCG 007",
+      "laps": 11,
+      "bestLapSeconds": 93.341
+    },
+    {
+      "driver": "Adam Pleskot",
+      "car": "SCG 007",
+      "laps": 7,
+      "bestLapSeconds": 93.798
+    },
+    {
+      "driver": "Stanisław Stonoga",
+      "car": "SCG 007",
+      "laps": 7,
+      "bestLapSeconds": 96.662
+    },
+    {
+      "driver": "Jaxson Struth",
+      "car": "Lamborghini SC63",
+      "laps": 14,
+      "bestLapSeconds": 97.96
+    },
+    {
+      "driver": "Sunny Sunman",
+      "car": "Cadillac V-Series.R",
+      "laps": 10,
+      "bestLapSeconds": 99.16
+    }
+  ]
+}

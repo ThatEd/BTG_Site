@@ -1316,10 +1316,44 @@ async function adminSetDriverPerk(p) {
   return {ok:true,perk:perk,driverId:driverId};
 }
 
+async function recordingResults(p) {
+  const raceId = Number(p.raceId);
+  if (!Number.isSafeInteger(raceId) || raceId < 1) return { ok: false, error: 'invalid_race' };
+  const rows = await pg('GET', 'race_recording_sessions', {
+    race_id: 'eq.' + raceId, select: 'session_type,results,note,updated_at'
+  });
+  return { ok: true, sessions: rows };
+}
+
+async function adminImportRecording(p) {
+  const ctx = await authCtx(p);
+  if (!ctx || ctx.role !== 'admin') return { ok: false, error: 'forbidden' };
+  const raceId = Number(p.raceId), session = String(p.session || '');
+  const results = p.results, damage = p.damage;
+  if (!Number.isSafeInteger(raceId) || raceId < 1 ||
+      !['practice','qualifying','sprint','race'].includes(session) ||
+      !Array.isArray(results) || !results.length || results.length > 200 ||
+      results.some(r => !r || typeof r.driver !== 'string' || !r.driver.trim() ||
+        (r.bestLapSeconds != null && (!Number.isFinite(r.bestLapSeconds) || r.bestLapSeconds <= 0))) ||
+      !Array.isArray(damage) || damage.length > 100000 ||
+      typeof p.sourceName !== 'string' || p.sourceName.length > 250 ||
+      typeof p.note !== 'string' || p.note.length > 1000) {
+    return { ok: false, error: 'invalid_recording' };
+  }
+  await rpc('import_race_recording', {
+    p_race_id: raceId, p_session: session, p_results: results, p_note: p.note,
+    p_source: p.sourceName, p_damage: damage
+  });
+  await logAdmin(ctx, 'Imported ' + session + ' recording for race ' + raceId);
+  return { ok: true, results: results.length, damage: damage.length };
+}
+
 async function call(action, payload) {
   payload = payload || {};
   try {
     switch (action) {
+      case 'recordingResults': return await recordingResults(payload);
+      case 'adminImportRecording': return await adminImportRecording(payload);
       case 'login': return await login(payload.username, payload.password);
       case 'session': return await session(payload);
       case 'siteFeatureFlags': return { ok: true, flags: await siteFeatureFlags() };
