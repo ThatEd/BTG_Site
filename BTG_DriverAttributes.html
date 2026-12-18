@@ -2830,6 +2830,15 @@ function renderTpOverview() {
             }).join('')
           + '</div></div>';
       })();
+  if (selTeam && String(selTeam.series).toUpperCase() === 'XGT' && fin && Array.isArray(fin.damageCharges)) {
+    var charges = ((fin && fin.damageCharges) || []).filter(function (c) { return Number(c.team_id) === Number(selTeam.id); });
+    var labels = { suspension_fl: 'Front-left suspension', suspension_fr: 'Front-right suspension', suspension_rl: 'Rear-left suspension', suspension_rr: 'Rear-right suspension', brakes_fl: 'Front-left brakes', brakes_fr: 'Front-right brakes', brakes_rl: 'Rear-left brakes', brakes_rr: 'Rear-right brakes', aero_total: 'Aerodynamics', engine: 'Engine' };
+    var euros = function (n) { return new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Number(n) || 0); };
+    var rows = charges.map(function (c) {
+      return '<tr><td>' + BTG.esc(c.race_id) + ' · ' + BTG.esc(c.session_type) + '</td><td>' + BTG.esc(c.driver_name) + '<br><span class="muted">' + BTG.esc(c.car_name || '') + '</span></td><td>' + BTG.esc(labels[c.part] || c.part) + '</td><td>' + BTG.esc(Number(c.damage_pct).toFixed(1)) + '%</td><td>' + (c.charge_type === 'replacement' ? 'Replacement' : 'Repair') + '</td><td>' + euros(c.amount) + '</td></tr>';
+    }).join('');
+    el.insertAdjacentHTML('beforeend', '<div class="ov-card"><div class="ov-card-title">XGT damage costs</div>' + (rows ? '<table class="ov-table"><thead><tr><th>Race</th><th>Car / driver</th><th>Component</th><th>Damage</th><th>Work</th><th>Charged</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="muted">No damage charges.</div>') + '</div>');
+  }
 }
 
 /* ---------- contracts ---------- */

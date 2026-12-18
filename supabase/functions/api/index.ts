@@ -941,6 +941,11 @@ async function sessionPayload(user, token) {
       budget += tb;
     }
     var spTotal = sponsors.reduce(function (a, s) { return a + s.amount * 1000000; }, 0);
+    var damageCharges = teamIds.length ? await pg('GET', 'xgt_damage_charges', {
+      team_id: 'in.(' + teamIds.join(',') + ')',
+      select: 'race_id,session_type,team_id,driver_name,car_name,part,damage_pct,incidents,charge_type,amount',
+      order: 'race_id.desc,driver_name.asc,part.asc'
+    }) : [];
     var identity = str(tp.name);
     var tpBank = 0;
     try { var tpf = await pg('GET', 'TP Finances', { tp_id: 'eq.' + num(tp.tp_id) }); tpBank = tpf[0] ? num(tpf[0].amount) : 0; } catch (e) {}
@@ -958,6 +963,7 @@ async function sessionPayload(user, token) {
       finances: {
         budget: budget,
         teamBudgets: teamBudgets,
+        damageCharges: damageCharges,
         sponsors: {
           annual: spTotal, preSeason: spTotal * 0.8, monthly: spTotal * 0.2 / 12,
           paidToDate: spTotal * 0.8 + (spTotal * 0.2 / 12) * state.month
