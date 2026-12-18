@@ -199,19 +199,20 @@ window.BTG = window.BTG || {};
       return c.ownerType === 'driver' && c.ownerId === entry.ownerId && carTypeOf(c.carId) === 'GT3';
     }).length;
   }
-  function carBuyingBlockedMessage() {
+  function carBuyingBlockedMessage(carId) {
+    if (carId && carTypeOf(carId) === 'TCR') return '';
     var entry = activeEntry();
-    if (entry && entry.ownerType === 'team') return CAR_BUYING_RESTRICTED;
+    if (entry && entry.ownerType === 'team') return 'GT3 car sales are open to privateers only for now. TCR cars can be bought by teams.';
     var d = S && S.drivers ? S.drivers.find(function (x) { return x.id === identityId; }) : null;
     var series = d ? String(d.baseSeries || '').toUpperCase() : '';
-    if (series === 'F1' || series === 'F2' || series === 'XGT') return CAR_BUYING_RESTRICTED;
+    if (series === 'F1' || series === 'F2' || series === 'XGT') return 'GT3 car sales are open to privateers only for now. TCR cars can be bought by drivers from any series.';
     if (entry && entry.ownerType === 'driver' && privateerCarCount() >= 2) {
       return 'A privateer can own at most 2 GT cars. Move one to a team or sell one to buy another.';
     }
     return '';
   }
-  function carBuyingBlocked() { return !!carBuyingBlockedMessage(); }
-  var CAR_BUYING_RESTRICTED = 'GT car sales are open to privateers only for now. Teams and F1, F2 and XGT drivers can buy once sales open.';
+  function carBuyingBlocked(carId) { return !!carBuyingBlockedMessage(carId); }
+  var CAR_BUYING_RESTRICTED = 'GT3 car sales are open to privateers only for now. TCR cars are open to everyone — privateers, teams and drivers from any series.';
 
   function activeEntry() {
     var opts = entryOptions();
@@ -1040,7 +1041,7 @@ window.BTG = window.BTG || {};
         var used = garageOccupancy(g.id);
         var free = Math.max(0, Number(g.size) - used);
         var actions = '';
-        if (free > 0 && !carBuyingBlocked()) actions += '<button class="gt3-btn gt3-btn--sm gt3-btn--primary" data-act="buyCarForGarage" data-garage="' + esc(g.id) + '">Buy car · ' + free + ' free</button>';
+        if (free > 0) actions += '<button class="gt3-btn gt3-btn--sm gt3-btn--primary" data-act="buyCarForGarage" data-garage="' + esc(g.id) + '">Buy car · ' + free + ' free</button>';
         if (used > 0 && garages.some(function (x) { return x.id !== g.id && freeSlots(x) > 0; })) actions += '<button class="gt3-btn gt3-btn--sm" data-act="moveCars" data-garage="' + esc(g.id) + '">Move cars</button>';
         if (g.ownership !== 'rented' && g.runningCosts) actions += '<button class="gt3-btn gt3-btn--sm" data-act="garageCosts" data-garage="' + esc(g.id) + '">Costs</button>';
         if (g.ownerType === 'driver' && g.ownership !== 'rented' && used === 0 && teams.length) actions += '<button class="gt3-btn gt3-btn--sm" data-act="transferGarage" data-garage="' + esc(g.id) + '">Move to team (20%)</button>';
@@ -1146,7 +1147,7 @@ window.BTG = window.BTG || {};
     var car = findCar(carId);
     var o = activeEntry();
     if (!o) return toast('No GT entry selected.', 'bad');
-    var blocked = carBuyingBlocked();
+    var blocked = carBuyingBlocked(carId);
     var listings = availableListings(carId, condition);
     if (!listings.length) return toast('No ' + condition + ' cars are available right now.', 'bad');
     var fixedGarage = context.garageId ? findGarage(context.garageId) : null;
@@ -1233,7 +1234,7 @@ window.BTG = window.BTG || {};
             + '<div class="gt3-car__prices"><div class="gt3-price"><div class="gt3-price__k">Price</div><div class="gt3-price__v">' + esc(money(price)) + '</div></div></div>'
             + '<div class="gt3-note">Sold in ' + esc((l.city || '') + (l.country ? ', ' + l.country : '')) + '</div>'
             + (ship ? '<div class="gt3-note">Shipping ' + esc(money(ship.cost)) + ' · ' + ship.days + 'd ' + esc(ship.mode) + '</div>' : '')
-            + '<button class="gt3-btn gt3-btn--primary" data-buy-listing="' + esc(l.id) + '" type="button"' + (freeSlots(garage) > 0 && !carBuyingBlocked() ? '' : ' disabled') + '>Buy this car</button></div></article>';
+            + '<button class="gt3-btn gt3-btn--primary" data-buy-listing="' + esc(l.id) + '" type="button"' + (freeSlots(garage) > 0 && !carBuyingBlocked(car.id) ? '' : ' disabled') + '>Buy this car</button></div></article>';
         }).join('');
         right.innerHTML = '<div class="gt3-slot-right__title">' + esc(car.make + ' ' + car.model) + '</div>'
           + '<div class="gt3-slot-right__sub">' + esc(car.engine + ' · ' + car.powerHp + ' hp · ' + car.weightKg + ' kg · ' + car.drive) + (car.runningCosts ? ' · ' + esc(money(car.runningCosts.total)) + '/yr running' : '') + '</div>'

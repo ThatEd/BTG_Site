@@ -1218,33 +1218,39 @@ const actions = {
      * Temporarily restrict GT car sales to free agents so the grid fills with
      * unattached drivers first. F1, F2 and XGT drivers can buy once released.
      */
-    if (ownerType === 'driver') {
-      let requestedType = 'GT3';
-      if (p.listingId) {
-        const l0 = (db.carListings || []).find(function (l) { return l.id === p.listingId; });
-        const m0 = l0 && findCar(db, l0.carId);
-        if (m0) requestedType = String(m0.type || m0.class || 'GT3').toUpperCase();
-      } else if (p.carId) {
-        const m0 = findCar(db, p.carId);
-        if (m0) requestedType = String(m0.type || m0.class || 'GT3').toUpperCase();
-      }
-      const privateerCars = (db.ownedCars || []).filter(function (c) {
-        if (c.ownerType !== 'driver' || c.ownerId !== ownerId) return false;
-        const model = findCar(db, c.carId) || {};
-        return String(model.type || model.class || 'GT3').toUpperCase() === requestedType;
-      }).length;
-      if (privateerCars >= 2) {
-        fail('privateer_car_limit', 'A privateer can own at most 2 ' + requestedType + ' cars. Move one to a team or sell one first.');
-      }
+    let requestedType = 'GT3';
+    if (p.listingId) {
+      const l0 = (db.carListings || []).find(function (l) { return l.id === p.listingId; });
+      const m0 = l0 && findCar(db, l0.carId);
+      if (m0) requestedType = String(m0.type || m0.class || 'GT3').toUpperCase();
+    } else if (p.carId) {
+      const m0 = findCar(db, p.carId);
+      if (m0) requestedType = String(m0.type || m0.class || 'GT3').toUpperCase();
     }
-    if (ownerType === 'team') {
-      fail('gt_car_buyers_restricted', 'GT car sales are currently open to privateers only. Team cars open once sales are released.');
-    }
-    const buyer = findDriver(db, p.identityId);
-    if (buyer) {
-      const buyerSeries = String(buyer.baseSeries || '').toUpperCase();
-      if (buyerSeries === 'F1' || buyerSeries === 'F2' || buyerSeries === 'XGT') {
-        fail('gt_car_buyers_restricted', 'GT car sales are currently open to privateers only. F1, F2 and XGT drivers can buy once they are released.');
+    /*
+     * GT3 sales remain privateer-only for now. TCR cars are open to everyone:
+     * privateers, teams and drivers from any series.
+     */
+    if (requestedType !== 'TCR') {
+      if (ownerType === 'driver') {
+        const privateerCars = (db.ownedCars || []).filter(function (c) {
+          if (c.ownerType !== 'driver' || c.ownerId !== ownerId) return false;
+          const model = findCar(db, c.carId) || {};
+          return String(model.type || model.class || 'GT3').toUpperCase() === 'GT3';
+        }).length;
+        if (privateerCars >= 2) {
+          fail('privateer_car_limit', 'A privateer can own at most 2 GT3 cars. Move one to a team or sell one first.');
+        }
+      }
+      if (ownerType === 'team') {
+        fail('gt_car_buyers_restricted', 'GT3 car sales are currently open to privateers only. Team GT3 cars open once sales are released.');
+      }
+      const buyer = findDriver(db, p.identityId);
+      if (buyer) {
+        const buyerSeries = String(buyer.baseSeries || '').toUpperCase();
+        if (buyerSeries === 'F1' || buyerSeries === 'F2' || buyerSeries === 'XGT') {
+          fail('gt_car_buyers_restricted', 'GT3 car sales are currently open to privateers only. F1, F2 and XGT drivers can buy once they are released.');
+        }
       }
     }
 
