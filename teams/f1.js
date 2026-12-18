@@ -595,6 +595,11 @@ BTG.driverPhotoCandidates = function(fullName, base) {
   var parts = name.split(' ').map(tokDot).filter(Boolean);
   var out = [];
   function add(p) { if (p && out.indexOf(p) === -1) out.push(p); }
+  // Preserve the spelling and case used by existing portrait files.
+  if (name.indexOf(' ') !== -1) {
+    add(dir + name.replace(/ /g, '.'));
+    add(dir + name.toLowerCase().replace(/ /g, '.'));
+  }
   if (parts.length >= 2) add(dir + parts.join('.'));
   var first = tokUnd(parts[0] || ''), last = tokUnd(parts[parts.length - 1] || '');
   if (first && last && first !== last) add(dir + first + '_' + last);
@@ -621,7 +626,8 @@ BTG.driverPhotoUrls = function(fullName, year) {
   }
   bases.forEach(function(b){urls.push(b.replace('logos/drivers/','logos/drivers/thumbs/')+'.webp');});
   bases.forEach(function(b){urls.push(b+'.webp',b+'.png');});
-  return urls;
+  function isKnown(url) { return BTG.LOGO_FILES && BTG.LOGO_FILES.has(url); }
+  return urls.filter(isKnown).concat(urls.filter(function(url) { return !isKnown(url); }));
 };
 BTG.driverPhotoImg = function(fullName, size, className, year) {
   var bases = BTG.driverPhotoCandidates(fullName);
