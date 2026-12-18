@@ -783,6 +783,12 @@ window.BTG = window.BTG || {};
     }
     if (state.activeSeries === 'XGT' && Number(state.activeSeason) === 2024 && String(raceId) === '168') {
       try {
+        var raceResponse = await fetch('Data/XGT/2024/race_kyalami.json');
+        var raceData = raceResponse.ok ? await raceResponse.json() : null;
+        if (revision !== raceDataRevision) return;
+        if (raceData) state.recordingSessions.race = raceData;
+      } catch (e) {}
+      try {
         var qResponse = await fetch('Data/XGT/2024/qualifying_kyalami.json');
         var qData = qResponse.ok ? await qResponse.json() : null;
         if (revision !== raceDataRevision) return;
@@ -1410,7 +1416,15 @@ window.BTG = window.BTG || {};
     ['Pos', 'Driver', 'Car', 'Best lap', 'Laps'].forEach(function (h) { html += '<th class="px-3 py-2">' + h + '</th>'; });
     html += '</tr></thead><tbody>';
     rows.forEach(function (r, i) {
-      html += '<tr class="border-t border-white/10"><td class="px-3 py-2">' + (i + 1) + '</td><td class="px-3 py-2 font-bold text-white">' + esc(r.driver) + '</td><td class="px-3 py-2">' + esc(r.car || '—') + '</td><td class="px-3 py-2 font-mono">' + formatRaceTime(r.bestLapSeconds) + '</td><td class="px-3 py-2">' + esc(String(r.laps || '—')) + '</td></tr>';
+      var driver = esc(r.driver);
+      if (Array.isArray(r.lapDetails) && r.lapDetails.length) {
+        driver = '<details><summary class="cursor-pointer">' + driver + '</summary><div class="mt-2 text-xs font-normal text-secondary-text">';
+        r.lapDetails.forEach(function (lap) {
+          driver += '<div>Lap ' + esc(String(lap.lap)) + ' · ' + formatRaceTime(lap.lap_seconds) + (lap.invalidated ? ' · Invalid' : '') + '</div>';
+        });
+        driver += '</div></details>';
+      }
+      html += '<tr class="border-t border-white/10"><td class="px-3 py-2">' + esc(String(r.position || i + 1)) + '</td><td class="px-3 py-2 font-bold text-white">' + driver + (r.retired ? ' · RET' : '') + '</td><td class="px-3 py-2">' + esc(r.car || '—') + '</td><td class="px-3 py-2 font-mono">' + formatRaceTime(r.bestLapSeconds) + '</td><td class="px-3 py-2">' + esc(String(r.laps || '—')) + '</td></tr>';
     });
     return html + '</tbody></table></div>';
   }
