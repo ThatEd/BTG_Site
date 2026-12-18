@@ -518,14 +518,14 @@ window.BTG = window.BTG || {};
   function visibleTabs() {
     var mode = options.mode || 'full';
     if (mode === 'facilities') {
-      var tabs = [['garages', 'Garage Network'], ['garage', 'My Garage'], ['teams', 'My Team']];
+      var tabs = [['garages', 'Garage Network'], ['cars', 'GT3 Cars'], ['cars-tcr', 'TCR Cars'], ['garage', 'My Garage'], ['teams', 'My Team']];
       if (options.isAdmin) { tabs.push(['ownership', 'Car Ownership']); tabs.push(['discounts', 'Discounts']); }
       return tabs;
     }
     if (mode === 'racing') {
       return [['overview', 'Overview'], ['entries', 'Race Entries']];
     }
-    return [['overview', 'Overview'], ['cars', 'Car Market'], ['garages', 'Garage Network'], ['entries', 'Race Entries'], ['teams', 'Teams'], ['garage', 'My Garage']];
+    return [['overview', 'Overview'], ['cars', 'GT3 Cars'], ['cars-tcr', 'TCR Cars'], ['garages', 'Garage Network'], ['entries', 'Race Entries'], ['teams', 'Teams'], ['garage', 'My Garage']];
   }
 
   /* ── Shell ─────────────────────────────────────────────────────────────── */
@@ -585,7 +585,8 @@ window.BTG = window.BTG || {};
     renderShell();
     renderTabs();
     if (tab === 'overview') app.innerHTML = viewOverview();
-    else if (tab === 'cars') app.innerHTML = viewCars();
+    else if (tab === 'cars') app.innerHTML = viewCars('GT3');
+    else if (tab === 'cars-tcr') app.innerHTML = viewCars('TCR');
     else if (tab === 'garages') app.innerHTML = viewGarages();
     else if (tab === 'entries') app.innerHTML = viewEntries();
     else if (tab === 'teams') app.innerHTML = viewTeams();
@@ -664,7 +665,7 @@ window.BTG = window.BTG || {};
       ? '<div class="gt3-car__actions"><button class="gt3-btn gt3-btn--primary" type="button">Select</button>' + specsBtn + '</div>'
       : '<div class="gt3-car__actions">' + newBtn + usedBtn + specsBtn + '</div>';
     return '<article class="gt3-card gt3-car"' + (slotMode ? ' data-slot-select="' + esc(c.id) + '"' : '') + '>'
-      + (img ? '<img class="gt3-car__img" src="' + esc(img) + '" alt="' + esc(c.make + ' ' + c.model) + '" loading="lazy" title="Click to enlarge" onerror="this.style.display=\'none\'">' : '<div class="gt3-car__img gt3-car__img--empty" aria-hidden="true"></div>')
+      + (img ? '<img class="gt3-car__img" src="' + esc(img) + '" alt="' + esc(c.make + ' ' + c.model) + '" loading="lazy" title="Click to enlarge" onerror="this.style.display=\'none\'">' : '<div class="gt3-car__img gt3-car__img--empty" aria-hidden="true" style="display:flex;align-items:center;justify-content:center;min-height:150px;color:#8a8a8a;font-size:12px;letter-spacing:.08em;text-transform:uppercase">Images coming soon</div>')
       + '<div class="gt3-car__body"><div class="gt3-car__make">' + esc(c.make) + '</div><div class="gt3-car__model">' + esc(c.model) + '</div><div class="gt3-car__specs"><span class="gt3-car__spec">' + esc(c.engine) + '</span><span class="gt3-car__spec">' + esc(c.topSpeedKph) + ' km/h</span><span class="gt3-car__spec">0–100 ' + esc(Number(c.zeroTo100S).toFixed(2)) + ' s</span><span class="gt3-car__spec">' + esc(c.powerHp) + ' hp</span><span class="gt3-car__spec">' + esc(c.weightKg) + ' kg</span><span class="gt3-car__spec">' + esc(c.drive) + '</span></div>'
       + (runAnnual ? '<div class="gt3-car__run">Running ' + esc(money(runAnnual)) + ' / yr</div>' : '')
       + '<div class="gt3-inline"><span class="gt3-tag gt3-tag--accent">' + esc(c.type || c.class || 'GT3') + '</span><span class="gt3-tag">' + newList.length + ' new</span><span class="gt3-tag">' + usedList.length + ' used</span></div>'
@@ -672,10 +673,12 @@ window.BTG = window.BTG || {};
       + actions + '</div></article>';
   }
 
-  function viewCars() {
+  function viewCars(series) {
     var canBuy = !!activeEntry();
-    return '<div class="gt3-section__head"><div><div class="gt3-section__title">GT marketplace</div><div class="gt3-section__note">Every listing is a unique car. Buy new from the open new cars, or used from the available used cars. A sold car returns to the market when its owner sells it.</div></div><span class="gt3-tag ' + (canBuy ? 'gt3-tag--good' : 'gt3-tag--accent') + '">' + (canBuy ? esc(activeEntry().label) : 'No entry selected') + '</span></div>'
-      + '<div class="gt3-grid gt3-grid--cars">' + S.cars.map(function (c) { return carCardHtml(c, canBuy, false); }).join('') + '</div>';
+    var title = series === 'TCR' ? 'TCR Car Market' : 'GT3 Car Market';
+    var cars = (S.cars || []).filter(function (c) { return carTypeOf(c.id) === series; });
+    return '<div class="gt3-section__head"><div><div class="gt3-section__title">' + esc(title) + '</div><div class="gt3-section__note">' + (series === 'TCR' ? 'TCR touring cars. Images are coming soon — every listing is still a real, unique car you can buy and race.' : 'Every listing is a unique car. Buy new from the open new cars, or used from the available used cars. A sold car returns to the market when its owner sells it.') + '</div></div><span class="gt3-tag ' + (canBuy ? 'gt3-tag--good' : 'gt3-tag--accent') + '">' + (canBuy ? esc(activeEntry().label) : 'No entry selected') + '</span></div>'
+      + (cars.length ? '<div class="gt3-grid gt3-grid--cars">' + cars.map(function (c) { return carCardHtml(c, canBuy, false); }).join('') + '</div>' : '<div class="gt3-empty">No cars in this class yet.</div>');
   }
 
   /* ── Garage network ────────────────────────────────────────────────────── */
@@ -870,6 +873,15 @@ window.BTG = window.BTG || {};
   }
 
   /* ── Teams ─────────────────────────────────────────────────────────────── */
+  function teamSeriesList(t, season) {
+    var key = String(season || (S.meta && S.meta.season) || '2024');
+    var raw = t && t.seriesBySeason && t.seriesBySeason[key];
+    if (!raw) raw = t && t.series;
+    var list = (Array.isArray(raw) ? raw : String(raw || 'GT3').split(/[+,]/))
+      .map(function (x) { return String(x || '').trim().toUpperCase(); })
+      .filter(function (x, i, a) { return (x === 'GT3' || x === 'TCR') && a.indexOf(x) === i; });
+    return list.length ? list : ['GT3'];
+  }
   function teamHome(t) {
     var gs = (S.ownedGarages || []).filter(function (g) { return g.ownerType === 'team' && g.ownerId === t.id; });
     gs.sort(function (a, b) {
@@ -884,10 +896,11 @@ window.BTG = window.BTG || {};
     var dashboard = (options.mode || 'full') === 'facilities';
     var list = dashboard ? S.teams.filter(function (t) { return m && t.ownerId === m.id; }) : S.teams;
     return '<div class="gt3-section__head"><div><div class="gt3-section__title">' + (dashboard ? 'My GT team' : 'GT teams') + '</div><div class="gt3-section__note">' + (dashboard ? 'Your team, its budget, garage and the drivers and juniors you have hired. Other teams are listed on the public Teams page.' : 'Every GT team in the series. Open a team on the public Teams page for its full profile.') + '</div></div><span class="gt3-tag">' + list.length + (list.length === 1 ? ' team' : ' teams') + '</span></div>'
-      + (dashboard && list.length ? '' : '<div class="gt3-card gt3-section"><div class="gt3-card__head"><span class="gt3-card__title">Create a team</span><span class="gt3-card__sub">Funded from ' + esc(m ? m.name : 'your wallet') + '</span></div><div class="gt3-card__body"><form class="gt3-form" id="gt3-create-team"><div class="gt3-form__row"><div class="gt3-field"><label>Team name</label><input class="gt3-input" name="name" maxlength="48" placeholder="e.g. Apex Endurance" required></div><div class="gt3-field"><label>Initial team budget</label><input class="gt3-input" name="deposit" type="number" min="0" step="50000" value="500000" required></div></div><div class="gt3-form__row"><div class="gt3-field"><label>GT series</label><select class="gt3-select" name="series"><option value="GT3">GT3</option></select></div><div class="gt3-field"><label>Primary colour</label><input class="gt3-input" name="colorPrimary" type="color" value="#dc2626"></div><div class="gt3-field"><label>Secondary colour</label><input class="gt3-input" name="colorSecondary" type="color" value="#f59e0b"></div></div><div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" type="submit">Create team</button><span class="gt3-note">Signup fee <strong>' + esc(money(S.meta.teamSignupFee || 300000)) + '</strong> + deposit. Your wallet: <strong>' + esc(money(m ? m.wallet : 0)) + '</strong></span></div><div class="gt3-note" style="color:var(--gt3-warn)">' + esc(carBuyingBlockedMessage() || CAR_BUYING_RESTRICTED) + ' Creating a team does not unlock car buying yet. GT4 and other GT series will appear in the series list when those grids open.</div></form></div></div>')
+      + (dashboard && list.length ? '' : '<div class="gt3-card gt3-section"><div class="gt3-card__head"><span class="gt3-card__title">Create a team</span><span class="gt3-card__sub">Funded from ' + esc(m ? m.name : 'your wallet') + '</span></div><div class="gt3-card__body"><form class="gt3-form" id="gt3-create-team"><div class="gt3-form__row"><div class="gt3-field"><label>Team name</label><input class="gt3-input" name="name" maxlength="48" placeholder="e.g. Apex Endurance" required></div><div class="gt3-field"><label>Initial team budget</label><input class="gt3-input" name="deposit" type="number" min="0" step="50000" value="500000" required></div></div><div class="gt3-form__row"><div class="gt3-field"><label>Racing this season</label><div class="gt3-inline"><label class="gt3-check"><input type="checkbox" name="series" value="GT3" checked> GT3</label><label class="gt3-check"><input type="checkbox" name="series" value="TCR"> TCR</label></div></div><div class="gt3-field"><label>Primary colour</label><input class="gt3-input" name="colorPrimary" type="color" value="#dc2626"></div><div class="gt3-field"><label>Secondary colour</label><input class="gt3-input" name="colorSecondary" type="color" value="#f59e0b"></div></div><div class="gt3-inline"><button class="gt3-btn gt3-btn--primary" type="submit">Create team</button><span class="gt3-note">Signup fee <strong>' + esc(money(S.meta.teamSignupFee || 300000)) + '</strong> + deposit. Your wallet: <strong>' + esc(money(m ? m.wallet : 0)) + '</strong></span></div><div class="gt3-note" style="color:var(--gt3-warn)">' + esc(carBuyingBlockedMessage() || CAR_BUYING_RESTRICTED) + ' Creating a team does not unlock car buying yet. GT4 and other GT series will appear in the series list when those grids open.</div></form></div></div>')
       + (list.length ? '<div class="gt3-grid gt3-grid--2">' + list.map(function (t) {
         var isOwner = t.ownerId === m.id;
         var home = teamHome(t);
+        var seriesNow = teamSeriesList(t);
         var cars = carsFor('team', t.id);
         var garages = garagesFor('team', t.id);
         var drivers = t.driverIds.map(findDriver).filter(Boolean);
@@ -895,7 +908,7 @@ window.BTG = window.BTG || {};
         var hasHq = teamHasHq(t.id);
         var contracts = (S.gt3Contracts || []).filter(function (c) { return c.teamId === t.id && c.status === 'active'; });
         var auction = t.auction && t.auction.status === 'live' ? t.auction : null;
-        return '<article class="gt3-card gt3-team" style="border-top:3px solid ' + esc(t.colorPrimary) + '"><div class="gt3-team__top"><div class="gt3-team__badge' + (t.logo ? ' gt3-team__badge--logo' : '') + '" style="' + (t.logo ? '' : 'background:' + esc(t.colorPrimary)) + '">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="' + esc(t.name) + '">' : esc(t.name.slice(0, 1).toUpperCase())) + '</div><div><div class="gt3-team__name">' + esc(t.name) + (home && BTG.flagImg ? ' ' + BTG.flagImg(home.countryCode, 18, 12) : '') + '</div><div class="gt3-team__owner">Owner: ' + esc(t.ownerName) + (home ? ' · Home: ' + esc(home.city) + ', ' + esc(home.country) : '') + '</div></div><div class="gt3-team__money"><strong>' + esc(money(t.budget)) + '</strong><span>Team budget</span></div></div><div class="gt3-team__meta"><span class="gt3-tag gt3-tag--accent">' + esc(t.series || 'GT3') + '</span><span class="gt3-tag">' + drivers.length + ' drivers</span><span class="gt3-tag">' + juniors.length + ' juniors</span><span class="gt3-tag">' + cars.length + ' cars</span><span class="gt3-tag">' + garages.reduce(function (n, g) { return n + Number(g.size); }, 0) + ' slots</span>' + (isOwner ? '<span class="gt3-tag gt3-tag--good">Your team</span>' : '') + '</div><div class="gt3-team__drivers">' + (drivers.length ? drivers.map(function (d) {
+        return '<article class="gt3-card gt3-team" style="border-top:3px solid ' + esc(t.colorPrimary) + '"><div class="gt3-team__top"><div class="gt3-team__badge' + (t.logo ? ' gt3-team__badge--logo' : '') + '" style="' + (t.logo ? '' : 'background:' + esc(t.colorPrimary)) + '">' + (t.logo ? '<img src="' + esc(t.logo) + '" alt="' + esc(t.name) + '">' : esc(t.name.slice(0, 1).toUpperCase())) + '</div><div><div class="gt3-team__name">' + esc(t.name) + (home && BTG.flagImg ? ' ' + BTG.flagImg(home.countryCode, 18, 12) : '') + '</div><div class="gt3-team__owner">Owner: ' + esc(t.ownerName) + (home ? ' · Home: ' + esc(home.city) + ', ' + esc(home.country) : '') + '</div></div><div class="gt3-team__money"><strong>' + esc(money(t.budget)) + '</strong><span>Team budget</span></div></div><div class="gt3-team__meta"><span class="gt3-tag gt3-tag--accent">' + esc(seriesNow.join(' + ')) + '</span><span class="gt3-tag">' + drivers.length + ' drivers</span><span class="gt3-tag">' + juniors.length + ' juniors</span><span class="gt3-tag">' + cars.length + ' cars</span><span class="gt3-tag">' + garages.reduce(function (n, g) { return n + Number(g.size); }, 0) + ' slots</span>' + (isOwner ? '<span class="gt3-tag gt3-tag--good">Your team</span>' : '') + '</div><div class="gt3-team__drivers">' + (drivers.length ? drivers.map(function (d) {
           return '<span class="gt3-team__driver">' + esc(d.name) + (isOwner ? ' <button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="removeDriver" data-team="' + esc(t.id) + '" data-driver="' + esc(d.id) + '">✕</button>' : '') + '</span>';
         }).join('') : '<span class="gt3-note">No drivers signed yet.</span>') + '</div>'
           + '<div class="gt3-team__drivers">' + (juniors.length ? juniors.map(function (d) {
@@ -913,6 +926,13 @@ window.BTG = window.BTG || {};
           + (t.soldFor ? '<div class="gt3-note" style="margin-bottom:8px">Last sale: ' + esc(money(t.soldFor)) + '</div>' : '')
           + (isOwner ? '<div class="gt3-note" style="margin-bottom:8px">Owner salary: ' + esc(money(t.salaryAnnual || 0)) + '/yr' + (t.salaryMonthly ? ' · ' + esc(money(t.salaryMonthly)) + '/month' : '') + ' · cap ' + esc(money(Math.floor(Number(t.racingIncome || 0) * 0.15))) + ' (15% of racing income)' : '') + '</div>'
           + (contracts.length ? '<div class="gt3-note" style="margin-bottom:8px">Contracts: ' + esc(contracts.map(function (c) { return c.driverName + ' · ' + (c.type === 'season' ? 'Season ' + c.season : 'Race ' + (c.raceName || '')) + (c.paySeat ? ' · pays ' + money(c.seatFee) : ''); }).join(' · ')) + '</div>' : '')
+          + (isOwner ? '<div class="gt3-inline" style="margin-bottom:8px"><span class="gt3-note">Racing in ' + esc(S.meta.season) + '</span><select class="gt3-select" data-team-series="' + esc(t.id) + '">'
+              + [['GT3', 'GT3 only'], ['TCR', 'TCR only'], ['GT3,TCR', 'GT3 + TCR']].map(function (o) {
+                  var want = o[0].split(',');
+                  var cur = want.length === seriesNow.length && want.every(function (x) { return seriesNow.indexOf(x) !== -1; });
+                  return '<option value="' + o[0] + '"' + (cur ? ' selected' : '') + '>' + o[1] + '</option>';
+                }).join('')
+              + '</select></div>' : '')
           + '<div class="gt3-team__actions">' + (isOwner ? (cars.length ? '<button class="gt3-btn gt3-btn--primary" data-act="signContract" data-team="' + esc(t.id) + '">Sign driver</button>' : '<span class="gt3-note">Buy a car to sign a driver.</span>') + (hasHq ? '<button class="gt3-btn" data-act="addJunior" data-team="' + esc(t.id) + '">Add junior</button>' : '') + '<button class="gt3-btn" data-act="depositTeam" data-team="' + esc(t.id) + '">Add funds</button><button class="gt3-btn" data-act="teamSalary" data-team="' + esc(t.id) + '">Salary</button><button class="gt3-btn" data-act="teamLogo" data-team="' + esc(t.id) + '">Logo</button><button class="gt3-btn" data-act="renameTeam" data-team="' + esc(t.id) + '">Rename</button>' + (auction ? (auction.highestBidderId ? '' : '<button class="gt3-btn gt3-btn--danger" data-act="cancelTeamSale" data-team="' + esc(t.id) + '">Cancel sale</button>') : '<button class="gt3-btn" data-act="sellTeam" data-team="' + esc(t.id) + '">Sell team</button>') : '') + (!isOwner && auction ? '<button class="gt3-btn gt3-btn--primary" data-act="bidTeam" data-team="' + esc(t.id) + '">Bid · ' + esc(money(auction.highestBid || auction.startingBid)) + '</button>' : '') + '' + (S.races.length ? '<button class="gt3-btn" data-act="enterTeam" data-team="' + esc(t.id) + '">Enter a race</button>' : '') + '</div></article>';
       }).join('') + '</div>' : '<div class="gt3-empty">No GT teams yet. Create the first one above.</div>');
   }
@@ -1104,8 +1124,13 @@ window.BTG = window.BTG || {};
       if (form) form.addEventListener('submit', function (e) {
         e.preventDefault();
         var fd = new FormData(form);
-        act('createTeam', { name: fd.get('name'), series: fd.get('series') || 'GT3', deposit: Number(fd.get('deposit')) || 0, colorPrimary: fd.get('colorPrimary'), colorSecondary: fd.get('colorSecondary') }, 'Team created.')
+        act('createTeam', { name: fd.get('name'), series: fd.getAll('series'), deposit: Number(fd.get('deposit')) || 0, colorPrimary: fd.get('colorPrimary'), colorSecondary: fd.get('colorSecondary') }, 'Team created.')
           .then(function (res) { if (res.ok) form.reset(); });
+      });
+      rootEl.querySelectorAll('[data-team-series]').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+          act('setTeamSeries', { teamId: sel.dataset.teamSeries, season: S.meta.season, series: sel.value.split(',') }, 'Team series saved.');
+        });
       });
       rootEl.querySelectorAll('[data-assign-driver]').forEach(function (sel) {
         sel.addEventListener('change', function () {
@@ -1142,7 +1167,7 @@ window.BTG = window.BTG || {};
           var price = disc ? Math.round(l.price * 0.5) : l.price;
           var ship = shippingQuoteLocal(l, garage);
           return '<article class="gt3-card gt3-listing-card">'
-            + (l.image ? '<img class="gt3-car__img" src="' + esc(l.image) + '" alt="' + esc(car.make + ' ' + car.model) + '" onerror="this.style.display=\'none\'">' : '<div class="gt3-car__img gt3-car__img--empty"></div>')
+            + (l.image ? '<img class="gt3-car__img" src="' + esc(l.image) + '" alt="' + esc(car.make + ' ' + car.model) + '" onerror="this.style.display=\'none\'">' : '<div class="gt3-car__img gt3-car__img--empty" style="display:flex;align-items:center;justify-content:center;min-height:150px;color:#8a8a8a;font-size:12px;letter-spacing:.08em;text-transform:uppercase">Images coming soon</div>')
             + '<div class="gt3-car__body"><div class="gt3-car__make">' + esc(l.condition) + '</div><div class="gt3-car__model">' + esc(car.make + ' ' + car.model) + '</div>'
             + '<div class="gt3-car__specs"><span class="gt3-car__spec">' + esc((l.km || 0).toLocaleString('en-GB')) + ' km</span>' + (car.runningCosts ? '<span class="gt3-car__spec">' + esc(money(car.runningCosts.total)) + '/yr</span>' : '') + '</div>'
             + '<div class="gt3-car__prices"><div class="gt3-price"><div class="gt3-price__k">Price</div><div class="gt3-price__v">' + esc(money(price)) + '</div></div></div>'
@@ -1203,7 +1228,7 @@ window.BTG = window.BTG || {};
         var listingCards = listings.map(function (l) {
           var price = disc ? Math.round(l.price * 0.5) : l.price;
           var ship = shippingQuoteLocal(l, garage);
-          return '<article class="gt3-card gt3-listing-card"><img class="gt3-car__img" src="' + esc(l.image || car.image || '') + '" alt="' + esc(car.make + ' ' + car.model) + '" title="Click to enlarge" onerror="this.style.display=\'none\'">'
+          return '<article class="gt3-card gt3-listing-card">' + ((l.image || car.image) ? '<img class="gt3-car__img" src="' + esc(l.image || car.image) + '" alt="' + esc(car.make + ' ' + car.model) + '" title="Click to enlarge" onerror="this.style.display=\'none\'">' : '<div class="gt3-car__img gt3-car__img--empty" style="display:flex;align-items:center;justify-content:center;min-height:150px;color:#8a8a8a;font-size:12px;letter-spacing:.08em;text-transform:uppercase">Images coming soon</div>')
             + '<div class="gt3-car__body"><div class="gt3-car__make">' + esc(l.condition) + '</div><div class="gt3-car__model">' + esc(car.make + ' ' + car.model) + '</div>'
             + '<div class="gt3-car__prices"><div class="gt3-price"><div class="gt3-price__k">Price</div><div class="gt3-price__v">' + esc(money(price)) + '</div></div></div>'
             + '<div class="gt3-note">Sold in ' + esc((l.city || '') + (l.country ? ', ' + l.country : '')) + '</div>'

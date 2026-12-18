@@ -1948,11 +1948,19 @@ async function moduleTeams() {
       return list[0] || null;
     }
     var teams = [], contracts = [], extraDrivers = [], lineupTeams = [];
+    var seasonKey = String((db.meta && db.meta.season) || '2024');
+    function seriesOfTeam(t) {
+      var raw = (t.seriesBySeason && t.seriesBySeason[seasonKey]) || t.series || ['GT3'];
+      var list = (Array.isArray(raw) ? raw : String(raw).split(/[+,]/))
+        .map(function (x) { return String(x || '').trim().toUpperCase(); })
+        .filter(function (x, i, a) { return (x === 'GT3' || x === 'TCR') && a.indexOf(x) === i; });
+      return list.length ? list : ['GT3'];
+    }
     db.teams.forEach(function (t) {
       if (!t || !t.id) return;
       var tid = 'gt3-' + t.id, home = homeFor(t.id);
       teams.push({
-        team_id: tid, team_key: tid, team_name: String(t.name || tid), series: 'GT3',
+        team_id: tid, team_key: tid, team_name: String(t.name || tid), series: seriesOfTeam(t).indexOf('GT3') !== -1 ? 'GT3' : 'TCR',
         color_primary: t.colorPrimary || t.color || '#c8102e',
         color_secondary: t.colorSecondary || '#111111',
         logo: t.logo || null, number_style: 'auto', number_customization: {},
@@ -1977,8 +1985,8 @@ async function moduleTeams() {
       var teamCars = (db.ownedCars || []).filter(function (c) {
         return c && c.ownerType === 'team' && c.ownerId === t.id;
       });
-      lineupTeams.push({
-        id: tid, name: String(t.name || tid),
+      if (seriesOfTeam(t).indexOf('GT3') !== -1) lineupTeams.push({
+        id: tid, name: String(t.name || tid), series: seriesOfTeam(t),
         color_primary: t.colorPrimary || t.color || '#c8102e',
         color_secondary: t.colorSecondary || '#111111',
         logo: t.logo || null,

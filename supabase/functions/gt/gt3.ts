@@ -718,6 +718,20 @@ function teamHasHq(db, teamId) {
   });
 }
 
+function normalizeSeriesList(value) {
+  const list = (Array.isArray(value) ? value : (value ? String(value).split(/[+,]/) : []))
+    .map(function (x) { return String(x || '').trim().toUpperCase(); })
+    .filter(function (x, i, a) { return (x === 'GT3' || x === 'TCR') && a.indexOf(x) === i; });
+  return list.length ? list : ['GT3'];
+}
+
+function teamSeriesFor(db, team, season) {
+  const key = String(season || (db.meta && db.meta.season) || '2024');
+  const mapped = team && team.seriesBySeason && team.seriesBySeason[key];
+  if (Array.isArray(mapped) && mapped.length) return normalizeSeriesList(mapped);
+  return normalizeSeriesList(team && team.series);
+}
+
 function teamMemberIds(team) {
   return (team.driverIds || []).concat(team.juniorIds || []);
 }
@@ -870,6 +884,20 @@ const actions = {
     return { identityId: driver.id, identity: driver };
   },
 
+  setTeamSeries(db, p) {
+    const team = findTeam(db, p.teamId);
+    if (!team) fail('team_not_found');
+    const who = identity(db, p.identityId);
+    if (team.ownerId !== who.id) fail('not_team_owner', 'Only the team owner can choose the team series.');
+    const season = String(p.season || (db.meta && db.meta.season) || '2024');
+    const requested = normalizeSeriesList(p.series);
+    if (!Array.isArray(p.series) && !p.series) fail('bad_series', 'Choose GT3, TCR or both.');
+    team.seriesBySeason = team.seriesBySeason || {};
+    team.seriesBySeason[season] = requested;
+    if (season === String((db.meta && db.meta.season) || '2024')) team.series = requested.join('+');
+    return { team: team, series: requested, season: season };
+  },
+
   createTeam(db, p) {
     const who = identity(db, p.identityId);
     const name = String(p.name || '').trim();
@@ -881,10 +909,13 @@ const actions = {
     if (balanceOf(db, who.kind, who.id) < signupFee + deposit) fail('insufficient_funds', 'The team signup fee is ' + '€' + Math.round(signupFee).toLocaleString('en-GB') + ' plus the deposit.');
     charge(db, who.kind, who.id, signupFee, 'team_signup', 'GT Racing team signup · ' + name);
     if (deposit > 0) charge(db, who.kind, who.id, deposit, 'team_deposit', 'Created ' + name);
+    const seasonKey = String((db.meta && db.meta.season) || '2024');
+    const requestedSeries = normalizeSeriesList(p.series);
     const team = {
       id: nextId(db, 'team', 'team'),
       name,
-      series: 'GT3',
+      series: requestedSeries.join('+'),
+      seriesBySeason: (function () { const m = {}; m[seasonKey] = requestedSeries; return m; })(),
       ownerType: who.kind,
       ownerId: who.id,
       ownerName: who.name,
@@ -1188,13 +1219,22 @@ const actions = {
      * unattached drivers first. F1, F2 and XGT drivers can buy once released.
      */
     if (ownerType === 'driver') {
+      let requestedType = 'GT3';
+      if (p.listingId) {
+        const l0 = (db.carListings || []).find(function (l) { return l.id === p.listingId; });
+        const m0 = l0 && findCar(db, l0.carId);
+        if (m0) requestedType = String(m0.type || m0.class || 'GT3').toUpperCase();
+      } else if (p.carId) {
+        const m0 = findCar(db, p.carId);
+        if (m0) requestedType = String(m0.type || m0.class || 'GT3').toUpperCase();
+      }
       const privateerCars = (db.ownedCars || []).filter(function (c) {
         if (c.ownerType !== 'driver' || c.ownerId !== ownerId) return false;
         const model = findCar(db, c.carId) || {};
-        return String(model.type || model.class || 'GT3').toUpperCase() === 'GT3';
+        return String(model.type || model.class || 'GT3').toUpperCase() === requestedType;
       }).length;
       if (privateerCars >= 2) {
-        fail('privateer_car_limit', 'A privateer can own at most 2 GT cars. Move one to a team or sell one first.');
+        fail('privateer_car_limit', 'A privateer can own at most 2 ' + requestedType + ' cars. Move one to a team or sell one first.');
       }
     }
     if (ownerType === 'team') {
@@ -1277,8 +1317,22 @@ const actions = {
       charge(db, ownerType, ownerId, shipping.cost, 'car_shipping',
         'Shipping ' + car.make + ' ' + car.model + ' · ' + shipping.fromLabel + ' \u2192 ' + garage.city);
     }
-    const runningCosts = car.runningCosts || null;
-    const runningCostBaseAnnual = runningCosts ? num(runningCosts.total) : 0;
+    let runningCosts = car.runningCosts || null;
+    let runningCostBaseAnnual = runningCosts ? num(runningCosts.total) : 0;
+    if (String(car.type || car.class || '').toUpperCase() === 'TCR') {
+      const insurance = Math.round(num(car.newPrice) * 0.01);
+      runningCostBaseAnnual = 1000 + insurance;
+      runningCosts = {
+        items: [
+          { key: 'preventiveMaintenance', label: 'Preventive maintenance', value: 400 },
+          { key: 'fluidsAndLubricants', label: 'Fluids and lubricants', value: 200 },
+          { key: 'batteryMaintenance', label: 'Battery maintenance', value: 100 },
+          { key: 'safetyEquipmentReserve', label: 'Safety equipment renewal reserve', value: 300 },
+          { key: 'storageInsurance', label: 'Insurance (1% of car value)', value: insurance }
+        ],
+        total: runningCostBaseAnnual
+      };
+    }
     const sameModel = (db.ownedCars || []).filter(function (c) {
       return c.ownerType === ownerType && c.ownerId === ownerId && c.carId === car.id;
     }).length;
