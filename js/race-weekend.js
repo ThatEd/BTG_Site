@@ -1427,7 +1427,14 @@ window.BTG = window.BTG || {};
   function recordedQualifyingRows(session) {
     return (session.results || []).map(function (r, i) {
       var team = state.recordingTeams[r.driver] || '';
+      var laps = (r.lapDetails || []).filter(function(l) { return !Number(l.invalidated) && Number(l.lap_seconds) > 0; })
+        .map(function(l) { return Number(l.lap_seconds); }).sort(function(a, b) { return a - b; });
+      var best = Number(r.bestLapSeconds) || 0;
+      var bestIndex = laps.findIndex(function(t) { return Math.abs(t - best) < 0.001; });
+      if (bestIndex >= 0) laps.splice(bestIndex, 1);
+      if (best > 0) laps.unshift(best);
       return { DriverID: r.driver, teamName: team, TeamID: teamIdFor(team || 'Privateer'),
+        qualifyingLaps: laps,
         carName: r.car, FinishingPos: r.position || i + 1, FastestLap: r.bestLapSeconds || 0 };
     });
   }
@@ -1435,7 +1442,6 @@ window.BTG = window.BTG || {};
   function renderRecordedQualifying(session) {
     var rows = recordedQualifyingRows(session);
     var html = renderQualiGrid(rows, [], [], minTime(rows), true);
-    if (session.note) html += '<p class="mt-3 text-xs text-muted-text">' + esc(session.note) + '</p>';
     return html;
   }
 
@@ -1699,6 +1705,7 @@ window.BTG = window.BTG || {};
         teamName: src.teamName,
         carName: src.carName || (state.carMap && state.carMap[k] && state.carMap[k].car) || null,
         teamId: src.TeamID,
+        qualifyingLaps: src.qualifyingLaps || [],
         q1: q1v ? q1v.FastestLap : null, q1Fast: q1v && q1Fastest && Number(q1v.FastestLap).toFixed(3) === q1Fastest.toFixed(3),
         q2: q2v ? q2v.FastestLap : null, q2Fast: q2v && q2Fastest && Number(q2v.FastestLap).toFixed(3) === q2Fastest.toFixed(3),
         q3: q3v ? q3v.FastestLap : null, q3Fast: q3v && q3Fastest && Number(q3v.FastestLap).toFixed(3) === q3Fastest.toFixed(3),
@@ -1708,7 +1715,9 @@ window.BTG = window.BTG || {};
     rows.sort(function(a, b) { return a.pos - b.pos; });
     var cols = entryColumns(rows);
     grid = buildQualiGridMeta(viewportWidth, cols, single);
-    var header = ['Pos', 'Driver'].concat(cols, single ? ['Best Lap', 'Gap to Pole'] : ['Q1', 'Q2', 'Q3', 'Gap to Pole']);
+    grid.template += ' 72px 72px';
+    grid.minWidth += 144;
+    var header = ['Pos', 'Driver'].concat(cols, single ? ['Best Lap'] : ['Q1', 'Q2', 'Q3'], ['2nd Best', '3rd Best', 'Gap to Pole']);
 
     var html = '<div class="overflow-x-auto max-w-full rounded border border-white/[0.07] bg-white/[0.03]">';
     html += '<div class="w-full max-w-full min-w-0" style="min-width:' + grid.minWidth + 'px;">';
@@ -1728,6 +1737,9 @@ window.BTG = window.BTG || {};
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono cell-data border-b border-white/[0.04] ' + rowBg + (r.q2Fast ? ' text-purple-400 font-black' : ' text-secondary-text') + '" data-row="' + idx + '">' + formatRaceTime(r.q2) + '</div>';
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono cell-data border-b border-white/[0.04] ' + rowBg + (r.q3Fast ? ' text-purple-400 font-black' : ' text-secondary-text') + '" data-row="' + idx + '">' + formatRaceTime(r.q3) + '</div>';
       }
+      [1, 2].forEach(function(n) {
+        html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono text-secondary-text cell-data border-b border-white/[0.04] ' + rowBg + '">' + formatRaceTime(r.qualifyingLaps[n] || null) + '</div>';
+      });
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono font-black cell-last cell-data border-b border-white/[0.04] ' + rowBg + (isPole ? ' text-yellow-300' : ' text-accent-light') + '" data-row="' + idx + '">' + r.gap + '</div>';
     });
     html += '</div></div></div>';
