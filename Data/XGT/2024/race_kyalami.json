@@ -715,7 +715,7 @@
       ],
       "startingPos": 3,
       "positionsGained": 2,
-      "finishTime": 5242.016,
+      "finishTime": 5241.436,
       "pitDetails": [
         {
           "visit": 1,
@@ -1420,7 +1420,7 @@
       ],
       "startingPos": 2,
       "positionsGained": 0,
-      "finishTime": 5243.672,
+      "finishTime": 5242.761,
       "pitDetails": [
         {
           "visit": 1,
@@ -2125,7 +2125,7 @@
       ],
       "startingPos": 6,
       "positionsGained": 3,
-      "finishTime": 5243.672,
+      "finishTime": 5243.246,
       "pitDetails": [
         {
           "visit": 1,
@@ -2858,7 +2858,7 @@
       ],
       "startingPos": 8,
       "positionsGained": 4,
-      "finishTime": 5243.672,
+      "finishTime": 5243.628,
       "pitDetails": [
         {
           "visit": 1,
@@ -3605,7 +3605,7 @@
       ],
       "startingPos": 10,
       "positionsGained": 5,
-      "finishTime": 5244.453,
+      "finishTime": 5244.086,
       "pitDetails": [
         {
           "visit": 1,
@@ -4337,7 +4337,7 @@
       ],
       "startingPos": 7,
       "positionsGained": 1,
-      "finishTime": 5246.016,
+      "finishTime": 5245.462,
       "pitDetails": [
         {
           "visit": 1,
@@ -5042,7 +5042,7 @@
       ],
       "startingPos": 5,
       "positionsGained": -2,
-      "finishTime": 5246.016,
+      "finishTime": 5245.887,
       "pitDetails": [
         {
           "visit": 1,
@@ -5747,7 +5747,7 @@
       ],
       "startingPos": 9,
       "positionsGained": 1,
-      "finishTime": 5246.594,
+      "finishTime": 5246.293,
       "pitDetails": [
         {
           "visit": 1,
@@ -6480,7 +6480,7 @@
       ],
       "startingPos": 11,
       "positionsGained": 2,
-      "finishTime": 5247.344,
+      "finishTime": 5246.865,
       "pitDetails": [
         {
           "visit": 1,
@@ -7946,7 +7946,7 @@
       ],
       "startingPos": 14,
       "positionsGained": 3,
-      "finishTime": 5249.906,
+      "finishTime": 5249.4,
       "pitDetails": [
         {
           "visit": 1,
@@ -8651,7 +8651,7 @@
       ],
       "startingPos": 12,
       "positionsGained": 0,
-      "finishTime": 5249.906,
+      "finishTime": 5249.53,
       "pitDetails": [
         {
           "visit": 1,
@@ -9385,7 +9385,7 @@
       ],
       "startingPos": 13,
       "positionsGained": 0,
-      "finishTime": 5250.375,
+      "finishTime": 5249.944,
       "pitDetails": [
         {
           "visit": 1,
@@ -10132,7 +10132,7 @@
       ],
       "startingPos": 16,
       "positionsGained": 2,
-      "finishTime": 5251.156,
+      "finishTime": 5250.407,
       "pitDetails": [
         {
           "visit": 1,
@@ -10836,7 +10836,7 @@
       ],
       "startingPos": 4,
       "positionsGained": -11,
-      "finishTime": 5251.156,
+      "finishTime": 5250.586,
       "pitDetails": [
         {
           "visit": 1,
@@ -11527,11 +11527,19 @@
       ],
       "startingPos": 19,
       "positionsGained": 3,
-      "finishTime": 5242.516,
-      "pitDetails": [],
-      "pitStops": 0,
-      "pitTotal": 0,
-      "pitBest": 0,
+      "finishTime": 5242.226,
+      "pitDetails": [
+        {
+          "visit": 1,
+          "lap": 21,
+          "laneSeconds": 31.836,
+          "assumed": true,
+          "basis": "Lap 21 and adjacent clean laps"
+        }
+      ],
+      "pitStops": 1,
+      "pitTotal": 31.836,
+      "pitBest": 31.836,
       "avgLap": 97.948,
       "topSpeed": 300.7,
       "bestSectors": [
@@ -12253,7 +12261,7 @@
       ],
       "startingPos": 17,
       "positionsGained": 0,
-      "finishTime": 5245.141,
+      "finishTime": 5244.764,
       "pitDetails": [
         {
           "visit": 1,
@@ -12958,7 +12966,7 @@
       ],
       "startingPos": 20,
       "positionsGained": 2,
-      "finishTime": 5247.344,
+      "finishTime": 5247.312,
       "pitDetails": [
         {
           "visit": 1,
@@ -13663,7 +13671,7 @@
       ],
       "startingPos": 21,
       "positionsGained": 2,
-      "finishTime": 5252.656,
+      "finishTime": 5252.272,
       "pitDetails": [
         {
           "visit": 1,
@@ -14382,7 +14390,7 @@
       ],
       "startingPos": 18,
       "positionsGained": -2,
-      "finishTime": 5253.984,
+      "finishTime": 5253.596,
       "pitDetails": [
         {
           "visit": 1,
@@ -15058,7 +15066,7 @@
       ],
       "startingPos": 22,
       "positionsGained": 1,
-      "finishTime": 5252.203,
+      "finishTime": 5252.069,
       "pitDetails": [
         {
           "visit": 1,
@@ -15707,7 +15715,7 @@
       ],
       "startingPos": 24,
       "positionsGained": 2,
-      "finishTime": 5249.203,
+      "finishTime": 5248.85,
       "pitDetails": [
         {
           "visit": 1,
@@ -16355,7 +16363,7 @@
       ],
       "startingPos": 23,
       "positionsGained": 0,
-      "finishTime": 5251.156,
+      "finishTime": 5250.91,
       "pitDetails": [
         {
           "visit": 1,

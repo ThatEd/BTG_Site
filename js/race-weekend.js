@@ -1191,11 +1191,18 @@ window.BTG = window.BTG || {};
     }).filter(Boolean);
     rows.sort(function(a, b) { return Number(a.finishingPos || 99) - Number(b.finishingPos || 99); });
     for (var i = 0; i < rows.length; i++) {
-      if (rows[i].dnf || rows[i].dsq || !Number.isFinite(rows[i].finishTime) || rows[i].finishTime <= 0) { rows[i].gapToNext = null; continue; }
+      rows[i].gapLaps = 0;
+      if (rows[i].dnf || rows[i].dsq) { rows[i].gapToNext = null; continue; }
+      var ahead = i > 0 ? rows[i - 1] : null;
+      if (ahead && !ahead.dnf && !ahead.dsq && Number(ahead.Laps) > Number(rows[i].Laps) && Number(rows[i].Laps) > 0) {
+        rows[i].gapLaps = Number(ahead.Laps) - Number(rows[i].Laps);
+        rows[i].gapToNext = null;
+        continue;
+      }
+      if (!Number.isFinite(rows[i].finishTime) || rows[i].finishTime <= 0) { rows[i].gapToNext = null; continue; }
       if (i === 0) { rows[i].gapToNext = 0; continue; }
-      var ahead = rows[i - 1];
       rows[i].gapToNext = (!ahead.dnf && !ahead.dsq && Number.isFinite(ahead.finishTime) && ahead.finishTime > 0)
-        ? rows[i].finishTime - ahead.finishTime : null;
+        ? Math.max(0, rows[i].finishTime - ahead.finishTime) : null;
     }
     return rows;
   }
@@ -1209,7 +1216,7 @@ window.BTG = window.BTG || {};
     var dnf = !dsq && (!!r.dnf || !!r.DNF || pos >= 99);
     var fl = Number(r.fastestLap != null ? r.fastestLap : r.FastestLap || 0);
     var time = Number(r.finishTime != null ? r.finishTime : r.Time != null ? r.Time : 0);
-    var laps = Number(r.Laps != null ? r.Laps : 0);
+    var laps = Number(r.Laps != null ? r.Laps : r.laps || 0);
     return {
       DriverID: r.driverId != null ? r.driverId : r.DriverID,
       TeamID: r.teamId != null ? r.teamId : r.TeamID,
@@ -1846,15 +1853,7 @@ window.BTG = window.BTG || {};
     if (!p1.length && !p2.length && !p3.length) {
       return '<div class="text-center text-sm text-muted-text py-8">No practice data available</div>';
     }
-    if (p1.length && !p2.length && !p3.length) {
-      var singlePractice = renderRecordedSession({
-        note: state.practiceNote,
-        results: p1.slice().sort(function (a, b) { return a.FastestLap - b.FastestLap; }).map(function (r) {
-          return { driver: r.DriverID, car: r.carName || r.teamName, bestLapSeconds: r.FastestLap, laps: r.Laps };
-        })
-      }, 'Practice');
-      return singlePractice;
-    }
+    var single = !!(p1.length && !p2.length && !p3.length);
     var rows = [];
     var map = {};
     (p1 || []).forEach(function(r) { var k = r.DriverID; map[k] = map[k] || {}; map[k].p1 = r; });
@@ -1864,7 +1863,7 @@ window.BTG = window.BTG || {};
       var d = map[k];
       var row = d.p1 || d.p2 || d.p3;
       return {
-        key: k, teamName: row.teamName,
+        key: k, teamName: row.teamName || state.recordingTeams[k] || '',
         carName: row.carName || (state.carMap && state.carMap[k] && state.carMap[k].car) || null,
         p1: d.p1 ? d.p1.FastestLap : null, p1Laps: d.p1 ? d.p1.Laps : 0,
         p2: d.p2 ? d.p2.FastestLap : null, p2Laps: d.p2 ? d.p2.Laps : 0,
@@ -1877,8 +1876,9 @@ window.BTG = window.BTG || {};
       return ab - bb;
     });
     var cols = entryColumns(rows);
-    var grid = buildQualiGridMeta(viewportWidth, cols);
-    var header = ['Pos', 'Driver'].concat(cols, ['FP1', 'FP2', 'FP3', 'Laps']);
+    var grid = buildQualiGridMeta(viewportWidth, cols, single);
+    if (single) { grid.template += ' 54px'; grid.minWidth += 54; }
+    var header = ['Pos', 'Driver'].concat(cols, single ? ['Best Lap', 'Gap', 'Laps'] : ['FP1', 'FP2', 'FP3', 'Laps']);
     var p1f = minTime(p1), p2f = minTime(p2), p3f = minTime(p3);
     var html = state.practiceNote ? '<p class="mb-3 text-xs text-muted-text">' + esc(state.practiceNote) + '</p>' : '';
     html += '<div class="overflow-x-auto max-w-full rounded border border-white/[0.07] bg-white/[0.03]">';
@@ -1893,8 +1893,12 @@ window.BTG = window.BTG || {};
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 cell-driver border-b border-white/[0.04] ' + rowBg + '" data-row="' + idx + '">' + (grid.compactMode !== 'compact' ? photoHtml(r.key, r.teamName, 24) : '') + '<span class="min-w-0 truncate font-black text-white">' + esc(r.key) + '</span></div>';
       html += entryCellsHtml(r, cols, grid.compactMode, 14, rowBg, idx);
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono cell-data border-b border-white/[0.04] ' + rowBg + (p1f && r.p1 && Number(r.p1).toFixed(3) === p1f.toFixed(3) ? ' text-purple-400 font-black' : ' text-secondary-text') + '" data-row="' + idx + '">' + formatRaceTime(r.p1) + '</div>';
+      if (single) {
+        html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono cell-data border-b border-white/[0.04] ' + rowBg + ' text-secondary-text">' + (idx === 0 ? '—' : formatGap(r.p1 - p1f)) + '</div>';
+      } else {
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono cell-data border-b border-white/[0.04] ' + rowBg + (p2f && r.p2 && Number(r.p2).toFixed(3) === p2f.toFixed(3) ? ' text-purple-400 font-black' : ' text-secondary-text') + '" data-row="' + idx + '">' + formatRaceTime(r.p2) + '</div>';
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono cell-data border-b border-white/[0.04] ' + rowBg + (p3f && r.p3 && Number(r.p3).toFixed(3) === p3f.toFixed(3) ? ' text-purple-400 font-black' : ' text-secondary-text') + '" data-row="' + idx + '">' + formatRaceTime(r.p3) + '</div>';
+      }
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono cell-last cell-data border-b border-white/[0.04] ' + rowBg + ' text-secondary-text" data-row="' + idx + '">' + ((r.p1Laps || 0) + (r.p2Laps || 0) + (r.p3Laps || 0) || '—') + '</div>';
     });
     html += '</div></div></div>';
@@ -1974,7 +1978,7 @@ window.BTG = window.BTG || {};
       cells.push('<div class="min-w-0 overflow-hidden truncate px-1 py-1 cell-driver border-b border-white/[0.04] ' + rowBg + '" data-row="' + idx + '">' + (compactMode !== 'lastNoPhoto' ? photoHtml(r.driverId, r.teamName, 22) : '') + '<span class="min-w-0 truncate font-black text-white">' + esc(driverDisplayName({ name: r.driverId }, compactMode)) + '</span></div>');
       cells.push(entryCellsHtml(r, cols, compactMode, 14, rowBg, idx));
       cells.push('<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono text-secondary-text cell-data border-b border-white/[0.04] ' + rowBg + '" data-row="' + idx + '">' + (dnf || dsq ? '-' : formatRaceTime(r.finishTime)) + '</div>');
-      cells.push('<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono text-secondary-text cell-data border-b border-white/[0.04] ' + rowBg + '" data-row="' + idx + '">' + (dnf || dsq ? '-' : formatGap(r.gapToNext)) + '</div>');
+      cells.push('<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono text-secondary-text cell-data border-b border-white/[0.04] ' + rowBg + '" data-row="' + idx + '">' + (dnf || dsq ? '-' : r.gapLaps ? '+' + r.gapLaps + (r.gapLaps === 1 ? ' LAP' : ' LAPS') : formatGap(r.gapToNext)) + '</div>');
       cells.push('<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono text-secondary-text cell-data border-b border-white/[0.04] ' + rowBg + '" data-row="' + idx + '">' + (r.startingPos || '—') + '</div>');
       cells.push('<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono text-secondary-text cell-data border-b border-white/[0.04] ' + rowBg + '" data-row="' + idx + '">' + (dsq ? 'DSQ' : dnf ? 'DNF' : r.finishingPos || '—') + '</div>');
       cells.push('<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono font-black cell-data border-b border-white/[0.04] ' + rowBg + (r.positionsGained > 0 ? ' text-emerald-300' : r.positionsGained < 0 ? ' text-red-300' : ' text-muted-text') + '" data-row="' + idx + '">' + (r.positionsGained == null ? '—' : r.positionsGained > 0 ? '+' + r.positionsGained : r.positionsGained) + '</div>');
