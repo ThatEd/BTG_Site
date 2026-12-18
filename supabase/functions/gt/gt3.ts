@@ -340,15 +340,36 @@ function addDays(dateStr, days) {
   return d.toISOString().slice(0, 10);
 }
 
-function pickLocationForId(db, id) {
+const CAR_ORIGIN_COUNTRY = {
+  'Aston Martin': 'United Kingdom', 'Audi': 'Germany', 'BMW': 'Germany', 'Chevrolet': 'United States',
+  'Ferrari': 'Italy', 'Ford': 'United States', 'Lamborghini': 'Italy', 'Lexus': 'Japan',
+  'McLaren': 'United Kingdom', 'Mercedes-AMG': 'Germany', 'Porsche': 'Germany', 'Acura': 'Japan',
+  'Nissan': 'Japan', 'Bentley': 'United Kingdom', 'Cupra': 'Spain', 'Honda': 'Japan',
+  'Hyundai': 'South Korea', 'Lynk & Co': 'China', 'Volkswagen': 'Germany'
+};
+
+/* New cars are mostly sold in their origin country, with some listings in
+   major hubs on other continents. Used cars sit in major hub markets. */
+function pickListingLocation(db, listing, car) {
   const all = db.garageLocations || [];
-  // Cars are sold in major markets, not every village with a garage.
-  const major = all.filter(function (l) {
-    return l && (l.premiumLocation || (l.units && Number(l.units['8']) > 0));
-  });
-  const locs = major.length ? major : all;
-  if (!locs.length) return null;
-  return locs[hashSeed(String(id)) % locs.length];
+  if (!all.length) return null;
+  const seed = String((listing && listing.id) || '');
+  const hubs = all.filter(function (l) { return Number(l.costIndex) >= 1.5; });
+  const pick = function (arr, s) { return arr[hashSeed(s) % arr.length]; };
+  const isNew = !listing || listing.condition !== 'used';
+  const origin = car && CAR_ORIGIN_COUNTRY[String(car.make || '')];
+  if (isNew && origin) {
+    const originLocs = all.filter(function (l) { return l.country === origin; });
+    if (originLocs.length && (hashSeed(seed + '|origin') % 100) < 75) return pick(originLocs, seed + '|o');
+    const originLoc = originLocs[0] || null;
+    const originRegion = originLoc ? originLoc.region : '';
+    let other = hubs.filter(function (l) { return l.country !== origin && l.region && l.region !== originRegion; });
+    if (!other.length) other = hubs.filter(function (l) { return l.country !== origin; });
+    if (!other.length) other = hubs.length ? hubs : all;
+    return pick(other, seed + '|hub');
+  }
+  const pool = hubs.length ? hubs : all;
+  return pick(pool, seed + '|used');
 }
 
 /* Cars are listed for sale in a real city, not abstractly. */
@@ -358,7 +379,7 @@ function listingSeller(db, listing) {
     const found = (db.garageLocations || []).find(function (l) { return l.id === listing.locationId; });
     if (found) return found;
   }
-  const loc = pickLocationForId(db, listing.id);
+  const loc = pickListingLocation(db, listing, findCar(db, listing.carId));
   if (!loc) return null;
   listing.locationId = loc.id;
   listing.city = loc.city;
@@ -499,9 +520,10 @@ function ensureDailyListings(db) {
   let changed = false;
   const locs = db.garageLocations || [];
   (db.carListings || []).forEach(function (listing) {
-    if (listing.locationId && listing.city) return;
+    if (listing.locationId && listing.city && locs.some(function (l) { return l.id === listing.locationId; })) return;
     if (!locs.length) return;
-    const loc = pickLocationForId(db, listing.id);
+    const car = (db.cars || []).find(function (c) { return c.id === listing.carId; });
+    const loc = pickListingLocation(db, listing, car);
     if (!loc) return;
     listing.locationId = loc.id;
     listing.city = loc.city;
@@ -509,7 +531,7 @@ function ensureDailyListings(db) {
     listing.countryCode = loc.countryCode;
     listing.lat = loc.lat;
     listing.lng = loc.lng;
-    listing.continent = continentOf(loc.countryCode);
+    listing.continent = loc.region || continentOf(loc.countryCode);
     changed = true;
   });
   const today = new Date().toISOString().slice(0, 10);
