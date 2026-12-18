@@ -918,7 +918,7 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
         var qualiRoundIndex = info.list.findIndex(function (item) {
           return qualifying.race && String(item.r.race_id) === String(qualifying.race.race_id);
         });
-        var qualiWeekendRound = qualiRoundIndex + 1 + (seriesId === 'XGT' && Number(year) === 2024 ? 1 : 0);
+        var qualiWeekendRound = qualiRoundIndex + 1;
         var qualiResultHref = 'race-weekend.html?series=' + encodeURIComponent(seriesId) + '&season=' + encodeURIComponent(year) + '&round=' + qualiWeekendRound;
         html += '<div class="hx-card hx-last hx-testing-card"><span class="hx-card__body">'
           + '<span class="hx-kicker">' + esc(seriesId) + ' · Qualifying</span>'
@@ -934,28 +934,7 @@ span.home-row__logo { max-width: none !important; height: auto !important; white
           + '<a class="hx-cta" href="' + esc(qualiResultHref) + '">Full result</a></span>'
           + driverStage(qualiEntries, false, qualiBand && qualiBand.style, year) + '</div>';
       } else {
-        var testRows = BTG.DBCache.preSeasonTestingResults && seriesId === 'XGT' && Number(year) === 2024
-          ? BTG.DBCache.preSeasonTestingResults().slice(0, 3) : [];
-        if (testRows.length) {
-        var testStage = testRows.map(function (r, i) { return { position: i + 1, name: r.driver }; });
-        var testWinnerBand = BTG.teamBandFor ? BTG.teamBandFor(testRows[0].team) : null;
-        var testCircuit = BTG.circuitBySlug ? BTG.circuitBySlug('Kyalami') : null;
-        var testFlag = testCircuit && testCircuit.flag ? 'Flags/' + testCircuit.flag + '.svg' : '';
-        html += '<div class="hx-card hx-last hx-testing-card"><span class="hx-card__body">'
-          + '<span class="hx-kicker">XGT · Pre-season testing</span>'
-          + '<span class="hx-place">' + (testFlag ? '<img src="' + esc(testFlag) + '" alt="South Africa">' : '') + 'Kyalami</span>'
-          + '<span class="hx-gp">Kyalami Pre Season Testing</span>'
-          + '<span class="hx-podium">' + testRows.map(function (r, i) {
-            var make = String(r.vehicle || '').split(/\s+/)[0];
-            return '<span class="hx-podium__row"><b class="hx-podium__pos">P' + (i + 1) + '</b>'
-              + '<span class="hx-podium__name">' + esc(r.driver) + '<small>' + esc((r.team || '') + (make ? ' · ' + make : '')) + '</small></span>'
-              + '<span class="hx-podium__time">' + esc(r.bestLap || '—') + '<small>' + esc(r.gap || '—') + '</small></span></span>';
-          }).join('') + '</span>'
-          + '<a class="hx-cta" href="race-weekend.html?series=XGT&amp;season=2024&amp;round=1">Full result</a></span>'
-          + driverStage(testStage, false, testWinnerBand && testWinnerBand.style, year) + '</div>';
-        } else {
-          html += '<div class="hx-card hx-last hx-card--empty"><span class="hx-card__body"><span class="hx-kicker">' + esc(seriesId) + ' ' + esc(year) + '</span><span class="hx-place">Season not started</span><span class="hx-gp">No races have been run yet.</span></span></div>';
-        }
+        html += '<div class="hx-card hx-last hx-card--empty"><span class="hx-card__body"><span class="hx-kicker">' + esc(seriesId) + ' ' + esc(year) + '</span><span class="hx-place">Season not started</span><span class="hx-gp">No races have been run yet.</span></span></div>';
       }
     }
     // Next race
