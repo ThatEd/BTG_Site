@@ -763,22 +763,7 @@ window.BTG = window.BTG || {};
         var practice = response.ok ? await response.json() : null;
         if (revision !== raceDataRevision) return;
         if (practice && String(practice.raceId) === String(raceId)) {
-          state.practiceNote = practice.note || '';
-          state.practiceP1 = (practice.results || []).filter(function (r) { return r.bestLapSeconds > 0; })
-            .map(function (r) {
-              return { DriverID: r.driver, carName: r.car, teamName: '', FastestLap: r.bestLapSeconds, Laps: r.laps || 0 };
-            });
-        }
-      } catch (e) {}
-    }
-    // Recorded XGT practice is separate from the pre-season test.
-    if (state.activeSeries === 'XGT' && Number(state.activeSeason) === 2024 &&
-        String(raceId) === '168' && !state.practiceP1.length && !state.practiceP2.length && !state.practiceP3.length) {
-      try {
-        var response = await fetch('Data/XGT/2024/practice_kyalami.json');
-        var practice = response.ok ? await response.json() : null;
-        if (revision !== raceDataRevision) return;
-        if (practice && String(practice.raceId) === String(raceId)) {
+          state.recordingSessions.practice = practice;
           state.practiceNote = practice.note || '';
           state.practiceP1 = (practice.results || []).filter(function (r) { return r.bestLapSeconds > 0; })
             .map(function (r) {
@@ -818,6 +803,12 @@ window.BTG = window.BTG || {};
         }
       });
     } catch (e) {}
+    if (revision !== raceDataRevision) return;
+    if (state.recordingSessions.race) state.raceResult = recordedRaceRows(state.recordingSessions.race);
+    if (state.recordingSessions.qualifying) {
+      state.qualiQ1 = recordedQualifyingRows(state.recordingSessions.qualifying);
+      state.qualiQ2 = []; state.qualiQ3 = [];
+    }
   }
 
   function fileSlug(file) {
@@ -1402,7 +1393,7 @@ window.BTG = window.BTG || {};
     switch (state.activeTab) {
       case 'practice': return renderPracticeGrid();
       case 'quali': return state.recordingSessions.qualifying
-        ? renderRecordedSession(state.recordingSessions.qualifying, 'Qualifying')
+        ? renderRecordedQualifying(state.recordingSessions.qualifying)
         : renderQualiGrid(state.qualiQ1, state.qualiQ2, state.qualiQ3, poleTimeFrom(state.qualiQ3));
       case 'grid': return renderStartingGrid(state.raceResult);
       case 'sprint-quali': return renderQualiGrid(state.sprintQualiQ1, state.sprintQualiQ2, state.sprintQualiQ3, null);
@@ -1414,26 +1405,56 @@ window.BTG = window.BTG || {};
     }
   }
 
-  function renderRecordedRace(session) {
-    var rows = (session.results || []).map(function (r, i) {
+  function recordedRaceRows(session) {
+    return (session.results || []).map(function (r, i) {
       var team = state.recordingTeams[r.driver] || '';
-      var valid = (r.lapDetails || []).filter(function (l) {
-        return !l.invalidated && Number(l.lap_seconds) > 0 && l.quality !== 'partial_lap_observation';
-      });
-      var avg = valid.length ? valid.reduce(function (sum, l) { return sum + Number(l.lap_seconds); }, 0) / valid.length : 0;
       return {
         driverId: r.driver, teamName: team, teamId: teamIdFor(team || 'Privateer'), carName: r.car,
-        finishingPos: Number(r.position || i + 1), startingPos: 0, fastestLap: r.bestLapSeconds || 0,
-        Laps: r.laps || 0, dnf: !!r.retired, points: racePts(Number(r.position || i + 1)), avgLap: avg
+        finishingPos: Number(r.position || i + 1), startingPos: r.startingPos || 0,
+        positionsGained: r.positionsGained, fastestLap: r.bestLapSeconds || 0,
+        Laps: r.laps || 0, dnf: !!r.retired, points: racePts(Number(r.position || i + 1)),
+        avgLap: r.avgLap || 0, finishTime: r.finishTime || 0,
+        pitStops: r.pitStops || 0, pitTotal: r.pitTotal || 0, pitBest: r.pitBest || 0
       };
     });
+  }
+
+  function recordedQualifyingRows(session) {
+    return (session.results || []).map(function (r, i) {
+      var team = state.recordingTeams[r.driver] || '';
+      return { DriverID: r.driver, teamName: team, TeamID: teamIdFor(team || 'Privateer'),
+        carName: r.car, FinishingPos: r.position || i + 1, FastestLap: r.bestLapSeconds || 0 };
+    });
+  }
+
+  function renderRecordedQualifying(session) {
+    var rows = recordedQualifyingRows(session);
+    var html = renderQualiGrid(rows, [], [], minTime(rows), true);
+    if (session.note) html += '<p class="mt-3 text-xs text-muted-text">' + esc(session.note) + '</p>';
+    return html + recordedLapDetails(session);
+  }
+
+  function renderRecordedRace(session) {
+    var rows = recordedRaceRows(session);
     var html = renderRaceWeekendDetail(rows, false);
     if (session.note) html += '<p class="mt-3 text-xs text-muted-text">' + esc(session.note) + '</p>';
+    return html + recordedLapDetails(session);
+  }
+
+  function recordedLapDetails(session) {
+    var html = '';
     html += '<details class="mt-4 rounded border border-white/10 p-3"><summary class="cursor-pointer font-bold text-white">Recorded lap times</summary>';
     (session.results || []).forEach(function (r) {
-      if (!r.lapDetails || !r.lapDetails.length) return;
       html += '<details class="mt-2 border-t border-white/10 pt-2"><summary class="cursor-pointer text-secondary-text">' + esc(r.driver) + '</summary><div class="mt-2 grid grid-cols-2 gap-1 text-xs sm:grid-cols-4 lg:grid-cols-6">';
-      r.lapDetails.forEach(function (l) {
+      (r.bestSectors || []).forEach(function (s, i) {
+        if (s) html += '<div class="font-mono text-purple-300">S' + (i + 1) + ' · ' + formatSeconds(s) + '</div>';
+      });
+      if (r.topSpeed) html += '<div class="text-secondary-text">' + esc(String(r.topSpeed)) + ' km/h</div>';
+      (r.pitDetails || []).forEach(function (p) {
+        html += '<div class="text-secondary-text">Stop ' + esc(String(p.visit)) + ' · L' + esc(String(p.lap)) +
+          (p.laneSeconds ? ' · ' + formatSeconds(p.laneSeconds) : '') + '</div>';
+      });
+      (r.lapDetails || []).forEach(function (l) {
         html += '<div class="font-mono text-secondary-text">L' + esc(String(l.lap)) + ' · ' + formatRaceTime(l.lap_seconds) + (l.invalidated ? ' *' : '') + '</div>';
       });
       html += '</div></details>';
@@ -1670,13 +1691,13 @@ window.BTG = window.BTG || {};
   }
 
   /* ── Grid builders (ported from TFG) ────────────────────────────────────── */
-  function buildQualiGridMeta(width, cols) {
+  function buildQualiGridMeta(width, cols, single) {
     var available = Math.max(Number(width) || 0, 0);
     var compactMode = available < 900 ? "compact" : available < 1200 ? "medium" : "full";
     var scale = Math.max(0.75, Math.min(1.3, available / 1400));
     var widths = [42, 150]; // Pos, Driver
     cols.forEach(function() { widths.push(110); }); // Team and/or Car
-    widths = widths.concat([88, 88, 88, 88]); // Q1, Q2, Q3, Gap to Pole
+    widths = widths.concat(single ? [88, 88] : [88, 88, 88, 88]);
     var base = widths.map(function(n) { return Math.round(n * scale); });
     return { compactMode: compactMode, allowScroll: true, minWidth: base.reduce(function(s, n) { return s + n; }, 0), template: base.map(function(w) { return w + 'px'; }).join(' ') };
   }
@@ -1705,7 +1726,7 @@ window.BTG = window.BTG || {};
   }
 
   /* ── Qualifying grid ────────────────────────────────────────────────────── */
-  function renderQualiGrid(q1, q2, q3, poleTime) {
+  function renderQualiGrid(q1, q2, q3, poleTime, single) {
     if (!q1.length && !q2.length && !q3.length) {
       return '<div class="text-center text-sm text-muted-text py-8">No qualifying data available</div>';
     }
@@ -1742,8 +1763,8 @@ window.BTG = window.BTG || {};
     });
     rows.sort(function(a, b) { return a.pos - b.pos; });
     var cols = entryColumns(rows);
-    grid = buildQualiGridMeta(viewportWidth, cols);
-    var header = ['Pos', 'Driver'].concat(cols, ['Q1', 'Q2', 'Q3', 'Gap to Pole']);
+    grid = buildQualiGridMeta(viewportWidth, cols, single);
+    var header = ['Pos', 'Driver'].concat(cols, single ? ['Best Lap', 'Gap to Pole'] : ['Q1', 'Q2', 'Q3', 'Gap to Pole']);
 
     var html = '<div class="overflow-x-auto max-w-full rounded border border-white/[0.07] bg-white/[0.03]">';
     html += '<div class="w-full max-w-full min-w-0" style="min-width:' + grid.minWidth + 'px;">';
@@ -1759,8 +1780,10 @@ window.BTG = window.BTG || {};
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 cell-driver border-b border-white/[0.04] ' + rowBg + '" data-row="' + idx + '">' + (grid.compactMode !== 'compact' ? photoHtml(r.key, r.teamName, 24) : '') + '<span class="min-w-0 truncate font-black text-white">' + esc(r.key) + '</span></div>';
       html += entryCellsHtml(r, cols, grid.compactMode, 14, rowBg, idx);
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono cell-data border-b border-white/[0.04] ' + rowBg + (r.q1Fast ? ' text-purple-400 font-black' : ' text-secondary-text') + '" data-row="' + idx + '">' + formatRaceTime(r.q1) + '</div>';
+      if (!single) {
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono cell-data border-b border-white/[0.04] ' + rowBg + (r.q2Fast ? ' text-purple-400 font-black' : ' text-secondary-text') + '" data-row="' + idx + '">' + formatRaceTime(r.q2) + '</div>';
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono cell-data border-b border-white/[0.04] ' + rowBg + (r.q3Fast ? ' text-purple-400 font-black' : ' text-secondary-text') + '" data-row="' + idx + '">' + formatRaceTime(r.q3) + '</div>';
+      }
       html += '<div class="min-w-0 overflow-hidden truncate px-1 py-1 font-mono font-black cell-last cell-data border-b border-white/[0.04] ' + rowBg + (isPole ? ' text-yellow-300' : ' text-accent-light') + '" data-row="' + idx + '">' + r.gap + '</div>';
     });
     html += '</div></div></div>';
@@ -1844,12 +1867,13 @@ window.BTG = window.BTG || {};
       return '<div class="text-center text-sm text-muted-text py-8">No practice data available</div>';
     }
     if (p1.length && !p2.length && !p3.length) {
-      return renderRecordedSession({
+      var singlePractice = renderRecordedSession({
         note: state.practiceNote,
         results: p1.slice().sort(function (a, b) { return a.FastestLap - b.FastestLap; }).map(function (r) {
           return { driver: r.DriverID, car: r.carName || r.teamName, bestLapSeconds: r.FastestLap, laps: r.Laps };
         })
       }, 'Practice');
+      return singlePractice + (state.recordingSessions.practice ? recordedLapDetails(state.recordingSessions.practice) : '');
     }
     var rows = [];
     var map = {};

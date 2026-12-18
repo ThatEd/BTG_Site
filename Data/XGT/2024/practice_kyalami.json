@@ -2,151 +2,2614 @@
   "raceId": 168,
   "session": 1,
   "label": "Kyalami practice",
-  "note": "Recorded portion of practice (first 153 seconds). Times reflect the available telemetry.",
+  "note": "Merged available Kyalami practice recordings. Lap observations may be partial.",
   "results": [
     {
       "driver": "Adrian Eisenberg",
       "car": "Toyota GR010",
       "laps": 6,
-      "bestLapSeconds": 90.98
+      "bestLapSeconds": 90.98,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 91.81512451171875,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.161,
+            32.134,
+            28.52
+          ],
+          "maxSpeed": 276.9
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 90.97998046875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.64,
+            31.78,
+            28.404
+          ],
+          "maxSpeed": 277.8
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 97.94000244140625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.805,
+            35.695,
+            30.44
+          ],
+          "maxSpeed": 265.8
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 96.36199951171875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.52,
+            34.781,
+            30.061
+          ],
+          "maxSpeed": 267.2
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 93.8662109375,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.864,
+            32.979,
+            29.023
+          ],
+          "maxSpeed": 218.9
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 91.853759765625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.994,
+            32.139,
+            28.721
+          ],
+          "maxSpeed": 277.0
+        }
+      ],
+      "position": 1,
+      "bestSectors": [
+        30.64,
+        31.78,
+        28.404
+      ],
+      "topSpeed": 277.8
     },
     {
       "driver": "Wilhelm Murkov",
       "car": "Toyota GR010",
       "laps": 8,
-      "bestLapSeconds": 91.005
+      "bestLapSeconds": 91.005,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 91.29388427734375,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.575,
+            32.12,
+            28.599
+          ],
+          "maxSpeed": 224.5
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 92.18096923828125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.841,
+            31.739,
+            29.601
+          ],
+          "maxSpeed": 221.6
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 91.0989990234375,
+          "invalidated": 0,
+          "in_lap": 0,
+          "out_lap": 0,
+          "quality": "observed_crossing",
+          "sectors": [
+            30.839,
+            31.766,
+            28.281
+          ],
+          "maxSpeed": 302.5,
+          "fuelUsed": 1.025
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 93.9210205078125,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.601,
+            33.779,
+            28.541
+          ],
+          "maxSpeed": 244.0
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 95.9990234375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.819,
+            35.04,
+            30.039
+          ],
+          "maxSpeed": 231.8
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 91.0054931640625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.841,
+            31.72,
+            28.445
+          ],
+          "maxSpeed": 222.8
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 91.61572265625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.976,
+            31.78,
+            28.838
+          ],
+          "maxSpeed": 301.5
+        }
+      ],
+      "position": 2,
+      "bestSectors": [
+        30.575,
+        31.72,
+        28.281
+      ],
+      "topSpeed": 302.5
     },
     {
       "driver": "Robin Sato",
       "car": "Ferrari 499P",
       "laps": 8,
-      "bestLapSeconds": 91.288
+      "bestLapSeconds": 91.288,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 91.28765869140625,
+          "invalidated": 1,
+          "in_lap": 0,
+          "out_lap": 1,
+          "quality": "observed_crossing",
+          "sectors": [
+            30.939,
+            31.661,
+            28.455
+          ],
+          "maxSpeed": 305.1
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 91.37295532226562,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.093,
+            31.659,
+            28.398
+          ],
+          "maxSpeed": 280.7
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 91.56179809570312,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.98,
+            31.94,
+            28.641
+          ],
+          "maxSpeed": 279.5
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 91.6585693359375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.005,
+            31.933,
+            28.721
+          ],
+          "maxSpeed": 224.9
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 92.45965576171875,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.44,
+            32.34,
+            28.68
+          ],
+          "maxSpeed": 279.5
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 93.341064453125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.321,
+            31.859,
+            30.126
+          ],
+          "maxSpeed": 223.0
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 97.919921875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.868,
+            35.071,
+            30.981
+          ],
+          "maxSpeed": 216.8
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 96.0980224609375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.299,
+            33.961,
+            30.671
+          ],
+          "maxSpeed": 275.9
+        }
+      ],
+      "position": 3,
+      "bestSectors": [
+        30.939,
+        31.659,
+        28.398
+      ],
+      "topSpeed": 305.1
     },
     {
       "driver": "Mael Vauclair",
       "car": "Ferrari 499P",
       "laps": 6,
-      "bestLapSeconds": 91.313
+      "bestLapSeconds": 91.313,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 91.5166015625,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.015,
+            31.8,
+            28.701
+          ],
+          "maxSpeed": 278.5
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 97.17864990234375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.279,
+            34.582,
+            31.318
+          ],
+          "maxSpeed": 216.9
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 92.54095458984375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.821,
+            32.103,
+            29.468
+          ],
+          "maxSpeed": 230.1
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 92.17999267578125,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.38,
+            32.139,
+            28.661
+          ],
+          "maxSpeed": 279.1
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 91.3660888671875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.019,
+            31.68,
+            28.494
+          ],
+          "maxSpeed": 225.5
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 91.3128662109375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.939,
+            31.835,
+            28.556
+          ],
+          "maxSpeed": 231.3
+        }
+      ],
+      "position": 4,
+      "bestSectors": [
+        30.821,
+        31.68,
+        28.494
+      ],
+      "topSpeed": 279.1
     },
     {
       "driver": "Max Hartmann",
       "car": "Porsche 963",
       "laps": 7,
-      "bestLapSeconds": 91.475
+      "bestLapSeconds": 91.475,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 91.47457885742188,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.997,
+            32.058,
+            28.273
+          ],
+          "maxSpeed": 276.2
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 91.72003173828125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.022,
+            32.099,
+            28.599
+          ],
+          "maxSpeed": 276.3
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 91.8404541015625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.321,
+            32.121,
+            28.398
+          ],
+          "maxSpeed": 276.5
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 97.3590087890625,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.84,
+            34.32,
+            30.199
+          ],
+          "maxSpeed": 272.7
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 91.5836181640625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.98,
+            32.043,
+            28.478
+          ],
+          "maxSpeed": 275.8
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 92.1768798828125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.257,
+            32.36,
+            28.559
+          ],
+          "maxSpeed": 225.1
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 91.8795166015625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.181,
+            32.019,
+            28.56
+          ],
+          "maxSpeed": 276.2
+        }
+      ],
+      "position": 5,
+      "bestSectors": [
+        30.98,
+        32.019,
+        28.273
+      ],
+      "topSpeed": 276.5
     },
     {
       "driver": "Seijuro Akashi",
       "car": "Porsche 963",
       "laps": 7,
-      "bestLapSeconds": 91.48
+      "bestLapSeconds": 91.48,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 94.39993286132812,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.58,
+            33.223,
+            29.597
+          ],
+          "maxSpeed": 272.2
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 91.47998046875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.02,
+            31.945,
+            28.305
+          ],
+          "maxSpeed": 277.6
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 91.48193359375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.06,
+            31.982,
+            28.357
+          ],
+          "maxSpeed": 259.7
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 92.29998779296875,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.5,
+            32.3,
+            28.5
+          ],
+          "maxSpeed": 274.2
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 94.8809814453125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.041,
+            34.442,
+            28.261
+          ],
+          "maxSpeed": 263.9
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 94.265625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.919,
+            33.062,
+            30.285
+          ],
+          "maxSpeed": 214.8
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 97.0146484375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.713,
+            33.4,
+            29.901
+          ],
+          "maxSpeed": 273.8
+        }
+      ],
+      "position": 6,
+      "bestSectors": [
+        30.919,
+        31.945,
+        28.261
+      ],
+      "topSpeed": 277.6
     },
     {
       "driver": "Rikun Ryujin",
       "car": "Honda ARX-06",
       "laps": 9,
-      "bestLapSeconds": 91.54
+      "bestLapSeconds": 91.54,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 92.80252838134766,
+          "invalidated": 1,
+          "in_lap": 0,
+          "out_lap": 1,
+          "quality": "observed_crossing",
+          "sectors": [
+            30.677,
+            33.679,
+            28.27
+          ],
+          "maxSpeed": 302.1
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 91.65936279296875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.954,
+            32.047,
+            28.659
+          ],
+          "maxSpeed": 220.7
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 91.65460205078125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.975,
+            32.1,
+            28.58
+          ],
+          "maxSpeed": 223.1
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 91.6600341796875,
+          "invalidated": 0,
+          "in_lap": 0,
+          "out_lap": 0,
+          "quality": "observed_crossing",
+          "sectors": [
+            30.961,
+            32.1,
+            28.353
+          ],
+          "maxSpeed": 302.5,
+          "fuelUsed": 1.365
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 91.84100341796875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.983,
+            32.117,
+            28.741
+          ],
+          "maxSpeed": 279.1
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 92.59979248046875,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.452,
+            32.46,
+            28.688
+          ],
+          "maxSpeed": 278.5
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 91.539794921875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.952,
+            32.04,
+            28.434
+          ],
+          "maxSpeed": 279.1
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 91.6187744140625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.972,
+            32.06,
+            28.37
+          ],
+          "maxSpeed": 278.6
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 91.85986328125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.975,
+            31.979,
+            28.906
+          ],
+          "maxSpeed": 278.2
+        }
+      ],
+      "position": 7,
+      "bestSectors": [
+        30.677,
+        31.979,
+        28.27
+      ],
+      "topSpeed": 302.5
     },
     {
       "driver": "Ricky Johnson",
       "car": "Cadillac V-Series.R",
       "laps": 8,
-      "bestLapSeconds": 91.547
+      "bestLapSeconds": 91.547,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 91.59033203125,
+          "invalidated": 1,
+          "in_lap": 0,
+          "out_lap": 1,
+          "quality": "observed_crossing",
+          "sectors": [
+            31.132,
+            31.879,
+            28.579
+          ],
+          "maxSpeed": 298.0
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 91.54739379882812,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.101,
+            31.879,
+            28.567
+          ],
+          "maxSpeed": 215.9
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 91.75259399414062,
+          "invalidated": 0,
+          "in_lap": 0,
+          "out_lap": 0,
+          "quality": "observed_crossing",
+          "sectors": [
+            31.139,
+            31.918,
+            28.634
+          ],
+          "maxSpeed": 296.5,
+          "fuelUsed": 1.329
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 91.82000732421875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.165,
+            31.936,
+            28.719
+          ],
+          "maxSpeed": 280.3
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 91.760009765625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.181,
+            31.959,
+            28.62
+          ],
+          "maxSpeed": 280.5
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 92.54107666015625,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.56,
+            32.3,
+            28.681
+          ],
+          "maxSpeed": 279.7
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 91.638916015625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.119,
+            31.9,
+            28.525
+          ],
+          "maxSpeed": 279.3
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 98.5052490234375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.201,
+            35.146,
+            30.158
+          ],
+          "maxSpeed": 270.5
+        }
+      ],
+      "position": 8,
+      "bestSectors": [
+        31.101,
+        31.879,
+        28.525
+      ],
+      "topSpeed": 298.0
     },
     {
       "driver": "Mathias Kanst",
       "car": "Porsche 963",
       "laps": 6,
-      "bestLapSeconds": 91.56
+      "bestLapSeconds": 91.56,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 91.64544677734375,
+          "invalidated": 1,
+          "in_lap": 0,
+          "out_lap": 1,
+          "quality": "observed_crossing",
+          "sectors": [
+            30.981,
+            32.059,
+            28.42
+          ],
+          "maxSpeed": 303.3
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 92.32293701171875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.998,
+            32.097,
+            29.152
+          ],
+          "maxSpeed": 277.3
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 91.7977294921875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.033,
+            32.121,
+            28.644
+          ],
+          "maxSpeed": 278.1
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 92.49615478515625,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.496,
+            32.381,
+            28.571
+          ],
+          "maxSpeed": 302.0
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 91.55987548828125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.986,
+            32.074,
+            28.5
+          ],
+          "maxSpeed": 275.4
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 93.8809814453125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.0,
+            32.103,
+            30.778
+          ],
+          "maxSpeed": 275.6
+        }
+      ],
+      "position": 9,
+      "bestSectors": [
+        30.981,
+        32.059,
+        28.42
+      ],
+      "topSpeed": 303.3
     },
     {
       "driver": "Rage Potter",
       "car": "BMW M Hybrid V8",
       "laps": 6,
-      "bestLapSeconds": 91.717
+      "bestLapSeconds": 91.717,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 93.22222900390625,
+          "invalidated": 1,
+          "in_lap": 0,
+          "out_lap": 1,
+          "quality": "observed_crossing",
+          "sectors": [
+            31.06,
+            33.74,
+            28.422
+          ],
+          "maxSpeed": 304.5
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 91.71878051757812,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.999,
+            32.16,
+            28.454
+          ],
+          "maxSpeed": 276.1
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 92.5462646484375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.988,
+            32.21,
+            29.347
+          ],
+          "maxSpeed": 278.6
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 95.3399658203125,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.502,
+            34.077,
+            29.668
+          ],
+          "maxSpeed": 273.2
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 94.10302734375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.18,
+            34.3,
+            28.439
+          ],
+          "maxSpeed": 273.0
+        }
+      ],
+      "position": 10,
+      "bestSectors": [
+        30.988,
+        32.16,
+        28.422
+      ],
+      "topSpeed": 304.5
     },
     {
       "driver": "Killua Zoldyck",
       "car": "Peugeot 9X8",
       "laps": 6,
-      "bestLapSeconds": 91.943
+      "bestLapSeconds": 91.943,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 91.94345092773438,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.037,
+            32.045,
+            28.654
+          ],
+          "maxSpeed": 281.8
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 92.41317749023438,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            30.94,
+            32.713,
+            28.76
+          ],
+          "maxSpeed": 282.1
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 92.10101318359375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.22,
+            32.221,
+            28.66
+          ],
+          "maxSpeed": 222.0
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 93.5999755859375,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.721,
+            32.8,
+            29.079
+          ],
+          "maxSpeed": 281.5
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 95.2010498046875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.92,
+            33.681,
+            28.6
+          ],
+          "maxSpeed": 221.6
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 92.982421875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.1,
+            33.124,
+            28.759
+          ],
+          "maxSpeed": 219.5
+        }
+      ],
+      "position": 11,
+      "bestSectors": [
+        30.94,
+        32.045,
+        28.6
+      ],
+      "topSpeed": 282.1
     },
     {
       "driver": "Nixon Brownlie",
       "car": "Lamborghini SC63",
       "laps": 6,
-      "bestLapSeconds": 92.06
+      "bestLapSeconds": 92.06,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 92.05999755859375,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.04,
+            32.3,
+            28.525
+          ],
+          "maxSpeed": 278.4
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 92.15997314453125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.081,
+            32.299,
+            28.654
+          ],
+          "maxSpeed": 226.8
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 92.281005859375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.081,
+            32.339,
+            28.698
+          ],
+          "maxSpeed": 226.9
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 95.461669921875,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.54,
+            34.16,
+            29.761
+          ],
+          "maxSpeed": 226.9
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 94.0196533203125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.104,
+            33.394,
+            28.521
+          ],
+          "maxSpeed": 223.1
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 92.1251220703125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.038,
+            32.301,
+            28.786
+          ],
+          "maxSpeed": 277.0
+        }
+      ],
+      "position": 12,
+      "bestSectors": [
+        31.038,
+        32.299,
+        28.521
+      ],
+      "topSpeed": 278.4
     },
     {
       "driver": "Mookie Maverick",
       "car": "Alpine A424",
       "laps": 7,
-      "bestLapSeconds": 92.102
+      "bestLapSeconds": 92.102,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 92.15631103515625,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.276,
+            32.162,
+            28.517
+          ],
+          "maxSpeed": 272.7
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 92.10162353515625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.18,
+            32.2,
+            28.722
+          ],
+          "maxSpeed": 275.2
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 92.21636962890625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.258,
+            32.179,
+            28.779
+          ],
+          "maxSpeed": 221.1
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 92.1810302734375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.224,
+            32.137,
+            28.611
+          ],
+          "maxSpeed": 225.1
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 97.35498046875,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.754,
+            34.521,
+            29.08
+          ],
+          "maxSpeed": 223.4
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 96.5531005859375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.892,
+            34.32,
+            30.341
+          ],
+          "maxSpeed": 270.9
+        }
+      ],
+      "position": 13,
+      "bestSectors": [
+        31.18,
+        32.137,
+        28.517
+      ],
+      "topSpeed": 275.2
     },
     {
       "driver": "Jake Tildesley",
       "car": "Honda ARX-06",
       "laps": 7,
-      "bestLapSeconds": 92.344
+      "bestLapSeconds": 92.344,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 92.3438720703125,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.101,
+            32.379,
+            28.8
+          ],
+          "maxSpeed": 278.2
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 92.51712036132812,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.156,
+            32.4,
+            28.961
+          ],
+          "maxSpeed": 277.8
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 96.11895751953125,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.2,
+            35.101,
+            28.818
+          ],
+          "maxSpeed": 273.5
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 98.9410400390625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.603,
+            36.404,
+            28.934
+          ],
+          "maxSpeed": 273.8
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 92.4456787109375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.179,
+            32.38,
+            28.887
+          ],
+          "maxSpeed": 225.0
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 92.4932861328125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.174,
+            32.422,
+            28.677
+          ],
+          "maxSpeed": 224.9
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 92.5400390625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.181,
+            32.48,
+            28.894
+          ],
+          "maxSpeed": 278.6
+        }
+      ],
+      "position": 14,
+      "bestSectors": [
+        31.101,
+        32.379,
+        28.677
+      ],
+      "topSpeed": 278.6
     },
     {
       "driver": "Rini Kaipo",
       "car": "Alpine A424",
       "laps": 7,
-      "bestLapSeconds": 92.681
+      "bestLapSeconds": 92.681,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 92.68099975585938,
+          "invalidated": 1,
+          "in_lap": 0,
+          "out_lap": 1,
+          "quality": "observed_crossing",
+          "sectors": [
+            31.286,
+            32.454,
+            28.705
+          ],
+          "maxSpeed": 300.1
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 95.81900024414062,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.122,
+            33.881,
+            29.816
+          ],
+          "maxSpeed": 270.8
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 97.4010009765625,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.921,
+            34.64,
+            28.604
+          ],
+          "maxSpeed": 270.2
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 102.8599853515625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            35.14,
+            38.478,
+            29.087
+          ],
+          "maxSpeed": 271.2
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 96.06280517578125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.447,
+            34.459,
+            29.953
+          ],
+          "maxSpeed": 268.8
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 92.9024658203125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.456,
+            32.52,
+            28.926
+          ],
+          "maxSpeed": 220.0
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 95.0152587890625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.574,
+            33.482,
+            28.959
+          ],
+          "maxSpeed": 222.6
+        }
+      ],
+      "position": 15,
+      "bestSectors": [
+        31.286,
+        32.454,
+        28.604
+      ],
+      "topSpeed": 300.1
     },
     {
       "driver": "Matheus Vinicius",
       "car": "SCG 007",
       "laps": 8,
-      "bestLapSeconds": 92.96
+      "bestLapSeconds": 92.96,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 92.97998046875,
+          "invalidated": 1,
+          "in_lap": 0,
+          "out_lap": 1,
+          "quality": "observed_crossing",
+          "sectors": [
+            31.101,
+            32.845,
+            28.819
+          ],
+          "maxSpeed": 324.1
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 92.96002197265625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.14,
+            32.76,
+            29.06
+          ],
+          "maxSpeed": 285.8
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 93.05999755859375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.124,
+            32.842,
+            29.093
+          ],
+          "maxSpeed": 284.4
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 93.41900634765625,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.465,
+            32.994,
+            28.96
+          ],
+          "maxSpeed": 285.0
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 95.4808349609375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.224,
+            34.336,
+            28.785
+          ],
+          "maxSpeed": 280.3
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 93.1422119140625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.12,
+            32.66,
+            29.247
+          ],
+          "maxSpeed": 249.8
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 95.376953125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.016,
+            34.442,
+            28.919
+          ],
+          "maxSpeed": 233.1
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 94.5599365234375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.3,
+            33.743,
+            29.474
+          ],
+          "maxSpeed": 285.1
+        }
+      ],
+      "position": 16,
+      "bestSectors": [
+        31.101,
+        32.66,
+        28.785
+      ],
+      "topSpeed": 324.1
     },
     {
       "driver": "Richard Hicks",
       "car": "BMW M Hybrid V8",
       "laps": 6,
-      "bestLapSeconds": 92.999
+      "bestLapSeconds": 92.999,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 93.55999755859375,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.22,
+            32.445,
+            29.656
+          ],
+          "maxSpeed": 274.7
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 98.739990234375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.28,
+            34.62,
+            30.84
+          ],
+          "maxSpeed": 207.1
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 93.96099853515625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.581,
+            32.84,
+            29.54
+          ],
+          "maxSpeed": 222.1
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 92.9990234375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.381,
+            32.623,
+            28.82
+          ],
+          "maxSpeed": 229.0
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 93.17999267578125,
+          "invalidated": 0,
+          "in_lap": 0,
+          "out_lap": 0,
+          "quality": "observed_crossing",
+          "sectors": [
+            31.42,
+            32.661,
+            29.018
+          ],
+          "maxSpeed": 303.1,
+          "fuelUsed": 1.192
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 93.9185791015625,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.864,
+            32.919,
+            29.135
+          ],
+          "maxSpeed": 273.9
+        }
+      ],
+      "position": 17,
+      "bestSectors": [
+        31.22,
+        32.445,
+        28.82
+      ],
+      "topSpeed": 303.1
     },
     {
       "driver": "Marko Zajc",
       "car": "SCG 007",
       "laps": 7,
-      "bestLapSeconds": 93.022
+      "bestLapSeconds": 93.022,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 93.93597412109375,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.501,
+            33.133,
+            29.302
+          ],
+          "maxSpeed": 230.4
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 94.04473876953125,
+          "invalidated": 0,
+          "in_lap": 0,
+          "out_lap": 0,
+          "quality": "observed_crossing",
+          "sectors": [
+            31.359,
+            33.419,
+            29.195
+          ],
+          "maxSpeed": 324.1
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 93.9332275390625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.394,
+            33.14,
+            29.399
+          ],
+          "maxSpeed": 230.1
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 93.50103759765625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.441,
+            32.9,
+            29.16
+          ],
+          "maxSpeed": 227.4
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 93.02215576171875,
+          "invalidated": 0,
+          "in_lap": 0,
+          "out_lap": 0,
+          "quality": "observed_crossing",
+          "sectors": [
+            30.981,
+            32.898,
+            28.985
+          ],
+          "maxSpeed": 318.2,
+          "fuelUsed": 1.438
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 94.8599853515625,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.98,
+            33.539,
+            29.31
+          ],
+          "maxSpeed": 242.7
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 93.760009765625,
+          "invalidated": 0,
+          "in_lap": 0,
+          "out_lap": 0,
+          "quality": "observed_crossing",
+          "sectors": [
+            31.34,
+            33.168,
+            29.252
+          ],
+          "maxSpeed": 321.7,
+          "fuelUsed": 1.384
+        }
+      ],
+      "position": 18,
+      "bestSectors": [
+        30.981,
+        32.898,
+        28.985
+      ],
+      "topSpeed": 324.1
     },
     {
       "driver": "Alex Thompson",
       "car": "Peugeot 9X8",
       "laps": 7,
-      "bestLapSeconds": 93.138
+      "bestLapSeconds": 93.138,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 93.13772583007812,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.359,
+            32.78,
+            28.922
+          ],
+          "maxSpeed": 281.0
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 93.2630615234375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.359,
+            32.68,
+            29.048
+          ],
+          "maxSpeed": 279.1
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 93.27593994140625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.417,
+            32.76,
+            29.099
+          ],
+          "maxSpeed": 225.5
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 93.32098388671875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.461,
+            32.805,
+            29.055
+          ],
+          "maxSpeed": 279.1
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 93.3790283203125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.42,
+            32.759,
+            29.2
+          ],
+          "maxSpeed": 278.0
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 96.701904296875,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.835,
+            34.241,
+            30.626
+          ],
+          "maxSpeed": 214.8
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 96.9530029296875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.359,
+            35.057,
+            30.482
+          ],
+          "maxSpeed": 275.4
+        }
+      ],
+      "position": 19,
+      "bestSectors": [
+        31.359,
+        32.68,
+        28.922
+      ],
+      "topSpeed": 281.0
     },
     {
       "driver": "Robert Mand",
       "car": "Porsche 963",
       "laps": 5,
-      "bestLapSeconds": 93.82
+      "bestLapSeconds": 93.82,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 96.25900268554688,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.699,
+            33.241,
+            31.289
+          ],
+          "maxSpeed": 271.4
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 99.260009765625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.46,
+            35.681,
+            30.969
+          ],
+          "maxSpeed": 222.5
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 99.41851806640625,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.776,
+            35.419,
+            30.223
+          ],
+          "maxSpeed": 269.0
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 99.7366943359375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            35.502,
+            34.756,
+            29.267
+          ],
+          "maxSpeed": 241.4
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 93.8199462890625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.649,
+            32.791,
+            29.38
+          ],
+          "maxSpeed": 218.8
+        }
+      ],
+      "position": 20,
+      "bestSectors": [
+        31.649,
+        32.791,
+        29.267
+      ],
+      "topSpeed": 271.4
     },
     {
       "driver": "Adam Pleskot",
       "car": "SCG 007",
       "laps": 6,
-      "bestLapSeconds": 94.901
+      "bestLapSeconds": 94.901,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 100.44387817382812,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.264,
+            35.857,
+            32.323
+          ],
+          "maxSpeed": 247.0
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 95.04351806640625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.697,
+            33.803,
+            29.543
+          ],
+          "maxSpeed": 224.6
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 95.3782958984375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            31.778,
+            33.635,
+            29.965
+          ],
+          "maxSpeed": 224.8
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 97.894287109375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.136,
+            35.319,
+            29.336
+          ],
+          "maxSpeed": 242.1
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 94.9010009765625,
+          "invalidated": 0,
+          "in_lap": 0,
+          "out_lap": 0,
+          "quality": "observed_crossing",
+          "sectors": [
+            31.781,
+            33.56,
+            29.491
+          ],
+          "maxSpeed": 325.1,
+          "fuelUsed": 1.384
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 95.8389892578125,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.179,
+            33.88,
+            29.78
+          ],
+          "maxSpeed": 283.4
+        }
+      ],
+      "position": 21,
+      "bestSectors": [
+        31.697,
+        33.56,
+        29.336
+      ],
+      "topSpeed": 325.1
     },
     {
       "driver": "Stanisław Stonoga",
       "car": "SCG 007",
       "laps": 6,
-      "bestLapSeconds": 96.988
+      "bestLapSeconds": 96.988,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 97.47821044921875,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.567,
+            34.535,
+            30.376
+          ],
+          "maxSpeed": 275.4
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 96.98828125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.48,
+            34.241,
+            30.06
+          ],
+          "maxSpeed": 235.5
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 101.87274169921875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.432,
+            37.584,
+            31.857
+          ],
+          "maxSpeed": 227.9
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 97.75897216796875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.722,
+            34.537,
+            30.5
+          ],
+          "maxSpeed": 240.1
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 98.199951171875,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.12,
+            34.84,
+            30.24
+          ],
+          "maxSpeed": 223.3
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 97.3626708984375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            32.443,
+            34.497,
+            30.423
+          ],
+          "maxSpeed": 277.8
+        }
+      ],
+      "position": 22,
+      "bestSectors": [
+        32.432,
+        34.241,
+        30.06
+      ],
+      "topSpeed": 277.8
     },
     {
       "driver": "Sunny Sunman",
       "car": "Cadillac V-Series.R",
       "laps": 7,
-      "bestLapSeconds": 98.579
+      "bestLapSeconds": 98.579,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 100.12000274658203,
+          "invalidated": 1,
+          "in_lap": 0,
+          "out_lap": 1,
+          "quality": "observed_crossing",
+          "sectors": [
+            33.408,
+            35.932,
+            30.78
+          ],
+          "maxSpeed": 296.5
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 99.28494262695312,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.482,
+            34.979,
+            30.812
+          ],
+          "maxSpeed": 223.6
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 99.4827880859375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.555,
+            35.0,
+            30.928
+          ],
+          "maxSpeed": 267.7
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 99.4532470703125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.497,
+            35.098,
+            30.858
+          ],
+          "maxSpeed": 214.6
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 100.56365966796875,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            34.064,
+            35.423,
+            31.076
+          ],
+          "maxSpeed": 266.6
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 99.37725830078125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.504,
+            34.957,
+            30.809
+          ],
+          "maxSpeed": 223.5
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 98.579345703125,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.126,
+            34.773,
+            30.68
+          ],
+          "maxSpeed": 215.5
+        }
+      ],
+      "position": 23,
+      "bestSectors": [
+        33.126,
+        34.773,
+        30.68
+      ],
+      "topSpeed": 296.5
     },
     {
       "driver": "Jaxson Struth",
       "car": "Lamborghini SC63",
       "laps": 7,
-      "bestLapSeconds": 98.94
+      "bestLapSeconds": 98.94,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 101.8800048828125,
+          "invalidated": 1,
+          "in_lap": null,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.366,
+            37.093,
+            31.421
+          ],
+          "maxSpeed": 248.0
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 98.93997192382812,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.187,
+            35.073,
+            30.679
+          ],
+          "maxSpeed": 268.3
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 99.1199951171875,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.399,
+            34.98,
+            30.64
+          ],
+          "maxSpeed": 222.1
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 103.9407958984375,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            35.364,
+            36.635,
+            31.84
+          ],
+          "maxSpeed": 226.7
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 99.15826416015625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.367,
+            34.911,
+            30.88
+          ],
+          "maxSpeed": 265.6
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 100.1268310546875,
+          "invalidated": 1,
+          "in_lap": 1,
+          "out_lap": 1,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            34.02,
+            35.142,
+            30.814
+          ],
+          "maxSpeed": 231.2
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 99.213134765625,
+          "invalidated": 0,
+          "in_lap": null,
+          "out_lap": null,
+          "quality": "partial_lap_observation",
+          "sectors": [
+            33.393,
+            34.819,
+            31.001
+          ],
+          "maxSpeed": 268.6
+        }
+      ],
+      "position": 24,
+      "bestSectors": [
+        33.187,
+        34.819,
+        30.64
+      ],
+      "topSpeed": 268.6
     }
   ]
 }
