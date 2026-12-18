@@ -1,0 +1,152 @@
+{
+  "raceId": 168,
+  "session": 1,
+  "label": "Kyalami practice",
+  "note": "Recorded portion of practice (first 153 seconds). Times reflect the available telemetry.",
+  "results": [
+    {
+      "driver": "Adrian Eisenberg",
+      "car": "Toyota GR010",
+      "laps": 6,
+      "bestLapSeconds": 90.98
+    },
+    {
+      "driver": "Wilhelm Murkov",
+      "car": "Toyota GR010",
+      "laps": 8,
+      "bestLapSeconds": 91.005
+    },
+    {
+      "driver": "Robin Sato",
+      "car": "Ferrari 499P",
+      "laps": 8,
+      "bestLapSeconds": 91.288
+    },
+    {
+      "driver": "Mael Vauclair",
+      "car": "Ferrari 499P",
+      "laps": 6,
+      "bestLapSeconds": 91.313
+    },
+    {
+      "driver": "Max Hartmann",
+      "car": "Porsche 963",
+      "laps": 7,
+      "bestLapSeconds": 91.475
+    },
+    {
+      "driver": "Seijuro Akashi",
+      "car": "Porsche 963",
+      "laps": 7,
+      "bestLapSeconds": 91.48
+    },
+    {
+      "driver": "Rikun Ryujin",
+      "car": "Honda ARX-06",
+      "laps": 9,
+      "bestLapSeconds": 91.54
+    },
+    {
+      "driver": "Ricky Johnson",
+      "car": "Cadillac V-Series.R",
+      "laps": 8,
+      "bestLapSeconds": 91.547
+    },
+    {
+      "driver": "Mathias Kanst",
+      "car": "Porsche 963",
+      "laps": 6,
+      "bestLapSeconds": 91.56
+    },
+    {
+      "driver": "Rage Potter",
+      "car": "BMW M Hybrid V8",
+      "laps": 6,
+      "bestLapSeconds": 91.717
+    },
+    {
+      "driver": "Killua Zoldyck",
+      "car": "Peugeot 9X8",
+      "laps": 6,
+      "bestLapSeconds": 91.943
+    },
+    {
+      "driver": "Nixon Brownlie",
+      "car": "Lamborghini SC63",
+      "laps": 6,
+      "bestLapSeconds": 92.06
+    },
+    {
+      "driver": "Mookie Maverick",
+      "car": "Alpine A424",
+      "laps": 7,
+      "bestLapSeconds": 92.102
+    },
+    {
+      "driver": "Jake Tildesley",
+      "car": "Honda ARX-06",
+      "laps": 7,
+      "bestLapSeconds": 92.344
+    },
+    {
+      "driver": "Rini Kaipo",
+      "car": "Alpine A424",
+      "laps": 7,
+      "bestLapSeconds": 92.681
+    },
+    {
+      "driver": "Matheus Vinicius",
+      "car": "SCG 007",
+      "laps": 8,
+      "bestLapSeconds": 92.96
+    },
+    {
+      "driver": "Richard Hicks",
+      "car": "BMW M Hybrid V8",
+      "laps": 6,
+      "bestLapSeconds": 92.999
+    },
+    {
+      "driver": "Marko Zajc",
+      "car": "SCG 007",
+      "laps": 7,
+      "bestLapSeconds": 93.022
+    },
+    {
+      "driver": "Alex Thompson",
+      "car": "Peugeot 9X8",
+      "laps": 7,
+      "bestLapSeconds": 93.138
+    },
+    {
+      "driver": "Robert Mand",
+      "car": "Porsche 963",
+      "laps": 5,
+      "bestLapSeconds": 93.82
+    },
+    {
+      "driver": "Adam Pleskot",
+      "car": "SCG 007",
+      "laps": 6,
+      "bestLapSeconds": 94.901
+    },
+    {
+      "driver": "Stanisław Stonoga",
+      "car": "SCG 007",
+      "laps": 6,
+      "bestLapSeconds": 96.988
+    },
+    {
+      "driver": "Sunny Sunman",
+      "car": "Cadillac V-Series.R",
+      "laps": 7,
+      "bestLapSeconds": 98.579
+    },
+    {
+      "driver": "Jaxson Struth",
+      "car": "Lamborghini SC63",
+      "laps": 7,
+      "bestLapSeconds": 98.94
+    }
+  ]
+}

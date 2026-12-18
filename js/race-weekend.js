@@ -224,7 +224,7 @@ window.BTG = window.BTG || {};
     sprintResult: [],     // raw drivers from sprint json
     qualiQ1: [], qualiQ2: [], qualiQ3: [],
     sprintQualiQ1: [], sprintQualiQ2: [], sprintQualiQ3: [],
-    practiceP1: [], practiceP2: [], practiceP3: [],
+    practiceP1: [], practiceP2: [], practiceP3: [], practiceNote: '',
     testingData: null,
     carMap: {},           // driverName → {car, className, team}
     prestigeMap: null,    // driver name → career prestige score (built from DB cache)
@@ -680,6 +680,7 @@ window.BTG = window.BTG || {};
     state.qualiQ1 = []; state.qualiQ2 = []; state.qualiQ3 = [];
     state.sprintQualiQ1 = []; state.sprintQualiQ2 = []; state.sprintQualiQ3 = [];
     state.practiceP1 = []; state.practiceP2 = []; state.practiceP3 = [];
+    state.practiceNote = '';
     if (!cache) return;
     var teamNames = cacheTeamNameMap(cache, state.activeSeason);
     var teamNameOf = function (id) { return teamNames[String(id)] || ''; };
@@ -746,6 +747,22 @@ window.BTG = window.BTG || {};
         else if (sess === 2) state.practiceP2.push(row);
         else state.practiceP3.push(row);
       });
+    // Recorded XGT practice is separate from the pre-season test.
+    if (state.activeSeries === 'XGT' && Number(state.activeSeason) === 2024 &&
+        String(raceId) === '168' && !state.practiceP1.length && !state.practiceP2.length && !state.practiceP3.length) {
+      try {
+        var response = await fetch('Data/XGT/2024/practice_kyalami.json');
+        var practice = response.ok ? await response.json() : null;
+        if (revision !== raceDataRevision) return;
+        if (practice && String(practice.raceId) === String(raceId)) {
+          state.practiceNote = practice.note || '';
+          state.practiceP1 = (practice.results || []).filter(function (r) { return r.bestLapSeconds > 0; })
+            .map(function (r) {
+              return { DriverID: r.driver, carName: r.car, teamName: '', FastestLap: r.bestLapSeconds, Laps: r.laps || 0 };
+            });
+        }
+      } catch (e) {}
+    }
   }
 
   function fileSlug(file) {
@@ -1746,7 +1763,8 @@ window.BTG = window.BTG || {};
     var grid = buildQualiGridMeta(viewportWidth, cols);
     var header = ['Pos', 'Driver'].concat(cols, ['FP1', 'FP2', 'FP3', 'Laps']);
     var p1f = minTime(p1), p2f = minTime(p2), p3f = minTime(p3);
-    var html = '<div class="overflow-x-auto max-w-full rounded border border-white/[0.07] bg-white/[0.03]">';
+    var html = state.practiceNote ? '<p class="mb-3 text-xs text-muted-text">' + esc(state.practiceNote) + '</p>' : '';
+    html += '<div class="overflow-x-auto max-w-full rounded border border-white/[0.07] bg-white/[0.03]">';
     html += '<div class="w-full max-w-full min-w-0" style="min-width:' + grid.minWidth + 'px;">';
     html += '<div class="rw-result-grid grid w-full max-w-full min-w-0" style="grid-template-columns:' + grid.template + ';font-size:11px;">';
     header.forEach(function(h, i) {
