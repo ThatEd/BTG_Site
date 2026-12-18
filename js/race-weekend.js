@@ -1377,7 +1377,6 @@ window.BTG = window.BTG || {};
     var hasSprintQuali = state.sprintQualiQ1.length || state.sprintQualiQ2.length || state.sprintQualiQ3.length;
     var hasSprint = state.sprintResult.length || state.recordingSessions.sprint;
     var hasQuali = state.qualiQ1.length || state.qualiQ2.length || state.qualiQ3.length;
-    var hasCars = state.raceResult.some(function(r) { return r.carName; });
 
     if (hasPractice) tabs.push({ id: 'practice', label: '🔧 Practice' });
     tabs.push({ id: 'quali', label: '⏱️ Qualifying' });
@@ -1385,7 +1384,6 @@ window.BTG = window.BTG || {};
     if (hasSprintQuali) tabs.push({ id: 'sprint-quali', label: '⚡ Sprint Quali' });
     if (hasSprint) tabs.push({ id: 'sprint', label: '⚡ Sprint Race' });
     if (hasSprint && (hasQuali || hasSprintQuali)) tabs.push({ id: 'sprint-grid', label: '⚡ Sprint Grid' });
-    if (hasCars) tabs.push({ id: 'h2h', label: '⚔️ Head-to-Head' });
     tabs.push({ id: 'race', label: '🏁 Race Result' });
 
     // Ensure activeTab is valid
@@ -1407,7 +1405,6 @@ window.BTG = window.BTG || {};
       case 'sprint-quali': return renderQualiGrid(state.sprintQualiQ1, state.sprintQualiQ2, state.sprintQualiQ3, null);
       case 'sprint': return state.recordingSessions.sprint ? renderRecordedSession(state.recordingSessions.sprint, 'Sprint') : renderRaceWeekendDetail(state.sprintResult, true);
       case 'sprint-grid': return renderStartingGrid(state.raceResult, '⚡ Sprint Grid');
-      case 'h2h': return renderHeadToHead();
       case 'race':
       default: return state.recordingSessions.race ? renderRecordedRace(state.recordingSessions.race) : renderRaceWeekendDetail(state.raceResult, false);
     }
@@ -1445,7 +1442,6 @@ window.BTG = window.BTG || {};
   function renderRecordedRace(session) {
     var rows = recordedRaceRows(session);
     var html = renderRaceWeekendDetail(rows, false);
-    if (session.note) html += '<p class="mt-3 text-xs text-muted-text">' + esc(session.note) + '</p>';
     return html;
   }
 
@@ -1636,45 +1632,6 @@ window.BTG = window.BTG || {};
     return BTG.DBCache && BTG.DBCache.teamColorHex
       ? (BTG.DBCache.teamColorHex(teamName, true) || BTG.DBCache.teamColorHex(teamName) || '#303038')
       : '#303038';
-  }
-
-  /* ── Head-to-Head: compare drivers on the same car ─────────────────────── */
-  function renderHeadToHead() {
-    var rows = enrichRaceRows(state.raceResult, false);
-    var byCar = {};
-    rows.forEach(function(r) { if (r.carName) { (byCar[r.carName] = byCar[r.carName] || []).push(r); } });
-    var cars = Object.keys(byCar).filter(function(c) { return byCar[c].length > 1; }).sort();
-    if (!cars.length) {
-      return '<div class="text-center text-sm text-muted-text py-8">No head-to-head available — need multiple drivers on the same car.</div>';
-    }
-    var html = '';
-    cars.forEach(function(car) {
-      var group = byCar[car].sort(function(a, b) {
-        var aStatus = a.dsq ? 2 : a.dnf ? 1 : 0, bStatus = b.dsq ? 2 : b.dnf ? 1 : 0;
-        return aStatus - bStatus || (a.finishingPos || 99) - (b.finishingPos || 99);
-      });
-      // Best (lowest) median lap pace in the group — used for delta display
-      var bestPace = group.reduce(function(m, r) { return r.paceMedianMs > 0 && (m === 0 || r.paceMedianMs < m) ? r.paceMedianMs : m; }, 0);
-      html += '<section class="mb-4 rounded border border-white/[0.07] bg-white/[0.02] p-3">';
-      html += '<div class="mb-2 flex items-center gap-2">' + BTG.carLogoImg(car, state.activeSeries, 18) + '<span class="text-sm font-black text-white">' + esc(shortTeam(car)) + '</span><span class="text-xs text-muted-text">' + group.length + ' drivers</span></div>';
-      html += '<div class="space-y-1">';
-      group.forEach(function(r, idx) {
-        var win = idx === 0 && !r.dnf && !r.dsq;
-        var paceDelta = (r.paceMedianMs > 0 && bestPace > 0) ? (r.paceMedianMs - bestPace) / 1000 : null;
-        html += '<div class="flex items-center gap-2 rounded px-2 py-1 ' + (win ? 'bg-white/[0.04]' : '') + '">';
-        html += '<span class="w-6 text-right font-mono font-black ' + (win ? 'text-yellow-300' : 'text-muted-text') + '">' + (r.dsq ? 'DSQ' : r.dnf ? 'DNF' : 'P' + (r.finishingPos || '—')) + '</span>';
-        html += photoHtml(r.driverId, r.teamName, 26);
-        html += '<span class="truncate font-black text-white">' + esc(driverDisplayName({ name: r.driverId }, 'full')) + '</span>';
-        if (r.paceMedianMs > 0) {
-          html += '<span class="ml-auto font-mono text-[10px] ' + (paceDelta > 0 ? 'text-red-400' : 'text-emerald-400') + '">' + (paceDelta > 0 ? '+' + paceDelta.toFixed(3) : 'PACE') + 's</span>';
-        } else {
-          html += '<span class="ml-auto font-mono text-xs text-secondary-text">' + (r.dsq ? 'DSQ' : r.dnf ? 'DNF' : r.finishTime > 0 ? formatRaceTime(r.finishTime) : '—') + '</span>';
-        }
-        html += '</div>';
-      });
-      html += '</div></section>';
-    });
-    return html;
   }
 
   /* ── Grid builders (ported from TFG) ────────────────────────────────────── */
@@ -2328,6 +2285,7 @@ window.BTG = window.BTG || {};
       var r = isRow ? entry : rowFromBtgDriver(entry, false);
       return {
         DriverID: r.driverId || r.DriverID,
+        carNumber: r.carNumber != null ? r.carNumber : r.CarNumber != null ? r.CarNumber : (entry.Driver && entry.Driver.PermanentNumber),
         TeamID: r.teamId || r.TeamID,
         teamName: r.teamName,
         carName: r.carName || (state.carMap && state.carMap[r.driverId || r.DriverID] && state.carMap[r.driverId || r.DriverID].car) || null,
@@ -2355,15 +2313,24 @@ window.BTG = window.BTG || {};
     return html;
   }
 
+  function gridDriverNumber(d) {
+    if (d.carNumber != null && String(d.carNumber).trim() !== '' && Number(d.carNumber) > 0) return d.carNumber;
+    var data = BTG.DBCache && BTG.DBCache.data ? BTG.DBCache.data() : null;
+    var name = String(d.DriverID || '').trim().toLowerCase();
+    var driver = name && ((data && data.drivers) || []).find(function(x) { return String(x.full_name || '').trim().toLowerCase() === name || String(x.driver_name || '').trim().toLowerCase() === name; });
+    return driver && Number(driver.driver_number) > 0 ? driver.driver_number : null;
+  }
+
   function gridSlotHtml(d) {
     var teamColor = teamColorRgb(d.teamName);
     var isPitlane = d.gridPos === 0;
+    var number = gridDriverNumber(d);
     return '<div class="sg-slot" style="border-left-color:' + teamColor + ';opacity:' + (isPitlane ? 0.7 : 1) + ';">'
       + '<div class="sg-slot__pos">' + (isPitlane ? 'PL' : 'P' + d.gridPos) + '</div>'
       + photoHtml(d.DriverID, d.teamName, 44)
       + '<div class="sg-slot__info"><div class="sg-slot__name" style="color:' + teamColor + '">' + esc(driverDisplayName({ name: d.DriverID }, 'full')) + '</div>'
       + '<div class="sg-slot__team">' + rowLogoHtml(d, 12) + '<span>' + esc(d.teamName && d.teamName !== 'Privateer' ? shortTeam(d.teamName) : (d.carName || 'Privateer')) + '</span></div></div>'
-      + '<div class="sg-slot__num" style="color:' + teamColor + '">—</div>'
+      + '<div class="sg-slot__num" style="color:' + teamColor + '">' + (number != null ? esc(number) : '—') + '</div>'
       + '</div>';
   }
 
