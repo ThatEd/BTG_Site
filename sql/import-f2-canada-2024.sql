@@ -49,10 +49,16 @@ insert into public.race_results (result_id,race_id,driver_id,driver_name,team_id
 insert into season_driver_standings(season_id,driver_id,driver_name,position,points,wins,podiums,sprint_wins)
 select 202403,r.driver_id,r.driver_name,999,0,0,0,0 from race_results r where r.race_id=186
 and not exists (select 1 from season_driver_standings d where d.season_id=202403 and d.driver_id=r.driver_id);
-update season_driver_standings d set points=d.points+r.points+coalesce(r.bonus_points,0),
- wins=d.wins+case when r.finish_position=1 then 1 else 0 end,
- podiums=d.podiums+case when r.finish_position between 1 and 3 then 1 else 0 end
-from race_results r where r.race_id=186 and d.season_id=202403 and d.driver_id=r.driver_id;
+-- Standings may already include points for a result that is absent from the ledger.
+-- Rebuild from race and sprint results so importing cannot add those points twice.
+with earned as (
+ select x.driver_id,sum(coalesce(x.points,0)+coalesce(x.bonus_points,0)) points
+ from (select race_id,driver_id,points,bonus_points from race_results
+       union all select race_id,driver_id,points,bonus_points from race_sprints) x
+ join races r on r.race_id=x.race_id where r.season_id=202403 group by x.driver_id
+)
+update season_driver_standings d set points=coalesce((select p.points from earned p where p.driver_id=d.driver_id),0)
+where d.season_id=202403;
 with ranked as (
  select d.driver_id,row_number() over(order by d.points desc,
   (select array_agg(n order by pos) from (
@@ -62,9 +68,14 @@ with ranked as (
   ) counts) desc,d.position,d.driver_id) pos
  from season_driver_standings d where d.season_id=202403
 ) update season_driver_standings d set position=ranked.pos from ranked where d.season_id=202403 and d.driver_id=ranked.driver_id;
-update season_team_standings t set points=t.points+x.p from (
- select team_id,sum(points+coalesce(bonus_points,0)) p from race_results where race_id=186 group by team_id
-) x where t.season_id=202403 and t.team_id=x.team_id;
+with earned as (
+ select x.team_id,sum(coalesce(x.points,0)+coalesce(x.bonus_points,0)) points
+ from (select race_id,team_id,points,bonus_points from race_results
+       union all select race_id,team_id,points,bonus_points from race_sprints) x
+ join races r on r.race_id=x.race_id where r.season_id=202403 group by x.team_id
+)
+update season_team_standings t set points=coalesce((select p.points from earned p where p.team_id=t.team_id),0)
+where t.season_id=202403;
 with ranked as (
  select team_id,row_number() over(order by points desc,position,team_id) pos
  from season_team_standings where season_id=202403
