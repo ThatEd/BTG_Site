@@ -1075,7 +1075,7 @@ window.BTG = window.BTG || {};
         if (used > 0 && garages.some(function (x) { return x.id !== g.id && freeSlots(x) > 0; })) actions += '<button class="gt3-btn gt3-btn--sm" data-act="moveCars" data-garage="' + esc(g.id) + '">Move cars</button>';
         if (g.ownership !== 'rented' && g.runningCosts) actions += '<button class="gt3-btn gt3-btn--sm" data-act="garageCosts" data-garage="' + esc(g.id) + '">Costs</button>';
         if (g.ownerType === 'driver' && g.ownership !== 'rented' && used === 0 && teams.length) actions += '<button class="gt3-btn gt3-btn--sm" data-act="transferGarage" data-garage="' + esc(g.id) + '">Move to team (20%)</button>';
-        if (g.ownership !== 'rented' && used === 0) actions += '<button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="sellGarage" data-garage="' + esc(g.id) + '">Sell (20%)</button>';
+        if (g.ownership !== 'rented' && used === 0) actions += '<button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="sellGarage" data-garage="' + esc(g.id) + '">Sell · +' + esc(money(Math.round(Number(g.price || 0) * 0.2))) + '</button>';
         if (g.ownership === 'rented' && used === 0) actions += '<button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="endGarageRental" data-garage="' + esc(g.id) + '">End rental</button>';
         return '<div class="gt3-card gt3-garage"><div class="gt3-garage__head"><div class="gt3-garage__city">' + esc(g.city) + '</div><div class="gt3-garage__country">' + esc(g.country) + ' · ' + esc(g.name || garageSizeName(g.size)) + ' · ' + used + '/' + g.size + ' used · ' + free + ' empty</div></div><div class="gt3-card__body"><div class="gt3-bar"><i style="width:' + Math.round(used / g.size * 100) + '%"></i></div><div class="gt3-note" style="margin-top:8px">' + (g.ownership === 'rented' ? 'Rented · ' + esc(money(g.rentMonthly)) + '/month · paid until ' + esc(g.rentPaidUntil) : 'Owned · paid ' + esc(money(g.price)) + (g.runningCostAnnual ? ' · running ' + esc(money(g.runningCostAnnual)) + '/yr' : '')) + '</div>' + (actions ? '<div class="gt3-inline" style="margin-top:10px">' + actions + '</div>' : '') + '</div></div>';
       }).join('') + '</div>' : '<div class="gt3-card gt3-section"><div class="gt3-empty">No garages yet. Buy one from the Garage Network tab first, then a car.</div><div style="text-align:center;padding-bottom:18px"><button class="gt3-btn gt3-btn--primary" data-act="goGarages">Browse garages</button></div></div>')
@@ -1086,7 +1086,7 @@ window.BTG = window.BTG || {};
           var full = free < 1 && g.id !== c.homeGarageId;
           return '<option value="' + esc(g.id) + '"' + (g.id === c.homeGarageId ? ' selected' : '') + (full ? ' disabled' : '') + '>' + esc(g.city) + ' (' + (g.size - garageOccupancy(g.id)) + ' free)</option>';
         }).join('');
-        return '<div class="gt3-row"><div class="gt3-row__main"><div class="gt3-row__title">' + esc(c.make + ' ' + c.model) + '</div><div class="gt3-row__sub">' + esc(c.condition) + ' · ' + esc((c.km || 0).toLocaleString('en-GB')) + ' km · paid ' + esc(money(c.price)) + ' · ' + esc(o.label) + (c.runningCostAnnual ? ' · running ' + esc(money(c.runningCostAnnual)) + '/yr' : '') + (c.transit ? ' · in transit to ' + esc(c.transit.toLabel) + ' · arrives ' + esc(c.transit.arriveAt) + ' (' + esc(c.transit.days) + 'd)' : '') + '</div></div><div class="gt3-row__right"><div class="gt3-inline"><select class="gt3-select" data-assign-car="' + esc(c.id) + '">' + garageOpts + '</select>' + (c.ownerType === 'driver' && teams.length ? '<button class="gt3-btn gt3-btn--sm" data-act="moveCarToTeam" data-car="' + esc(c.id) + '">Move to team (20%)</button>' : '') + (c.runningCosts ? '<button class="gt3-btn gt3-btn--sm" data-act="carCosts" data-car="' + esc(c.id) + '">Costs</button>' : '') + '<button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="sellCar" data-car="' + esc(c.id) + '">Sell (40%)</button></div></div></div>';
+        return '<div class="gt3-row"><div class="gt3-row__main"><div class="gt3-row__title">' + esc(c.make + ' ' + c.model) + '</div><div class="gt3-row__sub">' + esc(c.condition) + ' · ' + esc((c.km || 0).toLocaleString('en-GB')) + ' km · paid ' + esc(money(c.price)) + ' · ' + esc(o.label) + (c.runningCostAnnual ? ' · running ' + esc(money(c.runningCostAnnual)) + '/yr' : '') + (c.transit ? ' · in transit to ' + esc(c.transit.toLabel) + ' · arrives ' + esc(c.transit.arriveAt) + ' (' + esc(c.transit.days) + 'd)' : '') + '</div></div><div class="gt3-row__right"><div class="gt3-inline"><select class="gt3-select" data-assign-car="' + esc(c.id) + '">' + garageOpts + '</select>' + (c.ownerType === 'driver' && teams.length ? '<button class="gt3-btn gt3-btn--sm" data-act="moveCarToTeam" data-car="' + esc(c.id) + '">Move to team (20%)</button>' : '') + (c.runningCosts ? '<button class="gt3-btn gt3-btn--sm" data-act="carCosts" data-car="' + esc(c.id) + '">Costs</button>' : '') + '<button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="sellCar" data-car="' + esc(c.id) + '">Sell · +' + esc(money(Math.round(Number(c.price || 0) * 0.4))) + '</button></div></div></div>';
       }).join('') + '</div>' : '<div class="gt3-card"><div class="gt3-empty">No cars yet. Use an empty garage slot above to buy one.</div></div>');
   }
 
@@ -1934,21 +1934,19 @@ window.BTG = window.BTG || {};
     else if (a === 'moveCarToTeam') openMoveCarToTeam(b.dataset.car);
     else if (a === 'sellGarage') {
       var sg = findGarage(b.dataset.garage);
-      if (sg && confirm('Sell ' + (sg.name || garageSizeName(sg.size)) + ' in ' + sg.city + ' for ' + money(Math.round(sg.price * 0.2)) + ' (20%)?')) {
+      if (sg && confirm('Sell ' + (sg.name || garageSizeName(sg.size)) + ' in ' + sg.city + ' for ' + money(Math.round(sg.price * 0.2)) + '?')) {
         act('sellGarage', { garageId: sg.id }, 'Garage sold.');
       }
     } else if (a === 'endGarageRental') {
       var eg = findGarage(b.dataset.garage);
-      if (eg && confirm('End the rental in ' + eg.city + '? Unused whole months are refunded.')) {
-        act('endGarageRental', { garageId: eg.id }, 'Rental ended.').then(function (res) {
-          if (res && res.ok && res.result && res.result.refund > 0) toast(money(res.result.refund) + ' refunded for unused months.', 'good');
-        });
+      if (eg && confirm('End the rental in ' + eg.city + '? The remaining rent is not refunded.')) {
+        act('endGarageRental', { garageId: eg.id }, 'Rental ended.');
       }
     } else if (a === 'carCosts') openCarCosts(b.dataset.car);
     else if (a === 'garageCosts') openGarageCosts(b.dataset.garage);
     else if (a === 'sellCar') {
       var sc = findOwnedCar(b.dataset.car);
-      if (sc && confirm('Sell the ' + sc.condition + ' ' + sc.make + ' ' + sc.model + ' (' + (sc.km || 0) + ' km) for ' + money(Math.round(sc.price * 0.4)) + ' (40%)?')) {
+      if (sc && confirm('Sell the ' + sc.condition + ' ' + sc.make + ' ' + sc.model + ' (' + (sc.km || 0) + ' km) for ' + money(Math.round(sc.price * 0.4)) + '?')) {
         act('sellCar', { ownedCarId: sc.id }, 'Car sold.');
       }
     }
