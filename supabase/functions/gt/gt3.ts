@@ -324,6 +324,15 @@ function addMonths(dateStr, months) {
   return d.toISOString().slice(0, 10);
 }
 
+function monthsRemaining(fromDate, toDate) {
+  const A = new Date((fromDate || '') + 'T12:00:00Z');
+  const B = new Date((toDate || '') + 'T12:00:00Z');
+  if (isNaN(A.getTime()) || isNaN(B.getTime()) || B <= A) return 0;
+  let m = (B.getUTCFullYear() - A.getUTCFullYear()) * 12 + (B.getUTCMonth() - A.getUTCMonth());
+  if (B.getUTCDate() < A.getUTCDate()) m -= 1;
+  return Math.max(0, m);
+}
+
 /* Fleet discount: moving or maintaining several cars together costs less per car. */
 function fleetFactor(count) {
   const n = Math.max(1, Number(count) || 1);
@@ -1606,14 +1615,38 @@ const actions = {
       const team = findTeam(db, garage.ownerId);
       if (teamAuctionLive(team)) fail('team_for_sale', 'This team is for sale; its assets are locked.');
     }
-    if (garage.ownerType !== 'team') fail('only_team_garages', 'Only team garages can be sold.');
-    if (garage.ownership === 'rented') fail('rented_garage', 'A rented garage cannot be sold.');
+    if (garage.ownership === 'rented') fail('rented_garage', 'A rented garage cannot be sold. End the rental instead.');
     if (garageOccupancy(db, garage.id) > 0) fail('garage_not_empty', 'Move or sell the cars in this garage before selling it.');
     const price = Math.round(num(garage.price) * 0.2);
-    credit(db, 'team', garage.ownerId, price, 'garage_sale',
+    credit(db, garage.ownerType, garage.ownerId, price, 'garage_sale',
       'Sold ' + (garage.name || garageSizeName(db, garage.size)) + ' · ' + garage.city);
     db.ownedGarages = db.ownedGarages.filter(function (g) { return g.id !== garage.id; });
     return { soldGarage: garage, price: price };
+  },
+
+  endGarageRental(db, p) {
+    const garage = findOwnedGarage(db, p.garageId);
+    if (!garage) fail('garage_not_found');
+    if (garage.ownership !== 'rented') fail('not_rented', 'This garage is owned outright, not rented.');
+    if (garage.ownerType === 'team') {
+      const team = findTeam(db, garage.ownerId);
+      if (teamAuctionLive(team)) fail('team_for_sale', 'This team is for sale; its assets are locked.');
+    }
+    if (garageOccupancy(db, garage.id) > 0) fail('garage_not_empty', 'Move the cars out of this garage before ending the rental.');
+    let refund = 0;
+    let months = 0;
+    const until = garage.rentPaidUntil ? String(garage.rentPaidUntil).slice(0, 10) : '';
+    if (until && num(garage.price) > 0) {
+      const paidMonths = Math.max(1, num(garage.rentMonths) || 1);
+      months = Math.min(paidMonths, monthsRemaining(universeToday(db), until));
+      if (months > 0) {
+        refund = Math.round(num(garage.price) * months / paidMonths);
+        credit(db, garage.ownerType, garage.ownerId, refund, 'garage_rent_refund',
+          'Ended rental · ' + garage.city + ' · ' + months + ' unused month' + (months === 1 ? '' : 's'));
+      }
+    }
+    db.ownedGarages = db.ownedGarages.filter(function (g) { return g.id !== garage.id; });
+    return { garage: garage, refund: refund, months: months };
   },
 
   buySeasonEntry(db, p) {
