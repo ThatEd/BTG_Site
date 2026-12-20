@@ -837,19 +837,32 @@ window.BTG = window.BTG || {};
   function permissionsCard() {
     var m = me();
     if (!m) return '';
-    var isTp = m.role === 'tp';
-    var myTpTeams = (m.tpTeams || []).map(function (t) { return String(t).toLowerCase(); });
+    // Anyone who owns a GT team acts as its TP — including driver accounts that
+    // own a team. They approve/deny requests for their own teams even though
+    // their racing identity role stays 'driver'.
+    var ownedTeams = (S.teams || []).filter(function (t) { return t && t.ownerId === m.id; });
+    var ownedNames = ownedTeams.map(function (t) { return t.name; });
+    var isTp = m.role === 'tp' || ownedNames.length > 0;
+    var myTpTeams = ownedNames.concat((m.tpTeams || []).map(function (t) { return String(t); }));
+    var teamMatch = function (r) {
+      return !myTpTeams.length || myTpTeams.some(function (t) { return teamKeyNorm(t) === teamKeyNorm(r.baseTeam); });
+    };
+    var canDecide = function (r) {
+      if (!isTp || r.status !== 'pending') return false;
+      if (m.role === 'tp') return teamMatch(r);
+      return ownedNames.some(function (t) { return teamKeyNorm(t) === teamKeyNorm(r.baseTeam); });
+    };
     var rows = (S.permissionRequests || []).filter(function (r) {
-      if (!isTp) return r.driverId === m.id;
-      return r.status === 'pending' && (!myTpTeams.length || myTpTeams.some(function (t) { return teamKeyNorm(t) === teamKeyNorm(r.baseTeam); }));
+      if (r.driverId === m.id) return true;
+      return isTp && r.status === 'pending' && teamMatch(r);
     });
     if (!rows.length) return '';
-    var pending = rows.filter(function (r) { return r.status === 'pending'; }).length;
+    var pending = rows.filter(function (r) { return canDecide(r); }).length;
     return '<div class="gt3-card gt3-section"><div class="gt3-card__head"><span class="gt3-card__title">Permission requests</span><span class="gt3-card__sub">' + (isTp ? pending + ' awaiting a TP decision' : rows.length + ' request(s)') + '</span></div><div class="gt3-card__body">'
       + '<div class="gt3-note" style="margin-bottom:8px">Contracted drivers need their team principal\'s approval before a GT entry. These requests are also delivered to Mail.</div>'
       + '<div class="gt3-list">' + rows.map(function (r) {
         var statusTag = r.status === 'approved' ? 'gt3-tag--good' : (r.status === 'pending' ? 'gt3-tag--accent' : 'gt3-tag--muted');
-        return '<div class="gt3-row"><div class="gt3-row__main"><div class="gt3-row__title">' + esc(r.driverName) + ' · ' + esc(r.raceName) + '</div><div class="gt3-row__sub">' + esc(r.baseTeam) + ' → ' + esc(r.targetEntrantName || 'GT entry') + ' · requested ' + esc((r.requestedAt || '').slice(0, 10)) + '</div></div><div class="gt3-row__right"><span class="gt3-tag ' + statusTag + '">' + esc(r.status) + '</span>' + (isTp && r.status === 'pending' ? ' <button class="gt3-btn gt3-btn--sm gt3-btn--good" data-act="approvePermission" data-request="' + esc(r.id) + '">Approve</button> <button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="denyPermission" data-request="' + esc(r.id) + '">Deny</button>' : '') + '</div></div>';
+        return '<div class="gt3-row"><div class="gt3-row__main"><div class="gt3-row__title">' + esc(r.driverName) + ' · ' + esc(r.raceName) + '</div><div class="gt3-row__sub">' + esc(r.baseTeam) + ' → ' + esc(r.targetEntrantName || 'GT entry') + ' · requested ' + esc((r.requestedAt || '').slice(0, 10)) + '</div></div><div class="gt3-row__right"><span class="gt3-tag ' + statusTag + '">' + esc(r.status) + '</span>' + (canDecide(r) ? ' <button class="gt3-btn gt3-btn--sm gt3-btn--good" data-act="approvePermission" data-request="' + esc(r.id) + '">Approve</button> <button class="gt3-btn gt3-btn--sm gt3-btn--danger" data-act="denyPermission" data-request="' + esc(r.id) + '">Deny</button>' : '') + '</div></div>';
       }).join('') + '</div>'
       + (isTp && pending ? '<div class="gt3-inline" style="margin-top:10px"><button class="gt3-btn gt3-btn--sm" data-act="approveAllPermissions" type="button">Approve all pending </button></div>' : '')
       + '</div></div>';

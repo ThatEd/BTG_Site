@@ -1713,12 +1713,17 @@ const actions = {
 
   decidePermission(db, p) {
     const who = identity(db, p.identityId);
-    if (who.role !== 'tp') fail('not_a_tp', 'Only a team principal can approve a GT permission request.');
     const req = (db.permissionRequests || []).find(function (r) { return r.id === p.requestId; });
     if (!req) fail('permission_not_found');
+    // GT team owners (including driver accounts that own a GT team) can decide
+    // permission requests for their own team. The dashboard swaps them into TP
+    // mode for that team even though their main account role stays 'driver'.
+    const tpTeamsRaw = (who.ref && who.ref.tpTeams) || [];
+    const ownedTeamNames = (db.teams || []).filter(function (t) { return t && t.ownerId === who.id; }).map(function (t) { return t.name; });
+    if (who.role !== 'tp' && !ownedTeamNames.length) fail('not_a_tp', 'Only a team principal can approve a GT permission request.');
     if (req.status !== 'pending') fail('permission_already_decided');
-    const tpTeams = (who.ref && who.ref.tpTeams) || [];
-    if (tpTeams.length && !tpTeams.some(function (t) { return teamKeyNorm(t) === teamKeyNorm(req.baseTeam); })) {
+    const allowedTeams = (who.role === 'tp' && !tpTeamsRaw.length) ? null : tpTeamsRaw.concat(ownedTeamNames);
+    if (allowedTeams && !allowedTeams.some(function (t) { return teamKeyNorm(t) === teamKeyNorm(req.baseTeam); })) {
       fail('not_your_driver', 'Only ' + req.baseTeam + '\'s team principal can approve this request.');
     }
     if (p.decision === 'approve') req.status = 'approved';
@@ -1731,12 +1736,14 @@ const actions = {
 
   decideAllPermissions(db, p) {
     const who = identity(db, p.identityId);
-    if (who.role !== 'tp') fail('not_a_tp', 'Only a team principal can approve GT permission requests.');
-    const tpTeams = (who.ref && who.ref.tpTeams) || [];
+    const tpTeamsRaw = (who.ref && who.ref.tpTeams) || [];
+    const ownedTeamNames = (db.teams || []).filter(function (t) { return t && t.ownerId === who.id; }).map(function (t) { return t.name; });
+    if (who.role !== 'tp' && !ownedTeamNames.length) fail('not_a_tp', 'Only team principals can approve GT permission requests.');
+    const allowedTeams = (who.role === 'tp' && !tpTeamsRaw.length) ? null : tpTeamsRaw.concat(ownedTeamNames);
     let n = 0;
     (db.permissionRequests || []).forEach(function (r) {
       if (r.status !== 'pending') return;
-      if (tpTeams.length && !tpTeams.some(function (t) { return teamKeyNorm(t) === teamKeyNorm(r.baseTeam); })) return;
+      if (allowedTeams && !allowedTeams.some(function (t) { return teamKeyNorm(t) === teamKeyNorm(r.baseTeam); })) return;
       r.status = 'approved';
       r.decidedAt = universeNow(db);
       r.decidedBy = who.name;

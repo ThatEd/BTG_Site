@@ -1707,7 +1707,7 @@ section h2{font-family:var(--head-face); font-size:19px; font-weight:600; text-t
 <script src="js/notification-sounds.js"></script>
 <script src="js/parts-design.js"></script>
 <script src="js/contract-workflows.js"></script>
-<script src="js/gt3.js?v=20261220-garage-2"></script>
+<script src="js/gt3.js?v=20261220-gt-tp-1"></script>
 <script>
 /* ============================================================
    CONFIG
@@ -2254,6 +2254,75 @@ const TAB_ICONS = {
   account: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
 };
 
+var DRIVER_SELF_KEY = '__self__';
+
+/* ---------- effective role (GT team owners act as TP for their GT teams) ---------- */
+function baseRole() {
+  return (CURRENT_USER && CURRENT_USER.role) || '';
+}
+
+function gtOwnedTeams() {
+  var base = baseRole();
+  if (base === 'driver') return (DASH && DASH.gtTeams) || [];
+  if (base === 'tp') return ((DASH && DASH.tp && DASH.tp.teams) || []).filter(function (t) {
+    return t && (t.kind === 'gt3' || isGtOwnedTeamKey(t.key));
+  });
+  return [];
+}
+
+function isGtOwnedTeamKey(teamKey) {
+  return /^gt3-/.test(String(teamKey || ''));
+}
+
+function tpTeams() {
+  var base = baseRole();
+  if (base === 'driver') return (DASH && DASH.gtTeams) || [];
+  if (base === 'tp') return (DASH && DASH.tp && DASH.tp.teams) || [];
+  return [];
+}
+
+function selectedTpTeam() {
+  var base = baseRole();
+  var teams = tpTeams();
+  if (base === 'driver') {
+    if (TP_TEAM_SEL && teams.some(function (t) { return t.key === TP_TEAM_SEL; })) return TP_TEAM_SEL;
+    return DRIVER_SELF_KEY;
+  }
+  if (!teams.length) return (DASH && DASH.tp && DASH.tp.team) || '';
+  if (TP_TEAM_SEL && teams.some(function (t) { return t.key === TP_TEAM_SEL; })) return TP_TEAM_SEL;
+  return teams[0].key || '';
+}
+
+function selectedGtTeam() {
+  var key = selectedTpTeam();
+  var t = tpTeams().filter(function (x) { return x && x.key === key; })[0];
+  if (!t) return null;
+  if (t.kind === 'gt3' || t.gtTeamId) return t;
+  return isGtOwnedTeamKey(key) ? t : null;
+}
+
+function effectiveRole() {
+  var base = baseRole();
+  if (base === 'tp') return 'tp';
+  if (base === 'driver') return selectedGtTeam() ? 'tp' : 'driver';
+  return base;
+}
+
+function teamBudgetForKey(key) {
+  var t = tpTeams().filter(function (x) { return x.key === key; })[0];
+  if (t && t.budget != null) return Number(t.budget) || 0;
+  if (DASH && DASH.finances) {
+    if (DASH.finances.teamBudgets && DASH.finances.teamBudgets[key] != null) return Number(DASH.finances.teamBudgets[key]) || 0;
+    if (baseRole() === 'tp' && DASH.finances.budget != null) return Number(DASH.finances.budget) || 0;
+  }
+  return 0;
+}
+
+function gtTeamLabel(t) {
+  var series = t && t.seriesList && t.seriesList.length ? t.seriesList.join(' + ') : String((t && t.series) || 'GT3').toUpperCase();
+  return ((t && (t.name || t.key)) || 'Team') + ' · ' + series;
+}
+
 function myMailIdentity() {
   if (!CURRENT_USER) return '';
   if (CURRENT_USER.role === 'driver') return (DASH && DASH.driver && DASH.driver.driver) || '';
@@ -2290,7 +2359,14 @@ const ORDER_TAB_SERIES = {
 };
 
 function tpSeriesList() {
-  if (!(CURRENT_USER && CURRENT_USER.role === 'tp' && DASH && DASH.tp)) return [];
+  var eff = effectiveRole();
+  if (!(eff === 'tp' && DASH)) return [];
+  var selGt = selectedGtTeam();
+  if (selGt) {
+    var list = selGt.seriesList && selGt.seriesList.length ? selGt.seriesList : [String(selGt.series || 'GT3').toUpperCase()];
+    return list.map(function (s) { return String(s).toUpperCase(); });
+  }
+  if (!(baseRole() === 'tp' && DASH.tp)) return [];
   var st = selectedTpTeam();
   var teams = tpTeams();
   var t = teams.find(function (x) { return x.key === st; });
@@ -2306,23 +2382,13 @@ function tabVisibleForRole(tabId, role) {
   return need.some(function (s) { return series.indexOf(s) !== -1; });
 }
 
-function tpTeams() {
-  return (DASH && DASH.tp && DASH.tp.teams) || [];
-}
-
 /** Team ids for one of the TP's teams (empty when the payload has no id).
  *  Used to scope id-keyed data (money log) to the selected team. */
 function tpTeamIds(teamKey) {
+  if (isGtOwnedTeamKey(teamKey)) return [];
   var t = tpTeams().filter(function (x) { return x.key === teamKey; })[0];
   var id = t && t.id != null ? Number(t.id) : 0;
   return id > 0 ? [id] : [];
-}
-
-function selectedTpTeam() {
-  var teams = tpTeams();
-  if (!teams.length) return (DASH && DASH.tp && DASH.tp.team) || '';
-  if (TP_TEAM_SEL && teams.some(function (t) { return t.key === TP_TEAM_SEL; })) return TP_TEAM_SEL;
-  return teams[0].key || '';
 }
 
 function tpDriversForTeam(teamKey) {
@@ -2332,24 +2398,40 @@ function tpDriversForTeam(teamKey) {
 function populateTpTeamSwitch() {
   var sel = document.getElementById('tp-team-switch');
   if (!sel) return;
+  var base = baseRole();
   var teams = tpTeams();
-  var isTp = CURRENT_USER && CURRENT_USER.role === 'tp';
-  sel.innerHTML = teams.map(function (t) { return '<option value="' + BTG.esc(t.key) + '">' + BTG.esc(t.key) + '</option>'; }).join('');
-  if (isTp && teams.length > 1) {
+  var opts = [];
+  if (base === 'driver') {
+    var dName = (DASH && DASH.driver && DASH.driver.driver) || CURRENT_USER.driver_name || CURRENT_USER.username || 'Driver';
+    opts.push({ value: DRIVER_SELF_KEY, label: 'Driver — ' + dName });
+    teams.forEach(function (t) { opts.push({ value: t.key, label: gtTeamLabel(t) }); });
+  } else if (base === 'tp') {
+    teams.forEach(function (t) {
+      var label = t.name || t.key;
+      var series = String(t.series || '').toUpperCase();
+      if (isGtOwnedTeamKey(t.key)) label = gtTeamLabel(t);
+      else if (series) label += ' · ' + series;
+      opts.push({ value: t.key, label: label });
+    });
+  }
+  sel.innerHTML = opts.map(function (o) { return '<option value="' + BTG.esc(o.value) + '">' + BTG.esc(o.label) + '</option>'; }).join('');
+  if (opts.length > 1) {
     sel.classList.remove('hidden');
-    if (sel.value !== selectedTpTeam()) sel.value = selectedTpTeam();
+    var cur = selectedTpTeam();
+    if (sel.value !== cur) sel.value = cur;
   } else {
     sel.classList.add('hidden');
     sel.value = '';
   }
   sel.onchange = function () {
+    var curBtn = document.querySelector('#dash-nav button.active');
+    var curTab = curBtn ? curBtn.dataset.tab : 'overview';
     TP_TEAM_SEL = sel.value;
-    buildDashSidebar('tp');
-    var cur = document.querySelector('#dash-nav button.active');
-    var curTab = cur ? cur.dataset.tab : 'overview';
+    var eff = effectiveRole();
+    buildDashSidebar(eff);
     var still = document.querySelector('#dash-nav button[data-tab="' + curTab + '"]');
     showDashTab(still ? curTab : 'overview');
-    renderRoleContent('tp');
+    renderRoleContent(eff);
     setFinancesPill();
   };
 }
@@ -2590,10 +2672,24 @@ function openPartModal(partId, car, teamKey) {
   };
 }
 
+var MAIN_DB_TP_TABS = { contracts: 1, partorders: 1, partsallocation: 1, carorders: 1, manufacturercontracts: 1, sponsors: 1 };
+
+function dashTabsForCurrent() {
+  var eff = effectiveRole();
+  var tabs = (DASH_TABS[eff] || []).slice();
+  if (selectedGtTeam()) {
+    // A GT team lives in the GT module, not the main DB: hide main-DB TP tools
+    // that have no GT counterpart and keep the GT team's overview/tabs.
+    tabs = tabs.filter(function (t) { return !MAIN_DB_TP_TABS[t.id]; });
+  }
+  return tabs;
+}
+
 function buildDashSidebar(role) {
   const nav = document.getElementById('dash-nav');
   nav.innerHTML = '';
-  (DASH_TABS[role] || []).filter(function (tab) { return tabVisibleForRole(tab.id, role); }).forEach(function (tab) {
+  var eff = effectiveRole();
+  dashTabsForCurrent().filter(function (tab) { return tabVisibleForRole(tab.id, eff); }).forEach(function (tab) {
     const b = document.createElement('button');
     b.dataset.tab = tab.id;
     const badge = navBadgeCount(tab.id);
@@ -2607,8 +2703,10 @@ function buildDashSidebar(role) {
 
 function showDashTab(tabId) {
   ALL_DASH_SECTIONS.forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
-  const role = CURRENT_USER && CURRENT_USER.role;
-  const tab = (DASH_TABS[role] || []).find(function (t) { return t.id === tabId; });
+  const role = effectiveRole();
+  const tabs = dashTabsForCurrent();
+  if (!tabs.some(function (t) { return t.id === tabId; })) tabId = (tabs[0] || {}).id || tabId;
+  const tab = tabs.find(function (t) { return t.id === tabId; });
   if (tab) tab.sections.forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); });
   document.querySelectorAll('#dash-nav button').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tabId); });
   if (window.BTG && BTG.GT3) {
@@ -2626,8 +2724,8 @@ function showDashTab(tabId) {
   if (tabId === 'partsallocation') renderPartsAllocation();
   if (tabId === 'season') { loadSeasonClock(); loadSeasonClockUI(); }
   if (tabId === 'overview') renderTransactions();
-  if (tabId === 'drivers' || (role === 'tp' && tabId === 'contracts')) renderScouting();
-  if (tabId === 'contracts' && (role === 'tp' || role === 'admin')) renderGt3Permissions();
+  if (tabId === 'drivers' || (role === 'tp' && tabId === 'contracts' && !selectedGtTeam())) renderScouting();
+  if (tabId === 'contracts' && (role === 'tp' || role === 'admin') && !selectedGtTeam()) renderGt3Permissions();
   syncPerkVisibility();
 }
 
@@ -2654,6 +2752,10 @@ function syncPerkVisibility() {
 async function renderTransactions() {
   const wrap = document.getElementById('transactions-list');
   if (!wrap || !CURRENT_USER) return;
+  if (selectedGtTeam()) {
+    wrap.innerHTML = '<div class="muted">GT team and driver finances are shown inside GT Races.</div>';
+    return;
+  }
   let data;
   try { data = await callGateway('moneyLog', { username: CURRENT_USER.username, password: CURRENT_USER.password }); }
   catch (e) { wrap.innerHTML = '<div class="muted">Could not load the money log.</div>'; return; }
@@ -2812,7 +2914,7 @@ function renderTpOverview() {
     + '</div>'
     + '<div class="muted">' + ((tp.contracts && tp.contracts.length)
         ? 'Contracts: ' + tp.contracts.map(function (c) { return BTG.esc(c.team) + ' (' + BTG.esc(c.series) + ') · ' + BTG.esc(contractSeasonLabel(c)); }).join(' + ')
-        : ('Contract: ' + ((DASH.tp.teams || []).map(function (t) { return BTG.esc(t.key) + ' (' + BTG.esc(t.series) + ')'; }).join(' + ') || '—'))) + '</div>'
+        : ('Contract: ' + ((DASH.tp.teams || []).filter(function (t) { return !isGtOwnedTeamKey(t.key); }).map(function (t) { return BTG.esc(t.name || t.key) + ' (' + BTG.esc(t.series) + ')'; }).join(' + ') || '—'))) + '</div>'
     + '</div>'
     + '<div class="ov-card"><div class="ov-card-title">Drivers</div>'
     + (driverRows ? '<table class="ov-table"><thead><tr><th>Driver</th><th>Standing</th><th>Points</th></tr></thead><tbody>' + driverRows + '</tbody></table>' : '<div class="muted">No drivers yet.</div>')
@@ -2839,6 +2941,64 @@ function renderTpOverview() {
     }).join('');
     el.insertAdjacentHTML('beforeend', '<div class="ov-card"><div class="ov-card-title">XGT damage costs</div>' + (rows ? '<table class="ov-table"><thead><tr><th>Race</th><th>Car / driver</th><th>Component</th><th>Damage</th><th>Work</th><th>Charged</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="muted">No damage charges.</div>') + '</div>');
   }
+}
+
+function renderGtTeamOverview() {
+  const el = document.getElementById('overview-content');
+  if (!el) return;
+  var team = selectedGtTeam();
+  if (!team) { el.innerHTML = '<div class="muted">No team.</div>'; return; }
+  var key = team.key;
+  var seriesList = team.seriesList && team.seriesList.length ? team.seriesList : [String(team.series || 'GT3').toUpperCase()];
+  var logo = team.logo ? (BTG.teamLogoUrl ? BTG.teamLogoUrl(team.logo) : team.logo) : '';
+  var base = baseRole();
+  var budget = teamBudgetForKey(key);
+  var liveTeam = null, liveDrivers = [];
+  try {
+    var gs = (window.BTG && BTG.GT3 && BTG.GT3.state) ? BTG.GT3.state() : null;
+    if (gs && gs.teams) {
+      liveTeam = gs.teams.filter(function (t) { return t.id === team.gtTeamId; })[0] || null;
+      if (liveTeam && liveTeam.budget != null) budget = Number(liveTeam.budget) || 0;
+      if (liveTeam && gs.drivers) {
+        liveDrivers = (liveTeam.driverIds || []).map(function (id) {
+          var d = gs.drivers.filter(function (x) { return x.id === id; })[0];
+          return d ? d.name : id;
+        });
+      }
+    }
+  } catch (e) {}
+  var personal = '';
+  if (base === 'driver') {
+    var sal = DASH && DASH.salary;
+    personal = '<div class="ov-card"><div class="ov-card-title">Personal</div>'
+      + '<div class="ov-stats">'
+      + '<div class="ov-stat-card"><div class="v" style="color:var(--moss)">' + fmtMoney((DASH && DASH.bank) || 0) + '</div><div class="k">Personal finances</div></div>'
+      + '<div class="ov-stat-card"><div class="v">' + fmtMoney((sal && sal.annual) || 0) + '</div><div class="k">Annual salary</div></div>'
+      + '</div></div>';
+  }
+  var driversHtml = liveDrivers.length
+    ? '<div class="ov-card"><div class="ov-card-title">Drivers</div><table class="ov-table"><thead><tr><th>Driver</th></tr></thead><tbody>'
+      + liveDrivers.map(function (n) { return '<tr><td class="strong">' + BTG.esc(n) + '</td></tr>'; }).join('')
+      + '</tbody></table></div>'
+    : '';
+  el.innerHTML =
+    '<div class="ov-hero">'
+    + '<div class="ov-hero__photo" style="background:color-mix(in oklab, var(--team-accent) 22%, transparent);">'
+    + '<span style="font-family:var(--head-face);font-size:26px;font-weight:700;color:var(--team-accent-hot)">' + BTG.esc((team.name || '?').charAt(0).toUpperCase()) + '</span>'
+    + (logo ? '<img src="' + BTG.esc(logo) + '" alt="' + BTG.esc(team.name || key) + '" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:10px;background:var(--card-high);border-radius:inherit;" onerror="this.remove();">' : '')
+    + '</div>'
+    + '<div><div class="ov-hero__name">' + BTG.esc(team.name || key) + '</div><div class="ov-hero__meta"><span class="ov-tag">Team Principal</span> <span class="ov-tag">' + BTG.esc(seriesList.join(' + ')) + '</span></div></div></div>'
+    + '<div class="ov-stats">'
+    + '<div class="ov-stat-card"><div class="v">' + fmtMoney(budget) + '</div><div class="k">Team budget</div></div>'
+    + '<div class="ov-stat-card"><div class="v">' + BTG.esc(team.ownerName || '—') + '</div><div class="k">Team owner</div></div>'
+    + '</div>'
+    + personal + driversHtml
+    + '<div class="ov-card"><div class="ov-card-title">Manage your GT team</div>'
+    + '<div class="muted" style="margin-bottom:12px;">Open GT Races for entries and results, or Facilities for My Team, My Garage and the GT marketplace.</div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+    + '<button class="action action-lead action-compact" onclick="showDashTab(\'gt3\')"><span>GT Races</span></button>'
+    + '<button class="action action-quiet action-compact" onclick="showDashTab(\'facilities\');setFacSubtab(\'gtracing\');"><span>My Team &amp; Garage</span></button>'
+    + '</div></div>';
 }
 
 /* ---------- contracts ---------- */
@@ -3120,7 +3280,7 @@ function renderContracts() {
   html += contractExitRequestsHtml(role);
 
   if (role === 'tp') {
-    var tpTeams = (DASH.tp.teams || []).map(function (t) { return t.key; });
+    var tpTeams = (DASH.tp.teams || []).filter(function (t) { return !isGtOwnedTeamKey(t.key); }).map(function (t) { return t.key; });
     var tpTeamSel = selectedTpTeam();
     html += '<div class="ov-card"><div class="ov-card-title">Send a contract offer</div>'
       + '<div class="field-row"><div class="field"><label for="c-team-tp">Team</label><select id="c-team-tp">'
@@ -3351,19 +3511,19 @@ function setFinancesPill() {
   const pill = document.getElementById('finances-pill');
   const label = document.getElementById('finances-pill-label');
   var txt = null;
-  if (CURRENT_USER && CURRENT_USER.role === 'tp' && DASH && DASH.finances) {
+  if (effectiveRole() === 'tp' && DASH) {
     var tbSel = selectedTpTeam();
-    var tbAmt = (DASH.finances.teamBudgets && DASH.finances.teamBudgets[tbSel] != null) ? DASH.finances.teamBudgets[tbSel] : (DASH.finances.budget || 0);
-    txt = fmtMoney(tbAmt) + ' budget';
+    txt = fmtMoney(teamBudgetForKey(tbSel)) + ' budget';
   }
   if (txt) { pill.classList.remove('hidden'); label.textContent = txt; }
   else { pill.classList.add('hidden'); }
 }
 
 function facVisibleSubtabs() {
-  var role = CURRENT_USER && CURRENT_USER.role;
+  var role = baseRole();
   if (role === 'driver') return ['gtracing'];
   if (role === 'tp') {
+    if (selectedGtTeam()) return ['gtracing'];
     var teams = (DASH && DASH.tp && DASH.tp.teams) || [];
     var series = teams.map(function (t) { return String(t.series || '').toUpperCase(); });
     var out = [];
@@ -3398,14 +3558,15 @@ function setFacSubtab(id) {
 }
 
 function gt3MountOptions() {
-  var role = CURRENT_USER && CURRENT_USER.role;
+  var role = baseRole();
   if (role === 'driver') {
     var name = (DASH && DASH.driver && DASH.driver.driver) || CURRENT_USER.driver_name || CURRENT_USER.username || '';
-    return { identityKind: 'driver', identityName: name, compact: true };
+    var gtNames = ((DASH && DASH.gtTeams) || []).map(function (t) { return t.name || t.key; });
+    return { identityKind: 'driver', identityName: name, teamKeys: gtNames, compact: true };
   }
   if (role === 'tp') {
     var name = (DASH && DASH.tp && DASH.tp.name) || CURRENT_USER.username || '';
-    var teamKeys = ((DASH && DASH.tp && DASH.tp.teams) || []).map(function (t) { return t.key; });
+    var teamKeys = ((DASH && DASH.tp && DASH.tp.teams) || []).map(function (t) { return isGtOwnedTeamKey(t.key) ? (t.name || t.key) : t.key; });
     return { identityKind: 'tp', identityName: name, teamKeys: teamKeys, compact: true };
   }
   var adminName = (DASH && DASH.driver && DASH.driver.driver) || CURRENT_USER.driver_name || CURRENT_USER.username || 'Admin';
@@ -3414,9 +3575,13 @@ function gt3MountOptions() {
 
 function renderRoleContent(role) {
   renderMailbox();
-  if (role === 'driver') { renderDriverOverview(); renderSalary(DASH.salary, DASH.bank); renderContracts(); }
-  else if (role === 'tp') { renderTpOverview(); renderContracts(); renderSponsors(DASH.sponsors); }
-  else { renderContracts(); renderSponsors(DASH.sponsors); }
+  var eff = effectiveRole();
+  if (eff === 'driver') { renderDriverOverview(); renderSalary(DASH.salary, DASH.bank); renderContracts(); }
+  else if (eff === 'tp') {
+    if (selectedGtTeam()) { renderGtTeamOverview(); }
+    else { renderTpOverview(); renderContracts(); renderSponsors(DASH && DASH.sponsors); }
+  }
+  else { renderContracts(); renderSponsors(DASH && DASH.sponsors); }
 }
 
 function seriesRunnerSeries() {
@@ -3498,6 +3663,7 @@ function onLoginSuccess(data) {
     mail: data.mail || [],
     sponsors: data.sponsors || [],
     tp: data.tp || null,
+    gtTeams: data.gtTeams || [],
     teamDrivers: data.teamDrivers || [],
     allDrivers: data.allDrivers || [],
     contracts: data.contracts || [],
@@ -3524,7 +3690,6 @@ function onLoginSuccess(data) {
   } else if (data.role === 'tp') {
     setStatus('driver', 'Team Principal — ' + data.username);
     document.getElementById('driver-select-wrap').classList.add('hidden');
-    TP_TEAM_SEL = null;
     populateTpTeamSwitch();
   } else if (data.role === 'seriesrunner') {
     setStatus('driver', 'SeriesRunner — ' + data.username + ' (' + (data.series || '') + ')');
@@ -3534,20 +3699,21 @@ function onLoginSuccess(data) {
     DRIVERS = [data.driver];
     document.getElementById('driver-select-wrap').classList.add('hidden');
     selectDriverByIndex(0);
+    populateTpTeamSwitch();
   }
 
   PARTS_TEAM_SEL = null;
   populatePartsTeamSwitch();
-  buildDashSidebar(data.role);
+  buildDashSidebar(effectiveRole());
   applySeriesRunnerMode();
-  renderRoleContent(data.role);
-  showDashTab((DASH_TABS[data.role] || [{}])[0].id);
+  renderRoleContent(effectiveRole());
+  showDashTab((dashTabsForCurrent()[0] || {}).id || 'overview');
   startLive();
   currentYear().then(function () {
     setMonthPill();
     setFinancesPill();
     if (DASH && DASH.month) renderAdminMonth();
-    renderRoleContent(data.role);
+    renderRoleContent(effectiveRole());
     applySeriesRunnerMode();
   });
 }
@@ -6135,16 +6301,22 @@ function mailTeamKeyNorm(v) {
     .replace(/[^a-z0-9]+/g, '');
 }
 
+function gt3PermissionTeamsForMail() {
+  var selGt = selectedGtTeam();
+  if (selGt) return [selGt.name, selGt.key];
+  return tpTeams().map(function (t) { return isGtOwnedTeamKey(t.key) ? (t.name || t.key) : t.key; });
+}
+
 function decideGt3PermissionMail(requestId, decision) {
   if (!window.BTG || !BTG.GT3 || !BTG.GT3.decidePermissionMail) return;
-  var role = CURRENT_USER && CURRENT_USER.role;
-  var kind = role === 'tp' || role === 'admin' ? 'tp' : 'driver';
-  var name = role === 'tp'
+  var base = baseRole();
+  var kind = base === 'tp' || base === 'admin' ? 'tp' : 'driver';
+  var name = base === 'tp'
     ? ((DASH && DASH.tp && DASH.tp.name) || (CURRENT_USER && CURRENT_USER.username) || '')
-    : role === 'admin'
+    : base === 'admin'
       ? 'BTG Officials'
       : ((DASH && DASH.driver && DASH.driver.driver) || (CURRENT_USER && CURRENT_USER.driver_name) || '');
-  var teams = role === 'tp' ? ((DASH && DASH.tp && DASH.tp.teams) || []).map(function (t) { return t.key; }) : [];
+  var teams = (base === 'tp' || (base === 'driver' && selectedGtTeam())) ? gt3PermissionTeamsForMail() : [];
   BTG.GT3.decidePermissionMail(requestId, decision, { kind: kind, name: name, teams: teams })
     .then(function () { renderMailbox(); })
     .catch(function (e) { alert('Could not update permission: ' + (e && e.message ? e.message : e)); });
@@ -6213,11 +6385,25 @@ function renderMailbox() {
   var gt3Perms = [];
   try {
     if (window.BTG && BTG.GT3 && BTG.GT3.mailItemsFor) {
-      var gt3Teams = role === 'tp' ? (tpTeams() || []).map(function (t) { return t.key; }) : [];
+      var gtMailRole = role;
+      var gt3Teams = [];
+      var gtAllTeams = false;
+      var selGt = selectedGtTeam();
+      if (role === 'tp') {
+        gt3Teams = gt3PermissionTeamsForMail();
+        gtAllTeams = !selGt && gt3Teams.length === 0;
+      } else if (role === 'driver' && selGt) {
+        // Driver-owned GT team acting as its TP: show that team's pending
+        // permission requests alongside the driver's own mail.
+        gtMailRole = 'tp';
+        gt3Teams = gt3PermissionTeamsForMail();
+      } else if (role === 'driver') {
+        gt3Teams = [];
+      }
       gt3Perms = BTG.GT3.mailItemsFor({
-        role: role, name: myName, mailboxName: myName,
+        role: gtMailRole, name: myName, mailboxName: myName,
         teams: gt3Teams,
-        allTeams: role === 'tp' && gt3Teams.length === 0
+        allTeams: gtAllTeams
       });
       if (gt3Perms.length) window._gt3MailLoaded = true;
       if (!gt3Perms.length && BTG.GT3.ensureLoaded && !window._gt3MailLoading && !window._gt3MailLoaded) {
@@ -6373,7 +6559,8 @@ function renderMailbox() {
       var selOffer = offerByRow(sel.row);
       html += offerActionsHtml(selOffer || offers[sel.idx], role);
     } else if (sel.kind === 'gt3permission') {
-      html += '<div class="read-actions">' + (sel.status === 'pending' && (role === 'tp' || role === 'admin')
+      var canDecideGtPerm = role === 'tp' || role === 'admin' || (role === 'driver' && !!selectedGtTeam());
+      html += '<div class="read-actions">' + (sel.status === 'pending' && canDecideGtPerm
         ? '<button class="action action-lead action-compact" onclick="decideGt3PermissionMail(\'' + BTG.esc(sel.requestId) + '\',\'approve\')"><span>Approve GT entry</span></button>'
           + '<button class="action action-quiet action-compact" onclick="decideGt3PermissionMail(\'' + BTG.esc(sel.requestId) + '\',\'deny\')"><span>Deny</span></button>'
         : '<span class="tag-pill">' + BTG.esc(sel.status) + '</span>') + '</div>';

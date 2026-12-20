@@ -150,7 +150,12 @@ function guard(db: any, op: string, p: any, who: { identityId: string; role: str
   }
   if (op === 'requestPermission' && p.driverId !== who.identityId) return 'forbidden';
   if (op === 'decidePermission' || op === 'decideAllPermissions') {
-    if (who.role !== 'admin' && who.role !== 'tp') return 'forbidden';
+    if (who.role !== 'admin' && who.role !== 'tp') {
+      // A driver account that owns a GT team acts as its TP (the engine still
+      // checks that the request belongs to one of the team's drivers).
+      const ownsTeam = (db.teams || []).some((t: any) => t && t.ownerId === who.identityId);
+      if (who.role !== 'driver' || !ownsTeam) return 'forbidden';
+    }
   }
   if (op === 'setDriverDiscount' && who.role !== 'admin') return 'forbidden';
   return null;

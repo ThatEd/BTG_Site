@@ -763,6 +763,52 @@ async function session(p) {
   return await sessionPayload(user, str(p && p.token));
 }
 
+/* GT teams live in gt3_state, not in the main Teams / Team Principals tables.
+ * Anyone who owns a GT team (a driver or a team principal) gets their teams in
+ * the session payload so the dashboard can switch into TP mode for that team. */
+async function gtOwnedTeamsFor(identityName) {
+  try {
+    var wanted = String(identityName || '');
+    if (!wanted) return [];
+    var gtNorm = function (v) {
+      return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').trim();
+    };
+    var rows = await pg('GET', 'gt3_state', { id: 'eq.default', select: 'data' });
+    var db = rows && rows[0] && rows[0].data;
+    if (!db || !Array.isArray(db.teams)) return [];
+    var gtDrivers = Array.isArray(db.drivers) ? db.drivers : [];
+    var wantNorm = gtNorm(wanted);
+    var ident = gtDrivers.find(function (d) { return d && gtNorm(d.name) === wantNorm; });
+    if (!ident) return [];
+    var seasonKey = String((db.meta && db.meta.season) || '2024');
+    var out = [];
+    db.teams.forEach(function (t) {
+      if (!t || !t.id || String(t.ownerId) !== String(ident.id)) return;
+      var raw = (t.seriesBySeason && t.seriesBySeason[seasonKey]) || t.series || ['GT3'];
+      var list = (Array.isArray(raw) ? raw : String(raw).split(/[+,]/))
+        .map(function (x) { return String(x || '').trim().toUpperCase(); })
+        .filter(function (x, i, a) { return (x === 'GT3' || x === 'TCR') && a.indexOf(x) === i; });
+      if (!list.length) list = ['GT3'];
+      out.push({
+        key: 'gt3-' + t.id,
+        kind: 'gt3',
+        id: 'gt3-' + t.id,
+        gtTeamId: t.id,
+        name: String(t.name || t.id),
+        series: list[0],
+        seriesList: list,
+        logo: t.logo || null,
+        colorPrimary: t.colorPrimary || t.color || '#c8102e',
+        colorSecondary: t.colorSecondary || '#111111',
+        budget: num(t.budget),
+        ownerId: ident.id,
+        ownerName: String(t.ownerName || ident.name || '')
+      });
+    });
+    return out;
+  } catch (e) { return []; }
+}
+
 async function sessionPayload(user, token) {
   await processContractWorkflows();
   var role = str(user.role).toLowerCase();
@@ -871,6 +917,7 @@ async function sessionPayload(user, token) {
     var offers = applyAutoDeny((await listOffers()).filter(function (o) { return o.target === identity; }), rules);
     var mail = (await pg('GET', 'Mail', { select: '*' })).map(mailFromRow)
       .filter(function (m) { return m.to === identity || m.to === username || m.from === identity; });
+    var gtTeams = await gtOwnedTeamsFor(identity);
     return {
       ok: true, role: 'driver', username: str(user.username), token: token,
       driver: driverFromRow(d, byId, {}, false),
@@ -878,6 +925,7 @@ async function sessionPayload(user, token) {
       featureFlags: featureFlags,
       bank: bank, salary: salaryFor(annual, state.month),
       month: state.month, year: state.year,
+      gtTeams: gtTeams,
       allDrivers: (await pg('GET', 'Drivers', { select: 'full_name' })).map(function (d) { return str(d.full_name); }),
       teamPrincipals: (await pg('GET', 'Team Principals', { select: '*' })).map(function (t) { var o = tpFromRow(t, byId, {}); o.salary = null; return o; }),
       blocked: await ownBlocked(identity),
@@ -913,7 +961,7 @@ async function sessionPayload(user, token) {
         teamKeys.push(tkey);
         // team_id ships with the key so the client can scope anything keyed by
         // id (e.g. the money log) to the SELECTED team instead of guessing.
-        teamsList.push({ key: tkey, id: num(team.id), series: tsid, logo: str(team.logo) });
+        teamsList.push({ key: tkey, id: num(team.id), name: str(team.team_name) || tkey, series: tsid, logo: str(team.logo) });
         tpContracts.push({ contractID: num(tr.contractID), team: tkey, series: tsid, salary: num(tr.salary) });
       }
     });
@@ -947,6 +995,14 @@ async function sessionPayload(user, token) {
       order: 'race_id.desc,driver_name.asc,part.asc'
     }) : [];
     var identity = str(tp.name);
+    // A team principal can also own a GT team (stored in gt3_state). Merge those
+    // teams into the switcher with their GT team budget — they are not main-DB
+    // Teams rows, so they stay out of teamKeys / teamIds / chatRooms.
+    var gtOwnedTeams = await gtOwnedTeamsFor(identity);
+    gtOwnedTeams.forEach(function (gt) {
+      teamsList.push(gt);
+      teamBudgets[gt.key] = num(gt.budget);
+    });
     var tpBank = 0;
     try { var tpf = await pg('GET', 'TP Finances', { tp_id: 'eq.' + num(tp.tp_id) }); tpBank = tpf[0] ? num(tpf[0].amount) : 0; } catch (e) {}
     var rules = await listAutoDeny();
