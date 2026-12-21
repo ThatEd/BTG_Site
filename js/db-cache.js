@@ -1369,6 +1369,71 @@
     return applyStandingsOrder(list, getStandingsOrderInfo(series, year));
   }
 
+  // The Dubai recording is published with the site before the league cache
+  // is updated. Include it in the shared results and championship totals.
+  async function applyDubaiResults() {
+    var raceId = 169, seasonId = 202405;
+    if ((D.race_results || []).some(function (r) { return Number(r.race_id) === raceId; })) return;
+    if (!(D.races || []).some(function (r) { return Number(r.race_id) === raceId && Number(r.season_id) === seasonId; })) return;
+    var response = await fetch('Data/XGT/2024/race_dubai.json', { cache: 'no-store' });
+    if (!response.ok) return;
+    var recording = await response.json();
+    if (Number(recording.raceId) !== raceId || !Array.isArray(recording.results)) return;
+    var seats = (D.driver_cars || []).filter(function (c) {
+      return c.series === 'XGT' && Number(c.from_year) <= 2024 && (c.till_year == null || Number(c.till_year) >= 2024);
+    });
+    function seatFor(name) {
+      var exact = seats.find(function (c) { return c.driver_name === name; });
+      if (exact) return exact;
+      var surname = String(name).split(/\s+/).pop().toLowerCase();
+      var matches = seats.filter(function (c) { return String(c.driver_name).split(/\s+/).pop().toLowerCase() === surname; });
+      return matches.length === 1 ? matches[0] : null;
+    }
+    var added = recording.results.map(function (r, i) {
+      var seat = seatFor(r.driver);
+      var name = seat ? seat.driver_name : r.driver;
+      var driver = (D.drivers || []).find(function (d) { return d.full_name === name; });
+      return {
+        result_id: -16900 - i, race_id: raceId, driver_id: driver ? driver.driver_id : null,
+        driver_name: name, team_id: seat ? seat.team_id : null, entry_key: seat ? seat.team_key : '',
+        grid_position: r.startingPos, finish_position: r.position, points: r.points || 0,
+        bonus_points: 0, laps: r.laps, time_or_gap: r.finishTime == null ? null : String(r.finishTime),
+        dnf: r.retired ? 1 : 0, status: r.retired ? 'Retired' : 'Finished',
+        fastest_lap_seconds: r.bestLapSeconds
+      };
+    });
+    D.race_results = (D.race_results || []).concat(added);
+    D.season_driver_standings = D.season_driver_standings || [];
+    D.season_team_standings = D.season_team_standings || [];
+    added.forEach(function (r) {
+      var driver = D.season_driver_standings.find(function (s) { return Number(s.season_id) === seasonId && s.driver_name === r.driver_name; });
+      if (!driver) {
+        driver = { season_id: seasonId, driver_id: r.driver_id, driver_name: r.driver_name, points: 0, wins: 0, podiums: 0, sprint_wins: 0 };
+        D.season_driver_standings.push(driver);
+      }
+      driver.points = num(driver.points) + num(r.points);
+      if (r.finish_position === 1) driver.wins = num(driver.wins) + 1;
+      if (r.finish_position <= 3) driver.podiums = num(driver.podiums) + 1;
+      if (r.team_id == null) return;
+      var team = D.season_team_standings.find(function (s) { return Number(s.season_id) === seasonId && String(s.team_id) === String(r.team_id); });
+      if (!team) {
+        team = { season_id: seasonId, team_id: r.team_id, entry_key: r.entry_key, points: 0 };
+        D.season_team_standings.push(team);
+      }
+      team.points = num(team.points) + num(r.points);
+    });
+    var raceIds = (D.races || []).filter(function (r) { return Number(r.season_id) === seasonId; }).map(function (r) { return String(r.race_id); });
+    var results = D.race_results.filter(function (r) { return raceIds.indexOf(String(r.race_id)) !== -1; });
+    var drivers = D.season_driver_standings.filter(function (s) { return Number(s.season_id) === seasonId; });
+    drivers.sort(function (a, b) {
+      return num(b.points) - num(a.points) || finishCountback(results.filter(function (r) { return r.driver_name === a.driver_name; }), results.filter(function (r) { return r.driver_name === b.driver_name; })) || str(a.driver_name).localeCompare(str(b.driver_name));
+    }).forEach(function (s, i) { s.position = i + 1; });
+    var teams = D.season_team_standings.filter(function (s) { return Number(s.season_id) === seasonId; });
+    teams.sort(function (a, b) {
+      return num(b.points) - num(a.points) || finishCountback(results.filter(function (r) { return String(r.team_id) === String(a.team_id); }), results.filter(function (r) { return String(r.team_id) === String(b.team_id); }));
+    }).forEach(function (s, i) { s.position = i + 1; });
+  }
+
   window.BTG.DBCache = {
     init: function () {
       if (ready) return ready;
@@ -1376,6 +1441,7 @@
         .then(function (r) { if (!r.ok) throw new Error('cache ' + r.status); return r.json(); })
         .then(async function (d) {
           D = d;
+          try { await applyDubaiResults(); } catch (e) { /* Keep cached results if the recording is unavailable. */ }
           function applyBranding(live){
             D.teams=D.teams||[];var seen={};D.teams.forEach(function(t){seen[String(t.team_id)]=true;});
             (live.teams||[]).forEach(function(fresh){var t=D.teams.find(function(x){return String(x.team_id)===String(fresh.team_id);});if(t)Object.assign(t,fresh);else if(!seen[String(fresh.team_id)]){seen[String(fresh.team_id)]=true;D.teams.push(fresh);}});
