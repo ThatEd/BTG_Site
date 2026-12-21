@@ -1,0 +1,2846 @@
+{
+  "raceId": 169,
+  "session": "qualifying",
+  "label": "Dubai Qualifying",
+  "note": "Merged 4 qualifying recording files from the Dubai weekend (20261221_153312_a413e5d1.sqlite3, 20261221_153321_09c9b02a.sqlite3, 20261221_153835_6783b869.sqlite3, 20261221_161357_889c4bcd.sqlite3). Lap data are recorded observations and some laps may be partial.",
+  "sourceFiles": [
+    "20261221_153312_a413e5d1.sqlite3",
+    "20261221_153321_09c9b02a.sqlite3",
+    "20261221_153835_6783b869.sqlite3",
+    "20261221_161357_889c4bcd.sqlite3"
+  ],
+  "results": [
+    {
+      "driver": "Marko Zajc",
+      "car": "SCG 007",
+      "position": 1,
+      "laps": 13,
+      "bestLapSeconds": 104.4326171875,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 111.36328125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.9638671875,
+            37.8154296875,
+            28.55078125
+          ],
+          "maxSpeed": 305.1
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 106.1474609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.7802734375,
+            33.8544921875,
+            28.5126953125
+          ],
+          "maxSpeed": 315.6
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 108.7109375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.5888671875,
+            36.4189453125,
+            28.69921875
+          ],
+          "maxSpeed": 308.9
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 105.7578125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.9423828125,
+            33.6943359375,
+            28.0087890625
+          ],
+          "maxSpeed": 317.7
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 110.939453125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.279296875,
+            37.419921875,
+            29.2333984375
+          ],
+          "maxSpeed": 344.1
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 109.140625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.8212890625,
+            36.978515625,
+            28.3447265625
+          ],
+          "maxSpeed": 337.7
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 106.2392578125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.7421875,
+            34.037109375,
+            28.3642578125
+          ],
+          "maxSpeed": 255.8
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 106.1806640625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.6201171875,
+            34.0439453125,
+            28.5166015625
+          ],
+          "maxSpeed": 343.3
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 114.0068359375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            46.6650390625,
+            38.3818359375,
+            28.9599609375
+          ],
+          "maxSpeed": 333.1
+        },
+        {
+          "lap": 10,
+          "lap_seconds": 104.4326171875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.919921875,
+            33.5576171875,
+            27.955078125
+          ],
+          "maxSpeed": 319.1
+        },
+        {
+          "lap": 11,
+          "lap_seconds": 109.140625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.6640625,
+            36.9794921875,
+            28.4970703125
+          ],
+          "maxSpeed": 246.9
+        },
+        {
+          "lap": 12,
+          "lap_seconds": 106.2197265625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.560546875,
+            34.177734375,
+            28.359375
+          ],
+          "maxSpeed": 254.7
+        },
+        {
+          "lap": 13,
+          "lap_seconds": 106.6201171875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.6201171875,
+            34.259765625,
+            28.7333984375
+          ],
+          "maxSpeed": 258.0
+        }
+      ]
+    },
+    {
+      "driver": "Killua Zoldyck",
+      "car": "Peugeot 9X8",
+      "position": 2,
+      "laps": 9,
+      "bestLapSeconds": 104.455078125,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 112.4599609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            45.2822265625,
+            37.6962890625,
+            29.439453125
+          ],
+          "maxSpeed": 307.4
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 105.0595703125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.4384765625,
+            34.4150390625,
+            28.2060546875
+          ],
+          "maxSpeed": 328.7
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 105.6005859375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.46484375,
+            34.8955078125,
+            28.2587890625
+          ],
+          "maxSpeed": 303.7
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 107.544921875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.78515625,
+            36.8330078125,
+            27.9091796875
+          ],
+          "maxSpeed": 303.7
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 106.0166015625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.1962890625,
+            34.5986328125,
+            28.2216796875
+          ],
+          "maxSpeed": 328.7
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 105.8671875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.779296875,
+            34.7060546875,
+            28.3759765625
+          ],
+          "maxSpeed": 249.3
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 104.796875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.3330078125,
+            34.3203125,
+            28.0595703125
+          ],
+          "maxSpeed": 247.4
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 104.455078125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.435546875,
+            34.220703125,
+            27.771484375
+          ],
+          "maxSpeed": 328.6
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 105.4873046875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.564453125,
+            34.7197265625,
+            28.09375
+          ],
+          "maxSpeed": 309.3
+        }
+      ]
+    },
+    {
+      "driver": "Rikun Ryujin",
+      "car": "Honda ARX-06",
+      "position": 3,
+      "laps": 8,
+      "bestLapSeconds": 104.6396484375,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 105.201171875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.861328125,
+            34.3828125,
+            27.95703125
+          ],
+          "maxSpeed": 321.3
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 105.7392578125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.0595703125,
+            34.6787109375,
+            29.0009765625
+          ],
+          "maxSpeed": 325.0
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 106.5048828125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.21875,
+            34.865234375,
+            28.4208984375
+          ],
+          "maxSpeed": 229.2
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 107.833984375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.5537109375,
+            37.2412109375,
+            28.0390625
+          ],
+          "maxSpeed": 295.3
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 104.6396484375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.4052734375,
+            34.0986328125,
+            28.1357421875
+          ],
+          "maxSpeed": 238.0
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 109.5400390625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            45.765625,
+            35.8544921875,
+            27.919921875
+          ],
+          "maxSpeed": 234.0
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 108.6435546875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.18359375,
+            36.55859375,
+            27.9013671875
+          ],
+          "maxSpeed": 235.8
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 106.1953125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.337890625,
+            35.7978515625,
+            27.8271484375
+          ],
+          "maxSpeed": 278.8
+        }
+      ]
+    },
+    {
+      "driver": "Wilhelm Murkov",
+      "car": "Toyota GR010",
+      "position": 4,
+      "laps": 10,
+      "bestLapSeconds": 104.8134765625,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 106.595703125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.259765625,
+            34.91796875,
+            28.2294921875
+          ],
+          "maxSpeed": 239.0
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 105.5810546875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.2216796875,
+            34.658203125,
+            28.701171875
+          ],
+          "maxSpeed": 236.0
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 105.162109375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.5390625,
+            34.5400390625,
+            28.0830078125
+          ],
+          "maxSpeed": 236.9
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 106.3203125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.96875,
+            34.912109375,
+            28.439453125
+          ],
+          "maxSpeed": 237.4
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 104.9853515625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.3671875,
+            34.736328125,
+            27.8349609375
+          ],
+          "maxSpeed": 304.9
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 105.4609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.240234375,
+            35.0966796875,
+            28.1240234375
+          ],
+          "maxSpeed": 299.5
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 104.9775390625,
+          "invalidated": 0,
+          "quality": "complete_observation",
+          "sectors": [
+            42.6953125,
+            34.341796875,
+            27.6904296875
+          ],
+          "maxSpeed": 320.6
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 106.1669921875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.1083984375,
+            34.7919921875,
+            28.2587890625
+          ],
+          "maxSpeed": 242.8
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 105.6201171875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.693359375,
+            34.8671875,
+            27.9306640625
+          ],
+          "maxSpeed": 320.3
+        },
+        {
+          "lap": 10,
+          "lap_seconds": 104.8134765625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.2529296875,
+            34.5,
+            27.9306640625
+          ],
+          "maxSpeed": 297.6
+        }
+      ]
+    },
+    {
+      "driver": "Mael Vauclair",
+      "car": "Ferrari 499P",
+      "position": 5,
+      "laps": 10,
+      "bestLapSeconds": 104.8154296875,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 108.3193359375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.802734375,
+            37.5361328125,
+            27.951171875
+          ],
+          "maxSpeed": 296.7
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 110.998046875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            46.3447265625,
+            36.634765625,
+            28.0185546875
+          ],
+          "maxSpeed": 295.3
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 105.498046875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            41.9814453125,
+            34.6630859375,
+            28.853515625
+          ],
+          "maxSpeed": 294.8
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 106.2275390625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.9609375,
+            34.8798828125,
+            28.33203125
+          ],
+          "maxSpeed": 300.0
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 107.7314453125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.6337890625,
+            36.1005859375,
+            27.9970703125
+          ],
+          "maxSpeed": 294.7
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 105.1259765625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.3623046875,
+            34.5595703125,
+            28.0771484375
+          ],
+          "maxSpeed": 322.8
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 105.3154296875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.65625,
+            34.48046875,
+            28.1787109375
+          ],
+          "maxSpeed": 322.7
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 106.0625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.8447265625,
+            34.8759765625,
+            28.21484375
+          ],
+          "maxSpeed": 237.9
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 104.86328125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.05859375,
+            34.623046875,
+            28.181640625
+          ],
+          "maxSpeed": 320.5
+        },
+        {
+          "lap": 10,
+          "lap_seconds": 104.8154296875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.1142578125,
+            34.5595703125,
+            27.9609375
+          ],
+          "maxSpeed": 237.5
+        }
+      ]
+    },
+    {
+      "driver": "Adrian Eisenberg",
+      "car": "Toyota GR010",
+      "position": 6,
+      "laps": 7,
+      "bestLapSeconds": 104.974609375,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 106.33984375,
+          "invalidated": 1,
+          "quality": "partial_observation",
+          "sectors": [
+            43.15625,
+            34.7998046875,
+            28.1962890625
+          ],
+          "maxSpeed": 320.2
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 105.07421875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.3837890625,
+            34.5908203125,
+            28.048828125
+          ],
+          "maxSpeed": 320.9
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 105.142578125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.427734375,
+            34.61328125,
+            28.0498046875
+          ],
+          "maxSpeed": 242.0
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 106.22265625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.1796875,
+            34.9404296875,
+            28.0791015625
+          ],
+          "maxSpeed": 242.1
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 105.0576171875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.337890625,
+            34.5009765625,
+            28.21875
+          ],
+          "maxSpeed": 238.1
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 110.3212890625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.2568359375,
+            35.3408203125,
+            31.693359375
+          ],
+          "maxSpeed": 231.6
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 104.974609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.353515625,
+            34.68359375,
+            27.9375
+          ],
+          "maxSpeed": 298.2
+        }
+      ]
+    },
+    {
+      "driver": "Nixon Brownlie",
+      "car": "Lamborghini SC63",
+      "position": 7,
+      "laps": 14,
+      "bestLapSeconds": 104.98046875,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 106.6005859375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.3408203125,
+            34.80078125,
+            28.36328125
+          ],
+          "maxSpeed": 325.1
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 107.419921875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.5068359375,
+            36.791015625,
+            28.1220703125
+          ],
+          "maxSpeed": 236.9
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 105.3203125,
+          "invalidated": 0,
+          "quality": "complete_observation",
+          "sectors": [
+            42.541015625,
+            34.5439453125,
+            28.1806640625
+          ],
+          "maxSpeed": 327.1
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 105.4580078125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.5625,
+            34.5556640625,
+            28.33984375
+          ],
+          "maxSpeed": 234.3
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 112.1787109375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.3837890625,
+            39.3544921875,
+            29.2578125
+          ],
+          "maxSpeed": 294.8
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 105.01953125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.87890625,
+            34.2412109375,
+            27.8994140625
+          ],
+          "maxSpeed": 232.6
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 104.98046875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.400390625,
+            34.28125,
+            28.076171875
+          ],
+          "maxSpeed": 302.0
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 107.763671875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            41.958984375,
+            37.6416015625,
+            28.1337890625
+          ],
+          "maxSpeed": 294.9
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 105.0576171875,
+          "invalidated": 0,
+          "quality": "complete_observation",
+          "sectors": [
+            42.6005859375,
+            34.63671875,
+            27.8203125
+          ],
+          "maxSpeed": 325.9
+        },
+        {
+          "lap": 10,
+          "lap_seconds": 106.763671875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.5390625,
+            34.8408203125,
+            28.3837890625
+          ],
+          "maxSpeed": 302.3
+        },
+        {
+          "lap": 11,
+          "lap_seconds": 105.6796875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.8759765625,
+            34.50390625,
+            28.2998046875
+          ],
+          "maxSpeed": 301.8
+        },
+        {
+          "lap": 12,
+          "lap_seconds": 105.4365234375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.62109375,
+            34.5361328125,
+            28.279296875
+          ],
+          "maxSpeed": 327.3
+        },
+        {
+          "lap": 13,
+          "lap_seconds": 105.498046875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.6240234375,
+            34.5380859375,
+            28.2626953125
+          ],
+          "maxSpeed": 241.9
+        },
+        {
+          "lap": 14,
+          "lap_seconds": 105.5224609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.626953125,
+            34.580078125,
+            28.2900390625
+          ],
+          "maxSpeed": 243.4
+        }
+      ]
+    },
+    {
+      "driver": "Seijuro Akashi",
+      "car": "Porsche 963",
+      "position": 8,
+      "laps": 11,
+      "bestLapSeconds": 105.0009765625,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 106.2802734375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.2001953125,
+            34.7578125,
+            28.322265625
+          ],
+          "maxSpeed": 323.7
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 105.4873046875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.4384765625,
+            34.9013671875,
+            28.134765625
+          ],
+          "maxSpeed": 242.3
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 105.1513671875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.4345703125,
+            34.578125,
+            28.0234375
+          ],
+          "maxSpeed": 324.3
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 106.771484375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.5,
+            34.9130859375,
+            28.3583984375
+          ],
+          "maxSpeed": 236.2
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 105.0009765625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.3994140625,
+            34.5009765625,
+            28.11328125
+          ],
+          "maxSpeed": 294.6
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 105.3037109375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.3876953125,
+            34.7919921875,
+            28.1240234375
+          ],
+          "maxSpeed": 230.0
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 106.0625,
+          "invalidated": 0,
+          "quality": "complete_observation",
+          "sectors": [
+            43.095703125,
+            34.8056640625,
+            28.1611328125
+          ],
+          "maxSpeed": 320.5
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 106.5791015625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.1787109375,
+            35.0400390625,
+            28.203125
+          ],
+          "maxSpeed": 239.7
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 105.5,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.845703125,
+            34.513671875,
+            28.095703125
+          ],
+          "maxSpeed": 324.3
+        },
+        {
+          "lap": 10,
+          "lap_seconds": 108.33984375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.6611328125,
+            37.3193359375,
+            28.359375
+          ],
+          "maxSpeed": 319.4
+        },
+        {
+          "lap": 11,
+          "lap_seconds": 105.779296875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.5859375,
+            34.9345703125,
+            28.2587890625
+          ],
+          "maxSpeed": 297.4
+        }
+      ]
+    },
+    {
+      "driver": "Jake Tildesley",
+      "car": "Honda ARX-06",
+      "position": 9,
+      "laps": 12,
+      "bestLapSeconds": 105.0205078125,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 106.552734375,
+          "invalidated": 1,
+          "quality": "partial_observation",
+          "sectors": [
+            43.392578125,
+            34.63671875,
+            28.5234375
+          ],
+          "maxSpeed": 325.4
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 105.4189453125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.748046875,
+            34.2763671875,
+            28.3828125
+          ],
+          "maxSpeed": 325.9
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 105.720703125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.7412109375,
+            34.619140625,
+            28.2724609375
+          ],
+          "maxSpeed": 241.2
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 105.939453125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.0498046875,
+            34.4931640625,
+            28.3818359375
+          ],
+          "maxSpeed": 324.3
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 107.0234375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.5458984375,
+            34.974609375,
+            28.2763671875
+          ],
+          "maxSpeed": 325.8
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 107.7744140625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.142578125,
+            36.5537109375,
+            28.078125
+          ],
+          "maxSpeed": 235.3
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 105.681640625,
+          "invalidated": 0,
+          "quality": "complete_observation",
+          "sectors": [
+            42.701171875,
+            34.6201171875,
+            28.3603515625
+          ],
+          "maxSpeed": 324.9
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 105.0205078125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.779296875,
+            34.16015625,
+            28.0068359375
+          ],
+          "maxSpeed": 324.8
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 106.125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.78125,
+            34.7578125,
+            28.5859375
+          ],
+          "maxSpeed": 231.4
+        },
+        {
+          "lap": 10,
+          "lap_seconds": 106.99609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.693359375,
+            34.9462890625,
+            28.3564453125
+          ],
+          "maxSpeed": 321.6
+        },
+        {
+          "lap": 11,
+          "lap_seconds": 110.27734375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.8974609375,
+            37.1396484375,
+            28.212890625
+          ],
+          "maxSpeed": 322.9
+        },
+        {
+          "lap": 12,
+          "lap_seconds": 105.83984375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.6611328125,
+            34.5986328125,
+            28.3525390625
+          ],
+          "maxSpeed": 300.6
+        }
+      ]
+    },
+    {
+      "driver": "Robert Mand",
+      "car": "Porsche 963",
+      "position": 10,
+      "laps": 9,
+      "bestLapSeconds": 105.13671875,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 108.0185546875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.1181640625,
+            35.1220703125,
+            28.552734375
+          ],
+          "maxSpeed": 322.2
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 106.7060546875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.3193359375,
+            34.8623046875,
+            28.5029296875
+          ],
+          "maxSpeed": 242.8
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 106.0390625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.333984375,
+            34.4619140625,
+            28.0771484375
+          ],
+          "maxSpeed": 241.1
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 105.13671875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.6435546875,
+            34.2724609375,
+            27.9970703125
+          ],
+          "maxSpeed": 237.8
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 108.197265625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.17578125,
+            35.2421875,
+            28.775390625
+          ],
+          "maxSpeed": 319.7
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 106.7607421875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.8046875,
+            34.576171875,
+            28.3798828125
+          ],
+          "maxSpeed": 228.7
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 108.1181640625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.2421875,
+            35.095703125,
+            28.7939453125
+          ],
+          "maxSpeed": 242.5
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 106.818359375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.3408203125,
+            34.919921875,
+            28.5576171875
+          ],
+          "maxSpeed": 231.0
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 107.24609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.5810546875,
+            34.88671875,
+            28.7783203125
+          ],
+          "maxSpeed": 232.8
+        }
+      ]
+    },
+    {
+      "driver": "Rage Potter",
+      "car": "BMW M Hybrid V8",
+      "position": 11,
+      "laps": 6,
+      "bestLapSeconds": 105.2080078125,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 106.8251953125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.5615234375,
+            34.83984375,
+            28.423828125
+          ],
+          "maxSpeed": 326.5
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 105.654296875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.8349609375,
+            34.5634765625,
+            28.255859375
+          ],
+          "maxSpeed": 298.9
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 112.48046875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            45.0048828125,
+            37.7216796875,
+            29.75390625
+          ],
+          "maxSpeed": 296.9
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 105.2080078125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.8251953125,
+            34.3798828125,
+            28.0029296875
+          ],
+          "maxSpeed": 234.4
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 109.673828125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.6943359375,
+            36.8984375,
+            28.0810546875
+          ],
+          "maxSpeed": 298.0
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 105.42578125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.6787109375,
+            34.4599609375,
+            28.287109375
+          ],
+          "maxSpeed": 233.9
+        }
+      ]
+    },
+    {
+      "driver": "Robin Sato",
+      "car": "Ferrari 499P",
+      "position": 12,
+      "laps": 13,
+      "bestLapSeconds": 105.220703125,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 106.779296875,
+          "invalidated": 1,
+          "quality": "partial_observation",
+          "sectors": [
+            43.2421875,
+            35.017578125,
+            28.34765625
+          ],
+          "maxSpeed": 324.0
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 105.7060546875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.60546875,
+            34.875,
+            28.2255859375
+          ],
+          "maxSpeed": 322.3
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 105.3212890625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.41796875,
+            34.6767578125,
+            28.2265625
+          ],
+          "maxSpeed": 231.8
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 105.5517578125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.515625,
+            34.7373046875,
+            28.298828125
+          ],
+          "maxSpeed": 321.4
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 105.82421875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.6611328125,
+            34.92578125,
+            28.2373046875
+          ],
+          "maxSpeed": 322.2
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 106.89453125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.2744140625,
+            35.1240234375,
+            28.49609375
+          ],
+          "maxSpeed": 236.6
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 105.517578125,
+          "invalidated": 0,
+          "quality": "complete_observation",
+          "sectors": [
+            42.564453125,
+            34.7158203125,
+            28.2373046875
+          ],
+          "maxSpeed": 321.1
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 109.44140625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.4697265625,
+            36.8115234375,
+            28.14453125
+          ],
+          "maxSpeed": 320.6
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 105.4794921875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.484375,
+            34.7353515625,
+            28.259765625
+          ],
+          "maxSpeed": 237.7
+        },
+        {
+          "lap": 10,
+          "lap_seconds": 107.3818359375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.0009765625,
+            36.0234375,
+            28.1845703125
+          ],
+          "maxSpeed": 321.8
+        },
+        {
+          "lap": 11,
+          "lap_seconds": 105.220703125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.4794921875,
+            34.5400390625,
+            28.0078125
+          ],
+          "maxSpeed": 299.4
+        },
+        {
+          "lap": 12,
+          "lap_seconds": 105.306640625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.4189453125,
+            34.6201171875,
+            28.212890625
+          ],
+          "maxSpeed": 239.9
+        },
+        {
+          "lap": 13,
+          "lap_seconds": 105.5576171875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.48046875,
+            34.6328125,
+            28.4326171875
+          ],
+          "maxSpeed": 241.2
+        }
+      ]
+    },
+    {
+      "driver": "Max Hartmann",
+      "car": "Porsche 963",
+      "position": 13,
+      "laps": 7,
+      "bestLapSeconds": 105.322265625,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 107.4033203125,
+          "invalidated": 1,
+          "quality": "partial_observation",
+          "sectors": [
+            43.423828125,
+            35.396484375,
+            28.5537109375
+          ],
+          "maxSpeed": 321.9
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 105.458984375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.6611328125,
+            34.5986328125,
+            28.1767578125
+          ],
+          "maxSpeed": 324.5
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 105.5791015625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.6787109375,
+            34.6416015625,
+            28.177734375
+          ],
+          "maxSpeed": 325.3
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 106.0615234375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.421875,
+            34.578125,
+            28.056640625
+          ],
+          "maxSpeed": 244.6
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 110.5830078125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.6982421875,
+            37.1279296875,
+            29.6416015625
+          ],
+          "maxSpeed": 290.9
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 105.322265625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.818359375,
+            34.4970703125,
+            27.8994140625
+          ],
+          "maxSpeed": 240.9
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 106.8466796875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.2470703125,
+            35.154296875,
+            28.3115234375
+          ],
+          "maxSpeed": 241.0
+        }
+      ]
+    },
+    {
+      "driver": "Mookie Maverick",
+      "car": "Alpine A424",
+      "position": 14,
+      "laps": 9,
+      "bestLapSeconds": 105.34375,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 107.1787109375,
+          "invalidated": 1,
+          "quality": "partial_observation",
+          "sectors": [
+            43.5380859375,
+            35.021484375,
+            28.619140625
+          ],
+          "maxSpeed": 319.6
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 109.2412109375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.8251953125,
+            36.076171875,
+            30.33984375
+          ],
+          "maxSpeed": 293.8
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 112.8232421875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.9599609375,
+            38.0205078125,
+            30.8427734375
+          ],
+          "maxSpeed": 293.6
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 107.4599609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.607421875,
+            35.1318359375,
+            28.720703125
+          ],
+          "maxSpeed": 228.5
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 109.6240234375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.7060546875,
+            36.216796875,
+            30.66796875
+          ],
+          "maxSpeed": 296.3
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 109.076171875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.0322265625,
+            34.2421875,
+            31.8017578125
+          ],
+          "maxSpeed": 226.6
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 106.86328125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.9599609375,
+            34.66015625,
+            28.0234375
+          ],
+          "maxSpeed": 300.4
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 111.6181640625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.5576171875,
+            38.021484375,
+            30.0390625
+          ],
+          "maxSpeed": 289.0
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 105.34375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.0986328125,
+            34.3623046875,
+            27.8828125
+          ],
+          "maxSpeed": 234.9
+        }
+      ]
+    },
+    {
+      "driver": "Rini Kaipo",
+      "car": "Alpine A424",
+      "position": 15,
+      "laps": 12,
+      "bestLapSeconds": 105.4140625,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 111.224609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.818359375,
+            38.1796875,
+            29.22265625
+          ],
+          "maxSpeed": 239.6
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 105.4140625,
+          "invalidated": 0,
+          "quality": "complete_observation",
+          "sectors": [
+            42.9921875,
+            34.3603515625,
+            28.0615234375
+          ],
+          "maxSpeed": 320.0
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 105.8798828125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.4384765625,
+            34.400390625,
+            28.041015625
+          ],
+          "maxSpeed": 233.3
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 106.21875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.6201171875,
+            34.4013671875,
+            28.197265625
+          ],
+          "maxSpeed": 232.9
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 107.9951171875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.9189453125,
+            34.8984375,
+            29.177734375
+          ],
+          "maxSpeed": 226.7
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 106.62109375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.1015625,
+            34.8212890625,
+            28.6982421875
+          ],
+          "maxSpeed": 319.3
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 108.8203125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.947265625,
+            36.576171875,
+            28.296875
+          ],
+          "maxSpeed": 293.9
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 109.7001953125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.1201171875,
+            36.4599609375,
+            30.1201171875
+          ],
+          "maxSpeed": 225.2
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 106.9814453125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.3994140625,
+            35.060546875,
+            28.4677734375
+          ],
+          "maxSpeed": 297.6
+        },
+        {
+          "lap": 10,
+          "lap_seconds": 107.76171875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.8818359375,
+            35.158203125,
+            28.7216796875
+          ],
+          "maxSpeed": 230.8
+        },
+        {
+          "lap": 11,
+          "lap_seconds": 106.640625,
+          "invalidated": 0,
+          "quality": "complete_observation",
+          "sectors": [
+            43.05859375,
+            34.919921875,
+            28.662109375
+          ],
+          "maxSpeed": 319.9
+        },
+        {
+          "lap": 12,
+          "lap_seconds": 106.41796875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.0615234375,
+            34.8369140625,
+            28.51953125
+          ],
+          "maxSpeed": 295.7
+        }
+      ]
+    },
+    {
+      "driver": "Alex Thompson",
+      "car": "Peugeot 9X8",
+      "position": 16,
+      "laps": 13,
+      "bestLapSeconds": 105.4404296875,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 107.5400390625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.7607421875,
+            35.2265625,
+            28.552734375
+          ],
+          "maxSpeed": 328.5
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 105.58203125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.880859375,
+            34.419921875,
+            28.2587890625
+          ],
+          "maxSpeed": 311.5
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 105.8583984375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.7412109375,
+            34.560546875,
+            28.556640625
+          ],
+          "maxSpeed": 328.8
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 106.947265625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.5693359375,
+            34.8974609375,
+            28.48046875
+          ],
+          "maxSpeed": 242.2
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 105.841796875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.822265625,
+            34.72265625,
+            28.2666015625
+          ],
+          "maxSpeed": 308.5
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 105.7998046875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.6640625,
+            34.775390625,
+            28.3603515625
+          ],
+          "maxSpeed": 242.6
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 105.779296875,
+          "invalidated": 0,
+          "quality": "complete_observation",
+          "sectors": [
+            42.958984375,
+            34.4814453125,
+            28.2763671875
+          ],
+          "maxSpeed": 328.7
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 106.4599609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.92578125,
+            35.0947265625,
+            28.4072265625
+          ],
+          "maxSpeed": 248.8
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 107.0673828125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.580078125,
+            34.900390625,
+            28.5869140625
+          ],
+          "maxSpeed": 235.4
+        },
+        {
+          "lap": 10,
+          "lap_seconds": 105.751953125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.7939453125,
+            34.6201171875,
+            28.337890625
+          ],
+          "maxSpeed": 328.7
+        },
+        {
+          "lap": 11,
+          "lap_seconds": 105.4404296875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.6611328125,
+            34.4794921875,
+            28.2998046875
+          ],
+          "maxSpeed": 310.0
+        },
+        {
+          "lap": 12,
+          "lap_seconds": 106.140625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.80078125,
+            35.0,
+            28.1298828125
+          ],
+          "maxSpeed": 244.5
+        },
+        {
+          "lap": 13,
+          "lap_seconds": 105.880859375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.8662109375,
+            34.693359375,
+            28.3212890625
+          ],
+          "maxSpeed": 306.4
+        }
+      ]
+    },
+    {
+      "driver": "Mathias Kanst",
+      "car": "Porsche 963",
+      "position": 17,
+      "laps": 13,
+      "bestLapSeconds": 105.4609375,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 106.7939453125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.517578125,
+            34.8173828125,
+            28.4638671875
+          ],
+          "maxSpeed": 323.8
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 105.828125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.0791015625,
+            34.5205078125,
+            28.234375
+          ],
+          "maxSpeed": 296.6
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 107.6923828125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.8330078125,
+            36.419921875,
+            28.271484375
+          ],
+          "maxSpeed": 324.2
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 105.9189453125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.8193359375,
+            34.6005859375,
+            28.4990234375
+          ],
+          "maxSpeed": 325.6
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 106.5771484375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.45703125,
+            34.826171875,
+            28.2939453125
+          ],
+          "maxSpeed": 324.9
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 107.220703125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.44140625,
+            36.71875,
+            28.060546875
+          ],
+          "maxSpeed": 327.8
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 105.8994140625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.9794921875,
+            34.564453125,
+            28.35546875
+          ],
+          "maxSpeed": 324.9
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 105.4990234375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.681640625,
+            34.5615234375,
+            28.2451171875
+          ],
+          "maxSpeed": 243.3
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 105.5615234375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.7236328125,
+            34.59765625,
+            28.240234375
+          ],
+          "maxSpeed": 322.1
+        },
+        {
+          "lap": 10,
+          "lap_seconds": 105.7646484375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.984375,
+            34.4951171875,
+            28.28515625
+          ],
+          "maxSpeed": 302.3
+        },
+        {
+          "lap": 11,
+          "lap_seconds": 105.8349609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.1953125,
+            35.3994140625,
+            28.0166015625
+          ],
+          "maxSpeed": 238.5
+        },
+        {
+          "lap": 12,
+          "lap_seconds": 105.4609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.7001953125,
+            34.541015625,
+            28.05859375
+          ],
+          "maxSpeed": 299.2
+        },
+        {
+          "lap": 13,
+          "lap_seconds": 105.8193359375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.01953125,
+            34.5595703125,
+            28.240234375
+          ],
+          "maxSpeed": 232.4
+        }
+      ]
+    },
+    {
+      "driver": "Matheus Vinicius",
+      "car": "SCG 007",
+      "position": 18,
+      "laps": 8,
+      "bestLapSeconds": 105.6123046875,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 109.5849609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.1220703125,
+            35.1005859375,
+            30.3623046875
+          ],
+          "maxSpeed": 99.2
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 107.916015625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.197265625,
+            36.1591796875,
+            28.5185546875
+          ],
+          "maxSpeed": 350.8
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 106.4189453125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.8212890625,
+            34.16015625,
+            28.45703125
+          ],
+          "maxSpeed": 316.5
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 106.779296875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.181640625,
+            34.357421875,
+            28.240234375
+          ],
+          "maxSpeed": 316.6
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 107.0224609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.0595703125,
+            34.3798828125,
+            28.5478515625
+          ],
+          "maxSpeed": 340.4
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 105.6171875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.462890625,
+            33.71484375,
+            28.439453125
+          ],
+          "maxSpeed": 244.3
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 105.826171875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.263671875,
+            34.1376953125,
+            28.4248046875
+          ],
+          "maxSpeed": 329.8
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 105.6123046875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.2783203125,
+            34.0205078125,
+            28.232421875
+          ],
+          "maxSpeed": 256.4
+        }
+      ]
+    },
+    {
+      "driver": "Richard Hicks",
+      "car": "BMW M Hybrid V8",
+      "position": 19,
+      "laps": 7,
+      "bestLapSeconds": 106.0908203125,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 110.408203125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.201171875,
+            37.6611328125,
+            28.5458984375
+          ],
+          "maxSpeed": 328.8
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 106.0908203125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.2958984375,
+            34.615234375,
+            28.1689453125
+          ],
+          "maxSpeed": 242.9
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 107.12109375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.5419921875,
+            35.078125,
+            28.259765625
+          ],
+          "maxSpeed": 238.4
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 107.1201171875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.421875,
+            35.1826171875,
+            28.4853515625
+          ],
+          "maxSpeed": 242.9
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 107.98046875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.0927734375,
+            35.1806640625,
+            28.70703125
+          ],
+          "maxSpeed": 232.6
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 106.3525390625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.279296875,
+            34.9130859375,
+            28.16015625
+          ],
+          "maxSpeed": 229.4
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 108.1005859375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.361328125,
+            35.0185546875,
+            28.6474609375
+          ],
+          "maxSpeed": 241.6
+        }
+      ]
+    },
+    {
+      "driver": "Adam Pleskot",
+      "car": "SCG 007",
+      "position": 20,
+      "laps": 8,
+      "bestLapSeconds": 106.779296875,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 107.8779296875,
+          "invalidated": 1,
+          "quality": "partial_observation",
+          "sectors": [
+            44.7529296875,
+            34.1435546875,
+            28.9814453125
+          ],
+          "maxSpeed": 344.4
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 111.115234375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            45.4736328125,
+            37.3408203125,
+            28.2939453125
+          ],
+          "maxSpeed": 309.2
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 110.638671875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.658203125,
+            37.4365234375,
+            28.54296875
+          ],
+          "maxSpeed": 306.4
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 107.142578125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.923828125,
+            34.3974609375,
+            28.587890625
+          ],
+          "maxSpeed": 314.9
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 114.0849609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            46.7197265625,
+            38.0419921875,
+            29.2890625
+          ],
+          "maxSpeed": 305.6
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 112.78125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            45.640625,
+            38.3798828125,
+            28.6875
+          ],
+          "maxSpeed": 255.2
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 106.8828125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.8505859375,
+            34.2685546875,
+            28.763671875
+          ],
+          "maxSpeed": 303.6
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 106.779296875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.8955078125,
+            34.3017578125,
+            28.541015625
+          ],
+          "maxSpeed": 256.5
+        }
+      ]
+    },
+    {
+      "driver": "Ricky Johnson",
+      "car": "Cadillac V-Series.R",
+      "position": 21,
+      "laps": 9,
+      "bestLapSeconds": 106.80078125,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 109.421875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.1796875,
+            37.2802734375,
+            28.939453125
+          ],
+          "maxSpeed": 228.0
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 106.80078125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.9384765625,
+            35.201171875,
+            28.6513671875
+          ],
+          "maxSpeed": 287.2
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 107.5185546875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.8984375,
+            35.4609375,
+            28.9111328125
+          ],
+          "maxSpeed": 224.9
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 107.68359375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.1201171875,
+            35.779296875,
+            28.5576171875
+          ],
+          "maxSpeed": 224.2
+        },
+        {
+          "lap": 5,
+          "lap_seconds": 107.4775390625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.0556640625,
+            35.5986328125,
+            28.79296875
+          ],
+          "maxSpeed": 285.3
+        },
+        {
+          "lap": 6,
+          "lap_seconds": 108.3388671875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.60546875,
+            35.818359375,
+            28.8203125
+          ],
+          "maxSpeed": 286.3
+        },
+        {
+          "lap": 7,
+          "lap_seconds": 106.9609375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.8408203125,
+            35.4208984375,
+            28.69921875
+          ],
+          "maxSpeed": 220.2
+        },
+        {
+          "lap": 8,
+          "lap_seconds": 107.0595703125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            42.8583984375,
+            35.4609375,
+            28.712890625
+          ],
+          "maxSpeed": 287.5
+        },
+        {
+          "lap": 9,
+          "lap_seconds": 107.3798828125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            43.060546875,
+            35.5390625,
+            28.7802734375
+          ],
+          "maxSpeed": 217.1
+        }
+      ]
+    },
+    {
+      "driver": "Stanisław Stonoga",
+      "car": "SCG 007",
+      "position": 22,
+      "laps": 3,
+      "bestLapSeconds": 108.205078125,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 109.16015625,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            45.4833984375,
+            34.6171875,
+            29.0234375
+          ],
+          "maxSpeed": 255.4
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 114.939453125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            47.220703125,
+            38.69921875,
+            28.8583984375
+          ],
+          "maxSpeed": 250.5
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 108.205078125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            44.6455078125,
+            34.716796875,
+            28.8427734375
+          ],
+          "maxSpeed": 316.3
+        }
+      ]
+    },
+    {
+      "driver": "Sunny Sunman",
+      "car": "Cadillac V-Series.R",
+      "position": 23,
+      "laps": 4,
+      "bestLapSeconds": 113.248046875,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 113.248046875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            46.40234375,
+            36.5234375,
+            30.322265625
+          ],
+          "maxSpeed": 297.8
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 113.958984375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            45.79296875,
+            37.9814453125,
+            30.1376953125
+          ],
+          "maxSpeed": 284.5
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 120.859375,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            46.9443359375,
+            37.615234375,
+            36.294921875
+          ],
+          "maxSpeed": 286.1
+        },
+        {
+          "lap": 4,
+          "lap_seconds": 119.2998046875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            48.947265625,
+            39.8125,
+            30.5400390625
+          ],
+          "maxSpeed": 292.2
+        }
+      ]
+    },
+    {
+      "driver": "Jaxson Struth",
+      "car": "Lamborghini SC63",
+      "position": 24,
+      "laps": 3,
+      "bestLapSeconds": 114.82421875,
+      "lapDetails": [
+        {
+          "lap": 1,
+          "lap_seconds": 121.8798828125,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            51.1201171875,
+            40.4794921875,
+            30.2802734375
+          ],
+          "maxSpeed": 319.2
+        },
+        {
+          "lap": 2,
+          "lap_seconds": 114.82421875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            46.16015625,
+            38.7041015625,
+            29.845703125
+          ],
+          "maxSpeed": 237.6
+        },
+        {
+          "lap": 3,
+          "lap_seconds": 117.9013671875,
+          "invalidated": 0,
+          "quality": "partial_observation",
+          "sectors": [
+            48.1455078125,
+            39.837890625,
+            29.7744140625
+          ],
+          "maxSpeed": 320.6
+        }
+      ]
+    }
+  ]
+}

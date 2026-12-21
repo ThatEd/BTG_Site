@@ -787,6 +787,31 @@ window.BTG = window.BTG || {};
         if (qData) state.recordingSessions.qualifying = qData;
       } catch (e) {}
     }
+    if (state.activeSeries === 'XGT' && Number(state.activeSeason) === 2024 && String(raceId) === '169') {
+      try {
+        var dubaiPracticeResponse = await fetch('Data/XGT/2024/practice_dubai.json');
+        var dubaiPractice = dubaiPracticeResponse.ok ? await dubaiPracticeResponse.json() : null;
+        if (revision !== raceDataRevision) return;
+        if (dubaiPractice && String(dubaiPractice.raceId) === String(raceId)) {
+          state.recordingSessions.practice = dubaiPractice;
+          state.practiceNote = dubaiPractice.note || '';
+          state.practiceP1 = (dubaiPractice.results || []).filter(function (r) { return r.bestLapSeconds > 0; })
+            .map(function (r) { return { DriverID: r.driver, carName: r.car, teamName: '', FastestLap: r.bestLapSeconds, Laps: r.laps || 0 }; });
+        }
+      } catch (e) {}
+      try {
+        var dubaiRaceResponse = await fetch('Data/XGT/2024/race_dubai.json');
+        var dubaiRace = dubaiRaceResponse.ok ? await dubaiRaceResponse.json() : null;
+        if (revision !== raceDataRevision) return;
+        if (dubaiRace && String(dubaiRace.raceId) === String(raceId)) state.recordingSessions.race = dubaiRace;
+      } catch (e) {}
+      try {
+        var dubaiQualifyingResponse = await fetch('Data/XGT/2024/qualifying_dubai.json');
+        var dubaiQualifying = dubaiQualifyingResponse.ok ? await dubaiQualifyingResponse.json() : null;
+        if (revision !== raceDataRevision) return;
+        if (dubaiQualifying && String(dubaiQualifying.raceId) === String(raceId)) state.recordingSessions.qualifying = dubaiQualifying;
+      } catch (e) {}
+    }
     try {
       var liveResponse = await fetch('https://jocmjietuviegelluiev.supabase.co/functions/v1/api', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
