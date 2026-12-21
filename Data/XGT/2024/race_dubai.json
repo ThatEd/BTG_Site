@@ -2,7 +2,7 @@
   "raceId": 169,
   "session": "race",
   "label": "Dubai Race",
-  "note": "Official race recording from the Dubai weekend.",
+  "note": "Race classification and starting positions from the Dubai recording. Finish time is the sum of recorded lap times; average lap uses the same recorded laps. Points use the XGT main race scale.",
   "sourceFiles": [
     "20261221_162915_854acfc2.sqlite3"
   ],
@@ -641,7 +641,12 @@
           ],
           "maxSpeed": 228.3
         }
-      ]
+      ],
+      "startingPos": 5,
+      "positionsGained": 4,
+      "finishTime": 5632.928,
+      "avgLap": 108.326,
+      "points": 30
     },
     {
       "driver": "Killua Zoldyck",
@@ -1276,7 +1281,12 @@
           ],
           "maxSpeed": 235.0
         }
-      ]
+      ],
+      "startingPos": 2,
+      "positionsGained": 0,
+      "finishTime": 5636.043,
+      "avgLap": 108.385,
+      "points": 25
     },
     {
       "driver": "Adrian Eisenberg",
@@ -1911,7 +1921,12 @@
           ],
           "maxSpeed": 237.4
         }
-      ]
+      ],
+      "startingPos": 6,
+      "positionsGained": 3,
+      "finishTime": 5640.064,
+      "avgLap": 108.463,
+      "points": 20
     },
     {
       "driver": "Seijuro Akashi",
@@ -2546,7 +2561,12 @@
           ],
           "maxSpeed": 228.7
         }
-      ]
+      ],
+      "startingPos": 8,
+      "positionsGained": 4,
+      "finishTime": 5645.361,
+      "avgLap": 108.565,
+      "points": 15
     },
     {
       "driver": "Rage Potter",
@@ -3181,7 +3201,12 @@
           ],
           "maxSpeed": 301.5
         }
-      ]
+      ],
+      "startingPos": 11,
+      "positionsGained": 6,
+      "finishTime": 5662.441,
+      "avgLap": 108.893,
+      "points": 10
     },
     {
       "driver": "Jake Tildesley",
@@ -3816,7 +3841,12 @@
           ],
           "maxSpeed": 301.6
         }
-      ]
+      ],
+      "startingPos": 9,
+      "positionsGained": 3,
+      "finishTime": 5663.928,
+      "avgLap": 108.922,
+      "points": 9
     },
     {
       "driver": "Mathias Kanst",
@@ -4451,7 +4481,12 @@
           ],
           "maxSpeed": 295.1
         }
-      ]
+      ],
+      "startingPos": 17,
+      "positionsGained": 10,
+      "finishTime": 5665.129,
+      "avgLap": 108.945,
+      "points": 8
     },
     {
       "driver": "Robert Mand",
@@ -5086,7 +5121,12 @@
           ],
           "maxSpeed": 300.9
         }
-      ]
+      ],
+      "startingPos": 10,
+      "positionsGained": 2,
+      "finishTime": 5665.58,
+      "avgLap": 108.953,
+      "points": 7
     },
     {
       "driver": "Matheus Vinicius",
@@ -5721,7 +5761,12 @@
           ],
           "maxSpeed": 307.2
         }
-      ]
+      ],
+      "startingPos": 18,
+      "positionsGained": 9,
+      "finishTime": 5668.826,
+      "avgLap": 109.016,
+      "points": 6
     },
     {
       "driver": "Wilhelm Murkov",
@@ -6356,7 +6401,12 @@
           ],
           "maxSpeed": 296.9
         }
-      ]
+      ],
+      "startingPos": 4,
+      "positionsGained": -6,
+      "finishTime": 5677.744,
+      "avgLap": 109.187,
+      "points": 5
     },
     {
       "driver": "Marko Zajc",
@@ -6991,7 +7041,12 @@
           ],
           "maxSpeed": 332.1
         }
-      ]
+      ],
+      "startingPos": 1,
+      "positionsGained": -10,
+      "finishTime": 5685.861,
+      "avgLap": 109.343,
+      "points": 4
     },
     {
       "driver": "Rikun Ryujin",
@@ -7626,7 +7681,12 @@
           ],
           "maxSpeed": 321.6
         }
-      ]
+      ],
+      "startingPos": 3,
+      "positionsGained": -9,
+      "finishTime": 5687.705,
+      "avgLap": 109.379,
+      "points": 3
     },
     {
       "driver": "Rini Kaipo",
@@ -8261,7 +8321,12 @@
           ],
           "maxSpeed": 316.9
         }
-      ]
+      ],
+      "startingPos": 15,
+      "positionsGained": 2,
+      "finishTime": 5697.561,
+      "avgLap": 109.568,
+      "points": 2
     },
     {
       "driver": "Mookie Maverick",
@@ -8896,7 +8961,12 @@
           ],
           "maxSpeed": 320.2
         }
-      ]
+      ],
+      "startingPos": 14,
+      "positionsGained": 0,
+      "finishTime": 5699.645,
+      "avgLap": 109.609,
+      "points": 1
     },
     {
       "driver": "Adam Pleskot",
@@ -9531,7 +9601,12 @@
           ],
           "maxSpeed": 326.9
         }
-      ]
+      ],
+      "startingPos": 20,
+      "positionsGained": 5,
+      "finishTime": 5711.883,
+      "avgLap": 109.844,
+      "points": 0
     },
     {
       "driver": "Richard Hicks",
@@ -10166,7 +10241,12 @@
           ],
           "maxSpeed": 315.9
         }
-      ]
+      ],
+      "startingPos": 19,
+      "positionsGained": 3,
+      "finishTime": 5726.322,
+      "avgLap": 110.122,
+      "points": 0
     },
     {
       "driver": "Ricky Johnson",
@@ -10801,7 +10881,12 @@
           ],
           "maxSpeed": 286.7
         }
-      ]
+      ],
+      "startingPos": 21,
+      "positionsGained": 4,
+      "finishTime": 5729.24,
+      "avgLap": 110.178,
+      "points": 0
     },
     {
       "driver": "Stanisław Stonoga",
@@ -11412,7 +11497,12 @@
           ],
           "maxSpeed": 224.6
         }
-      ]
+      ],
+      "startingPos": 22,
+      "positionsGained": 4,
+      "finishTime": 5647.664,
+      "avgLap": 112.953,
+      "points": 0
     },
     {
       "driver": "Jaxson Struth",
@@ -12011,7 +12101,12 @@
           ],
           "maxSpeed": 321.1
         }
-      ]
+      ],
+      "startingPos": 24,
+      "positionsGained": 5,
+      "finishTime": 5693.344,
+      "avgLap": 116.191,
+      "points": 0
     },
     {
       "driver": "Sunny Sunman",
@@ -12598,7 +12693,12 @@
           ],
           "maxSpeed": 258.2
         }
-      ]
+      ],
+      "startingPos": 23,
+      "positionsGained": 3,
+      "finishTime": 5661.84,
+      "avgLap": 117.955,
+      "points": 0
     },
     {
       "driver": "Nixon Brownlie",
@@ -13221,7 +13321,12 @@
           ],
           "maxSpeed": 239.0
         }
-      ]
+      ],
+      "startingPos": 7,
+      "positionsGained": -14,
+      "finishTime": 5537.461,
+      "avgLap": 108.578,
+      "points": 0
     },
     {
       "driver": "Alex Thompson",
@@ -13844,7 +13949,12 @@
           ],
           "maxSpeed": 306.8
         }
-      ]
+      ],
+      "startingPos": 16,
+      "positionsGained": -6,
+      "finishTime": 5552.98,
+      "avgLap": 108.882,
+      "points": 0
     },
     {
       "driver": "Robin Sato",
@@ -14467,7 +14577,12 @@
           ],
           "maxSpeed": 300.3
         }
-      ]
+      ],
+      "startingPos": 12,
+      "positionsGained": -11,
+      "finishTime": 5552.98,
+      "avgLap": 108.882,
+      "points": 0
     },
     {
       "driver": "Max Hartmann",
@@ -14946,7 +15061,12 @@
           ],
           "maxSpeed": 296.6
         }
-      ]
+      ],
+      "startingPos": 13,
+      "positionsGained": -11,
+      "finishTime": 4266.881,
+      "avgLap": 109.407,
+      "points": 0
     }
   ]
 }

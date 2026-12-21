@@ -1442,7 +1442,7 @@ window.BTG = window.BTG || {};
         driverId: r.driver, teamName: team, teamId: teamIdFor(team || 'Privateer'), carName: r.car,
         finishingPos: Number(r.position || i + 1), startingPos: r.startingPos || 0,
         positionsGained: r.positionsGained, fastestLap: r.bestLapSeconds || 0,
-        Laps: r.laps || 0, dnf: !!r.retired, points: racePts(Number(r.position || i + 1)),
+        Laps: r.laps || 0, dnf: !!r.retired, points: r.points != null ? r.points : racePts(Number(r.position || i + 1)),
         avgLap: r.avgLap || 0, finishTime: r.finishTime || 0,
         pitStops: r.pitStops || 0, pitTotal: r.pitTotal || 0, pitBest: r.pitBest || 0
       };
