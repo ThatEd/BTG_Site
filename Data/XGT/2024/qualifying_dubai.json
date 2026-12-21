@@ -2,13 +2,6 @@
   "raceId": 169,
   "session": "qualifying",
   "label": "Dubai Qualifying",
-  "note": "Merged 4 qualifying recording files from the Dubai weekend (20261221_153312_a413e5d1.sqlite3, 20261221_153321_09c9b02a.sqlite3, 20261221_153835_6783b869.sqlite3, 20261221_161357_889c4bcd.sqlite3). Lap data are recorded observations and some laps may be partial.",
-  "sourceFiles": [
-    "20261221_153312_a413e5d1.sqlite3",
-    "20261221_153321_09c9b02a.sqlite3",
-    "20261221_153835_6783b869.sqlite3",
-    "20261221_161357_889c4bcd.sqlite3"
-  ],
   "results": [
     {
       "driver": "Marko Zajc",

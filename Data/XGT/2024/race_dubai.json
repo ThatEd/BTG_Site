@@ -2,10 +2,6 @@
   "raceId": 169,
   "session": "race",
   "label": "Dubai Race",
-  "note": "Race classification and starting positions from the Dubai recording. Finish time is the sum of recorded lap times; average lap uses the same recorded laps. Points use the XGT main race scale.",
-  "sourceFiles": [
-    "20261221_162915_854acfc2.sqlite3"
-  ],
   "totalLaps": 52,
   "results": [
     {

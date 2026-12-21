@@ -2,16 +2,6 @@
   "raceId": 169,
   "session": 1,
   "label": "Dubai Practice",
-  "note": "Merged 7 practice recording files from the Dubai weekend (20261221_145326_665057f4.sqlite3, 20261221_150921_050b5434.sqlite3, 20261221_150939_975b3f6e.sqlite3, 20261221_151456_7b5682f8.sqlite3, 20261221_151618_7941d24a.sqlite3, 20261221_152346_d6d628b5.sqlite3, 20261221_153106_6d104e79.sqlite3). Lap data are recorded observations and some laps may be partial.",
-  "sourceFiles": [
-    "20261221_145326_665057f4.sqlite3",
-    "20261221_150921_050b5434.sqlite3",
-    "20261221_150939_975b3f6e.sqlite3",
-    "20261221_151456_7b5682f8.sqlite3",
-    "20261221_151618_7941d24a.sqlite3",
-    "20261221_152346_d6d628b5.sqlite3",
-    "20261221_153106_6d104e79.sqlite3"
-  ],
   "results": [
     {
       "driver": "Wilhelm Murkov",
