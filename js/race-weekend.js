@@ -407,6 +407,25 @@ window.BTG = window.BTG || {};
         state.races = cachedRaces;
       } catch (e) {}
     }
+    // XGT session files share a folder with the calendar. Use the calendar
+    // for the race selector and mark the locally recorded rounds as complete.
+    if (seriesId === 'XGT' && Number(year) === 2024 && window.BTG.DBCache) {
+      try {
+        var xgtCalendar = await cacheRacesFor(seriesId, year);
+        if (revision !== raceListRevision) return;
+        if (xgtCalendar.length) {
+          state.races = xgtCalendar;
+          state.races.forEach(function (race) {
+            if (race.id === '168' || race.id === '169') race.hasResults = true;
+            if (race.id === '169') {
+              race.name = 'Dubai Grand Prix';
+              race.flag = 'ae';
+              race.tag = 'DXB';
+            }
+          });
+        }
+      } catch (e) {}
+    }
     // XGT 2024 has a standalone Kyalami pre-season test in addition to the
     // championship round. Keep it as its own event so testing carries no points.
     if (seriesId === 'XGT' && Number(year) === 2024) {
