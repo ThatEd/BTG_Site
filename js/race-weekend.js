@@ -839,6 +839,7 @@ window.BTG = window.BTG || {};
       var liveData = liveResponse.ok ? await liveResponse.json() : null;
       if (revision !== raceDataRevision) return;
       (liveData && liveData.sessions || []).forEach(function (s) {
+        if (String(raceId) === '169' && s.session_type === 'race' && state.recordingSessions.race) return;
         state.recordingSessions[s.session_type] = s;
         if (s.session_type === 'practice') {
           state.practiceNote = s.note || '';
