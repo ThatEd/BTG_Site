@@ -35,7 +35,7 @@ BTG.renderNav = function(activePage) {
   });
   html += '<div class="nav-right">'
     + '<a class="nav-social" href="https://www.youtube.com/@Bethegrid" target="_blank" rel="noopener" title="YouTube" aria-label="YouTube"><img class="nav-social-img" src="logos/Youtube.png" alt=""></a>'
-    + '<a class="nav-social" href="https://discord.gg/bethegrid" target="_blank" rel="noopener" title="Discord" aria-label="Discord"><img class="nav-social-img" src="logos/Discord.webp" alt=""></a>'
+    + '<a class="nav-social" href="https://discord.gg/ZHs5dH5us" target="_blank" rel="noopener" title="Discord" aria-label="Discord"><img class="nav-social-img" src="logos/Discord.webp" alt=""></a>'
     + '<button class="nav-donate" type="button" onclick="BTG.openDonate()">'
     + '<span class="nav-donate-heart">♥</span><span>Support this site\'s development</span>'
     + '</button>'
